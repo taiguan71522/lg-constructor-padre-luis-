@@ -1663,13 +1663,7 @@ No devuelvas HTML completo, únicamente los bloques <<<BUSCAR>>> ... <<<REEMPLAZ
     }
 
     if (window.self === window.top) {
-      const savedAutosave = localStorage.getItem("lg_autosave_code");
-      if (savedAutosave) {
-        renderApp(savedAutosave, false);
-        addMsg("📂 Proyecto restaurado automáticamente desde el almacenamiento local.");
-      } else {
-        renderApp(currentCode, false);
-      }
+      renderApp(currentCode, false);
     } else {
       renderApp(currentCode, false);
     }
