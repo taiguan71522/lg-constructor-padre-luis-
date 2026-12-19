@@ -101,6 +101,9 @@
     <section id="preview-wrapper-section" class="flex-1 bg-slate-950 flex items-center justify-center p-2 md:p-4 overflow-hidden relative">
       <!-- Botones Flotantes Esquina Superior Derecha -->
       <div class="absolute top-4 right-4 z-30 flex items-center gap-1.5 bg-slate-900/80 backdrop-blur border border-slate-700/80 p-1 rounded-xl shadow-lg">
+        <button onclick="toggleElementPicker()" id="btn-picker" title="Seleccionar Elemento de la Interfaz" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium flex items-center gap-1 transition">
+          🎯 <span class="hidden sm:inline">Seleccionar</span>
+        </button>
         <button onclick="toggleFullscreenPreview()" id="btn-fullscreen" title="Pantalla Completa" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium flex items-center gap-1 transition">
           ⛶ <span class="hidden sm:inline">Pantalla Completa</span>
         </button>
@@ -242,6 +245,51 @@
     
     // Variables para File System Access API (Carpeta Local PC)
     let currentFileHandle = null;
+
+    // --- MODO SELECCIÓN DE ELEMENTOS DE INTERFAZ ---
+    let isElementPickerActive = false;
+
+    function toggleElementPicker() {
+      isElementPickerActive = !isElementPickerActive;
+      const btn = document.getElementById("btn-picker");
+      
+      if (isElementPickerActive) {
+        btn.classList.remove("bg-slate-800", "text-white");
+        btn.classList.add("bg-amber-600", "text-white", "shadow-[0_0_10px_#d97706]");
+        addMsg("🎯 Modo selección de elementos activado. Pasa el ratón sobre la vista previa y haz clic en cualquier elemento.");
+      } else {
+        btn.classList.remove("bg-amber-600", "shadow-[0_0_10px_#d97706]");
+        btn.classList.add("bg-slate-800", "text-white");
+        // Enviar mensaje para apagar el picker en el iframe
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.postMessage({ type: 'LG_DEACTIVATE_PICKER' }, '*');
+        }
+      }
+
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage({ type: 'LG_TOGGLE_PICKER', active: isElementPickerActive }, '*');
+      }
+    }
+
+    // Escuchar mensajes desde el iframe cuando se selecciona un elemento
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "LG_ELEMENT_SELECTED") {
+        isElementPickerActive = false;
+        const btn = document.getElementById("btn-picker");
+        if (btn) {
+          btn.classList.remove("bg-amber-600", "shadow-[0_0_10px_#d97706]");
+          btn.classList.add("bg-slate-800", "text-white");
+        }
+
+        const info = e.data.info;
+        const promptInput = document.getElementById("prompt-input");
+        const selectionTag = `[Elemento seleccionado: ${info}] -> `;
+        promptInput.value = selectionTag + promptInput.value;
+        promptInput.focus();
+        addMsg("🎯 Elemento seleccionado e insertado en el chat. Escribe qué deseas cambiarle.");
+      }
+    });
+    // ----------------------------------------------
 
     // --- FUNCIONES NUEVAS PANTALLA COMPLETA Y REINICIO ---
     let isFullscreenPreviewActive = false;
@@ -715,15 +763,71 @@ root.mainloop()`;
       // Actualizar indicador a Sin Errores al renderizar nuevo código
       updateErrorIndicator(false);
 
-      const errorCatcher = `<script>
+      const errorAndPickerCatcher = `<script>
         window.onerror = function(msg, url, line) {
           window.parent.postMessage({ type: 'IFRAME_ERROR', message: msg + ' (Línea ' + line + ')' }, '*');
         };
         window.addEventListener('unhandledrejection', function(event) {
           window.parent.postMessage({ type: 'IFRAME_ERROR', message: 'Unhandled Promise Rejection: ' + (event.reason ? event.reason.message || event.reason : 'Desconocido') }, '*');
         });
+
+        let pickerActive = false;
+        let lastHighlighted = null;
+
+        window.addEventListener('message', function(e) {
+          if (e.data && e.data.type === 'LG_TOGGLE_PICKER') {
+            pickerActive = e.data.active;
+            if (!pickerActive && lastHighlighted) {
+              lastHighlighted.style.outline = '';
+              lastHighlighted = null;
+            }
+          } else if (e.data && e.data.type === 'LG_DEACTIVATE_PICKER') {
+            pickerActive = false;
+            if (lastHighlighted) {
+              lastHighlighted.style.outline = '';
+              lastHighlighted = null;
+            }
+          }
+        });
+
+        document.addEventListener('mousemove', function(e) {
+          if (!pickerActive) return;
+          const target = e.target;
+          if (target === document.body || target === document.documentElement) return;
+
+          if (lastHighlighted && lastHighlighted !== target) {
+            lastHighlighted.style.outline = '';
+          }
+          lastHighlighted = target;
+          target.style.outline = '2px dashed #38bdf8';
+        }, true);
+
+        document.addEventListener('click', function(e) {
+          if (!pickerActive) return;
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+
+          const target = e.target;
+          if (target) {
+            if (lastHighlighted) {
+              lastHighlighted.style.outline = '';
+              lastHighlighted = null;
+            }
+            pickerActive = false;
+
+            const tag = target.tagName.toLowerCase();
+            const idAttr = target.id ? ' id="' + target.id + '"' : '';
+            const classAttr = target.className && typeof target.className === 'string' ? ' class="' + target.className.trim() + '"' : '';
+            const textContent = (target.textContent || '').trim().substring(0, 30);
+            const infoStr = '<' + tag + idAttr + classAttr + '>' + textContent + '</' + tag + '>';
+
+            window.parent.postMessage({ type: 'LG_ELEMENT_SELECTED', info: infoStr }, '*');
+          }
+        }, true);
       <\/script>`;
-      iframe.srcdoc = code.replace("<head>", "<head>" + errorCatcher);
+
+      iframe.srcdoc = code.replace("<head>", "<head>" + errorAndPickerCatcher);
     }
 
     function undoVersion() {
@@ -739,15 +843,7 @@ root.mainloop()`;
       document.getElementById("error-banner").classList.add("hidden");
       updateErrorIndicator(false);
 
-      const errorCatcher = `<script>
-        window.onerror = function(msg, url, line) {
-          window.parent.postMessage({ type: 'IFRAME_ERROR', message: msg + ' (Línea ' + line + ')' }, '*');
-        };
-        window.addEventListener('unhandledrejection', function(event) {
-          window.parent.postMessage({ type: 'IFRAME_ERROR', message: 'Unhandled Promise Rejection: ' + (event.reason ? event.reason.message || event.reason : 'Desconocido') }, '*');
-        });
-      <\/script>`;
-      iframe.srcdoc = previousCode.replace("<head>", "<head>" + errorCatcher);
+      renderApp(previousCode, false);
       addMsg("↩ Se ha deshecho la última modificación y restaurado la versión anterior.");
     }
 
