@@ -426,8 +426,206 @@
       document.getElementById("models-3d-modal").classList.add("hidden");
     }
 
+    let constructorScene, constructorCamera, constructorRenderer, constructorControls;
+    let constructorPieces = [];
+    let selectedConstructorPiece = null;
+    let currentConstructorFloor = 0;
+
     function openConstructorModal() {
       document.getElementById("modal-constructor-3d").classList.remove("hidden");
+      initConstructor3D();
+    }
+
+    function initConstructor3D() {
+      const wrap = document.getElementById("constructor-canvas-wrap");
+      if (!wrap || wrap.querySelector("canvas")) return;
+      wrap.innerHTML = "";
+
+      const panel = document.getElementById("constructor-panel");
+      panel.innerHTML = `
+        <div class="font-bold text-cyan-400 text-sm border-b border-slate-800 pb-2">🏗️ Plantas / Niveles</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button onclick="setConstructorFloor(0)" id="floor-btn-0" class="py-1.5 px-2 rounded bg-cyan-600 text-white font-semibold transition">Piso 1 (Y=0)</button>
+          <button onclick="setConstructorFloor(1)" id="floor-btn-1" class="py-1.5 px-2 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Piso 2 (Y=4)</button>
+          <button onclick="setConstructorFloor(2)" id="floor-btn-2" class="py-1.5 px-2 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Piso 3 (Y=8)</button>
+          <button onclick="setConstructorFloor(3)" id="floor-btn-3" class="py-1.5 px-2 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Piso 4 (Y=12)</button>
+        </div>
+
+        <div class="font-bold text-cyan-400 text-sm border-b border-slate-800 pb-2 pt-2">🧱 Piezas y Módulos</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button onclick="addConstructorPiece('suelo')" class="py-2 px-2 rounded-lg bg-indigo-600/30 hover:bg-indigo-600 border border-indigo-500/40 text-white font-semibold transition">🟫 Suelo / Techo</button>
+          <button onclick="addConstructorPiece('pared')" class="py-2 px-2 rounded-lg bg-indigo-600/30 hover:bg-indigo-600 border border-indigo-500/40 text-white font-semibold transition">🧱 Pared</button>
+          <button onclick="addConstructorPiece('puerta')" class="py-2 px-2 rounded-lg bg-indigo-600/30 hover:bg-indigo-600 border border-indigo-500/40 text-white font-semibold transition">🚪 Puerta</button>
+          <button onclick="addConstructorPiece('ventana')" class="py-2 px-2 rounded-lg bg-indigo-600/30 hover:bg-indigo-600 border border-indigo-500/40 text-white font-semibold transition">🪟 Ventana</button>
+          <button onclick="addConstructorPiece('escalera')" class="py-2 px-2 rounded-lg bg-indigo-600/30 hover:bg-indigo-600 border border-indigo-500/40 text-white font-semibold transition">🪜 Escalera</button>
+          <button onclick="addConstructorPiece('ascensor')" class="py-2 px-2 rounded-lg bg-indigo-600/30 hover:bg-indigo-600 border border-indigo-500/40 text-white font-semibold transition">🛗 Ascensor</button>
+        </div>
+
+        <div class="font-bold text-cyan-400 text-sm border-b border-slate-800 pb-2 pt-2">⚙️ Edición de Pieza</div>
+        <div class="space-y-1.5">
+          <button onclick="moveConstructorPiece('forward')" class="w-full py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white transition">⬆️ Mover Adelante</button>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="moveConstructorPiece('left')" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white transition">⬅️ Izquierda</button>
+            <button onclick="moveConstructorPiece('right')" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white transition">Right ➡️</button>
+          </div>
+          <button onclick="moveConstructorPiece('backward')" class="w-full py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white transition">⬇️ Mover Atrás</button>
+          <div class="grid grid-cols-2 gap-1.5 pt-1">
+            <button onclick="rotateConstructorPiece()" class="py-1.5 rounded bg-amber-600/80 hover:bg-amber-600 text-white font-semibold transition">🔄 Rotar 90°</button>
+            <button onclick="deleteConstructorPiece()" class="py-1.5 rounded bg-red-600/80 hover:bg-red-600 text-white font-semibold transition">🗑️ Eliminar</button>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <button onclick="exportConstructorMap()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow transition flex items-center justify-center gap-1.5">✅ Usar Mapa</button>
+        </div>
+      `;
+
+      if (!window.THREE) return;
+
+      constructorScene = new THREE.Scene();
+      constructorScene.background = new THREE.Color(0x030712);
+      constructorScene.fog = new THREE.FogExp2(0x030712, 0.03);
+
+      constructorCamera = new THREE.PerspectiveCamera(60, wrap.clientWidth / wrap.clientHeight, 0.1, 1000);
+      constructorCamera.position.set(15, 15, 15);
+      constructorCamera.lookAt(0, 0, 0);
+
+      constructorRenderer = new THREE.WebGLRenderer({ antialias: true });
+      constructorRenderer.setSize(wrap.clientWidth, wrap.clientHeight);
+      wrap.appendChild(constructorRenderer.domElement);
+
+      const ambient = new THREE.AmbientLight(0xffffff, 0.8);
+      constructorScene.add(ambient);
+      const sun = new THREE.DirectionalLight(0xffffff, 0.6);
+      sun.position.set(10, 20, 10);
+      constructorScene.add(sun);
+
+      const grid = new THREE.GridHelper(50, 50, 0x06b6d4, 0x1e293b);
+      constructorScene.add(grid);
+
+      let isDragging = false;
+      let prevMouseX = 0, prevMouseY = 0;
+
+      wrap.addEventListener("mousedown", (e) => {
+        if (e.button === 2) { // Clic derecho para rotar cámara
+          isDragging = true;
+          prevMouseX = e.clientX;
+          prevMouseY = e.clientY;
+        }
+      });
+
+      window.addEventListener("mouseup", () => { isDragging = false; });
+      wrap.addEventListener("mousemove", (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - prevMouseX;
+        const dy = e.clientY - prevMouseY;
+        prevMouseX = e.clientX;
+        prevMouseY = e.clientY;
+
+        constructorCamera.position.x -= dx * 0.05;
+        constructorCamera.position.y += dy * 0.05;
+        constructorCamera.lookAt(0, currentConstructorFloor * 4, 0);
+      });
+
+      wrap.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        constructorCamera.position.z += e.deltaY * 0.02;
+      }, { passive: false });
+
+      function animateConstructor() {
+        if (document.getElementById("modal-constructor-3d").classList.contains("hidden")) return;
+        requestAnimationFrame(animateConstructor);
+        constructorRenderer.render(constructorScene, constructorCamera);
+      }
+      animateConstructor();
+    }
+
+    function setConstructorFloor(floorIndex) {
+      currentConstructorFloor = floorIndex;
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`floor-btn-${i}`);
+        if (btn) {
+          btn.className = i === floorIndex 
+            ? "py-1.5 px-2 rounded bg-cyan-600 text-white font-semibold transition" 
+            : "py-1.5 px-2 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
+        }
+      }
+      if (constructorCamera) {
+        constructorCamera.position.y = (floorIndex * 4) + 12;
+        constructorCamera.lookAt(0, floorIndex * 4, 0);
+      }
+    }
+
+    function addConstructorPiece(type) {
+      if (!window.THREE || !constructorScene) return;
+      let geo, mat;
+      const yPos = currentConstructorFloor * 4;
+
+      if (type === 'suelo') {
+        geo = new THREE.BoxGeometry(4, 0.2, 4);
+        mat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 });
+      } else if (type === 'pared') {
+        geo = new THREE.BoxGeometry(4, 3, 0.4);
+        mat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5 });
+      } else if (type === 'puerta') {
+        geo = new THREE.BoxGeometry(2, 2.8, 0.4);
+        mat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.4 });
+      } else if (type === 'ventana') {
+        geo = new THREE.BoxGeometry(2, 1.5, 0.4);
+        mat = new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.2, transparent: true, opacity: 0.7 });
+      } else if (type === 'escalera') {
+        geo = new THREE.BoxGeometry(2, 3, 3);
+        mat = new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.5 });
+      } else if (type === 'ascensor') {
+        geo = new THREE.BoxGeometry(2.5, 3.5, 2.5);
+        mat = new THREE.MeshStandardMaterial({ color: 0x6366f1, roughness: 0.3 });
+      }
+
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(0, yPos + (type === 'suelo' ? 0.1 : 1.5), 0);
+      constructorScene.add(mesh);
+
+      const pieceObj = { type, floor: currentConstructorFloor, mesh };
+      constructorPieces.push(pieceObj);
+      selectedConstructorPiece = pieceObj;
+    }
+
+    function moveConstructorPiece(direction) {
+      if (!selectedConstructorPiece || !selectedConstructorPiece.mesh) return;
+      const step = 1.0;
+      if (direction === 'forward') selectedConstructorPiece.mesh.position.z -= step;
+      if (direction === 'backward') selectedConstructorPiece.mesh.position.z += step;
+      if (direction === 'left') selectedConstructorPiece.mesh.position.x -= step;
+      if (direction === 'right') selectedConstructorPiece.mesh.position.x += step;
+    }
+
+    function rotateConstructorPiece() {
+      if (!selectedConstructorPiece || !selectedConstructorPiece.mesh) return;
+      selectedConstructorPiece.mesh.rotation.y += Math.PI / 2;
+    }
+
+    function deleteConstructorPiece() {
+      if (!selectedConstructorPiece || !selectedConstructorPiece.mesh) return;
+      constructorScene.remove(selectedConstructorPiece.mesh);
+      constructorPieces = constructorPieces.filter(p => p !== selectedConstructorPiece);
+      selectedConstructorPiece = null;
+    }
+
+    function exportConstructorMap() {
+      const data = constructorPieces.map(p => ({
+        type: p.type,
+        floor: p.floor,
+        x: p.mesh.position.x,
+        y: p.mesh.position.y,
+        z: p.mesh.position.z,
+        rotY: p.mesh.rotation.y
+      }));
+
+      closeConstructorModal();
+      const promptInput = document.getElementById("prompt-input");
+      promptInput.value = `Integra este mapa 3D estructurado en el Constructor con ${data.length} piezas: ${JSON.stringify(data)}. Genera las mallas correspondientes en la escena de Three.js. `;
+      promptInput.focus();
+      addMsg(`🏗️ Mapa 3D exportado al chat (${data.length} piezas). Pulsa Generar para integrarlo en vivo.`);
     }
 
     function closeConstructorModal() {
