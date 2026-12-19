@@ -5,51 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-900 text-white min-h-screen flex flex-col items-center justify-between p-6">
-  <header class="w-full max-w-4xl flex justify-between items-center bg-slate-800/50 p-4 rounded-xl border border-slate-700">
-    <div class="text-xl font-bold text-cyan-400">App</div>
-    <div class="flex items-center gap-3">
-      <span class="text-sm text-slate-300">Plantillas</span>
-      <button id="btn-gamepad" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 border border-slate-700 flex items-center gap-1.5 text-slate-300"><span id="gamepad-led" class="w-2.5 h-2.5 rounded-full bg-white"></span>🎮</button>
-    </div>
-  </header>
-
-  <div class="text-center space-y-3 my-auto">
+<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center p-6">
+  <div class="text-center space-y-3">
     <h1 class="text-3xl font-bold text-cyan-400">Listo para construir</h1>
     <p class="text-slate-400">Escribe lo que quieres crear en el chat de la izquierda.</p>
   </div>
-
-  <footer class="w-full max-w-4xl text-center text-xs text-slate-500">
-    Desarrollo Web Interactivo
-  </footer>
-
-  <script>
-    setInterval(() => {
-      const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
-      let connected = false;
-      for (let i = 0; i < gamepads.length; i++) {
-        if (gamepads[i]) {
-          connected = true;
-          break;
-        }
-      }
-      const led = document.getElementById('gamepad-led');
-      if (led) {
-        if (connected) {
-          led.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]";
-        } else {
-          led.className = "w-2.5 h-2.5 rounded-full bg-white";
-        }
-      }
-    }, 500);
-
-    window.addEventListener('mousedown', (e) => {
-      // Listener global para cerrar modales o menús emergentes al hacer clic fuera
-    });
-
-    window.addEventListener('blur', () => {
-      // Cierra o pausa menús emergentes al perder el foco de la ventana
-    });
-  </script>
 </body>
 </html>
