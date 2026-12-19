@@ -11,34 +11,6 @@
     <p class="text-slate-400">Escribe lo que quieres crear en el chat de la izquierda.</p>
   </div>
 
-  <!-- Panel Izquierdo Simulado con el botón Generar/Modificar y el nuevo selector de imagen -->
-  <div class="w-full max-w-2xl bg-slate-800 p-4 rounded-xl border border-slate-700 mb-4 shadow-xl flex flex-col gap-3">
-    <!-- Vista previa de imagen adjunta con botón para quitar -->
-    <div id="image-preview-container" class="hidden relative w-20 h-20 bg-slate-900 rounded border border-slate-600 overflow-hidden">
-      <img id="image-preview" src="" alt="Referencia" class="w-full h-full object-cover">
-      <button id="remove-img" class="absolute top-0 right-0 bg-red-600 text-xs w-5 h-5 flex items-center justify-center rounded-bl font-bold hover:bg-red-500">×</button>
-    </div>
-
-    <!-- Cuadro de texto de ejemplo -->
-    <textarea id="prompt-input" placeholder="Escribe tu prompt..." class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-white text-sm focus:outline-none focus:border-cyan-500 resize-none h-16"></textarea>
-
-    <!-- Barra de acciones inferior del panel -->
-    <div class="flex items-center justify-between">
-      <!-- Botón 📎 Imagen y File Input Oculto -->
-      <div class="flex items-center gap-2">
-        <label for="img-input" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-xs font-semibold rounded cursor-pointer transition flex items-center gap-1">
-          📎 Imagen
-        </label>
-        <input type="file" id="img-input" accept="image/*" class="hidden">
-      </div>
-
-      <!-- Botón Generar / Modificar -->
-      <button id="generate-btn" class="px-4 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-xs font-semibold rounded transition">
-        Generar / Modificar
-      </button>
-    </div>
-  </div>
-
   <!-- Contenedor interactivo simulado para cumplir con la regla 3D/2D y mandos -->
   <div class="relative w-full max-w-2xl h-64 bg-slate-800 rounded-xl overflow-hidden border border-slate-700 shadow-xl flex items-center justify-center">
     <iframe id="preview-iframe" srcdoc="<body style='background:#0f172a;color:#38bdf8;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;'><h2>Vista Previa Interactiva 3D/2D</h2></body>" class="w-full h-full border-0 pointer-events-auto"></iframe>
@@ -74,81 +46,13 @@
   </div>
 
   <script>
-    // Variables y elementos conservados
+    // Funciones conservadas y mejoradas
     const settingsModal = document.getElementById('settings-modal');
     const githubModal = document.getElementById('github-modal');
     const settingsBtn = document.getElementById('open-settings');
     const githubBtn = document.getElementById('open-github');
     const iframe = document.getElementById('preview-iframe');
     const iaPopup = document.querySelector('.ia-popup-card');
-
-    // Nuevos elementos para manejo de imágenes Base64
-    const imgInput = document.getElementById('img-input');
-    const imagePreviewContainer = document.getElementById('image-preview-container');
-    const imagePreview = document.getElementById('image-preview');
-    const removeImgBtn = document.getElementById('remove-img');
-    const generateBtn = document.getElementById('generate-btn');
-    const promptInput = document.getElementById('prompt-input');
-
-    let currentImageData = null; // { mime_type, data }
-
-    // Lógica para adjuntar imagen y leer en Base64 con FileReader
-    imgInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = function(uploadEvent) {
-          const base64String = uploadEvent.target.result;
-          const mimeType = file.type;
-          const base64Data = base64String.split(',')[1];
-
-          currentImageData = {
-            mime_type: mimeType,
-            data: base64Data
-          };
-
-          imagePreview.src = base64String;
-          imagePreviewContainer.classList.remove('hidden');
-        };
-        reader.readAsDataURL(file);
-      }
-    });
-
-    // Quitar imagen adjunta
-    removeImgBtn.addEventListener('click', () => {
-      currentImageData = null;
-      imgInput.value = '';
-      imagePreview.src = '';
-      imagePreviewContainer.classList.add('hidden');
-    });
-
-    // Función sendPrompt requerida con limpieza automática de imagen
-    function sendPrompt() {
-      const promptText = promptInput.value.trim();
-      let parts = [promptText];
-
-      if (currentImageData) {
-        parts.push({
-          inline_data: {
-            mime_type: currentImageData.mime_type,
-            data: currentImageData.data
-          }
-        });
-      }
-
-      console.log("Enviando prompt con partes:", parts);
-
-      // Limpieza automática de la imagen después de enviar
-      currentImageData = null;
-      imgInput.value = '';
-      imagePreview.src = '';
-      imagePreviewContainer.classList.add('hidden');
-      promptInput.value = '';
-    }
-
-    generateBtn.addEventListener('click', () => {
-      sendPrompt();
-    });
 
     function closeAllPopups() {
       if (settingsModal) settingsModal.classList.replace('flex', 'hidden');
