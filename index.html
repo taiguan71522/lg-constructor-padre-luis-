@@ -486,8 +486,6 @@ root.mainloop()`;
     function renderApp(code, saveToHistory = true) {
       if (!code) return;
 
-      // Verificación estricta: si estamos editando el propio constructor (LG Studio IA o id="preview-frame"),
-      // NO lo cargamos en el iframe para evitar bucles o ventanas múltiples, mostrando pantalla limpia oscura.
       if (code.includes('LG Studio IA') || code.includes('id="preview-frame"')) {
         iframe.srcdoc = `<!DOCTYPE html>
 <html lang="es" class="dark">
@@ -1211,9 +1209,8 @@ No devuelvas HTML completo, únicamente los bloques <<<BUSCAR>>> ... <<<REEMPLAZ
       a.click();
     }
 
-    // Inicialización limpia sin autoguardado
+    // Inicialización limpia obligatoria sin autoguardado previo
     renderApp(currentCode, false);
-    addMsg("📂 Proyecto nuevo iniciado de forma limpia.");
   </script>
 
   <!-- Puente Universal de Mando PS5/Xbox -->
