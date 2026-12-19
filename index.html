@@ -45,11 +45,9 @@
       <button onclick="downloadZip()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white">ZIP + PWA</button>
       <button onclick="undoVersion()" id="btn-undo" title="Deshacer última modificación" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1">↩ Deshacer</button>
       
-      <!-- NUEVOS BOTONES SOLICITADOS -->
-      <button id="btnVersiones" onclick="abrirHistorial()" class="px-2 py-1 rounded text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">⏪ Versiones</button>
+      <!-- NUEVOS BOTONES SOLICITADOS (ELIMINADOS BTNVERSIONES Y BTNHISTORIAL DE LA BARRA SUPERIOR SEGÚN MANDATO) -->
       <button id="btnMando" onclick="togglePanelMando()" class="px-2 py-1 rounded text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1.5">🎮 <span id="ledMando" class="inline-block w-2 h-2 rounded-full bg-gray-500"></span></button>
 
-      <button onclick="openVersionsModal()" id="btn-versions" title="Ver historial de últimas 8 versiones" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1">⏪ Historial</button>
       <button onclick="clearAutosave()" id="btn-new-project" title="Limpiar autoguardado y empezar proyecto nuevo" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1">🗑️ Nuevo</button>
       <button onclick="publishGitHub()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white">Publicar</button>
     </div>
@@ -83,9 +81,14 @@
         <button onclick="autoFixError()" class="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white font-semibold shrink-0">Reparar IA</button>
       </div>
 
-      <!-- Entrada de Prompt -->
+      <!-- Entrada de Prompt con Botón Clip Visible -->
       <div class="p-3 border-t border-slate-800 bg-slate-900 space-y-2">
-        <textarea id="prompt-input" rows="2" placeholder="Ej: Crea una calculadora gamer con historial..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm text-white focus:outline-none focus:border-cyan-500 resize-none"></textarea>
+        <div class="relative">
+          <textarea id="prompt-input" rows="2" placeholder="Ej: Crea una calculadora gamer con historial..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 pr-10 text-sm text-white focus:outline-none focus:border-cyan-500 resize-none"></textarea>
+          <button onclick="document.getElementById('local-file-input').click()" title="Adjuntar archivo" class="absolute right-2.5 bottom-3.5 text-slate-400 hover:text-cyan-400 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+          </button>
+        </div>
         <button onclick="sendPrompt()" id="send-btn" class="w-full py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:opacity-95 font-semibold text-sm text-white shadow">Generar / Modificar</button>
         <!-- Botones de Auditoría y Parche Quirúrgico -->
         <div class="grid grid-cols-2 gap-2">
@@ -694,15 +697,46 @@ root.mainloop()`;
       const div = document.createElement("div");
       div.className = isUser
         ? "bg-indigo-600/30 border border-indigo-500/40 rounded-xl p-3 text-white ml-6"
-        : "bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-slate-200 mr-4 space-y-2";
+        : "bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-slate-200 mr-4 space-y-2 relative";
       if (customHtml) {
-        div.innerHTML = customHtml;
+        // Envolver el HTML personalizado para incluir botón de cierre "✕" y soporte de cierre al hacer clic fuera o contextmenu
+        div.innerHTML = `
+          <button onclick="this.parentElement.remove()" class="absolute top-2 right-2.5 text-slate-400 hover:text-white font-bold text-xs px-1.5 py-0.5 rounded-md bg-slate-900/60 border border-slate-700 transition" title="Cerrar">✕</button>
+          <div class="pr-6">${customHtml}</div>
+        `;
       } else {
-        div.textContent = text;
+        div.innerHTML = `
+          <button onclick="this.parentElement.remove()" class="absolute top-2 right-2.5 text-slate-400 hover:text-white font-bold text-xs px-1.5 py-0.5 rounded-md bg-slate-900/60 border border-slate-700 transition" title="Cerrar">✕</button>
+          <div class="pr-6">${text}</div>
+        `;
       }
       chatBox.appendChild(div);
       chatBox.scrollTop = chatBox.scrollHeight;
     }
+
+    // Event listeners para cerrar burbujas flotantes / paneles al hacer clic izquierdo o derecho fuera de ellos
+    window.addEventListener("click", (e) => {
+      const panels = chatBox.querySelectorAll('.bg-slate-800\\/80');
+      panels.forEach(p => {
+        if (!p.contains(e.target) && !e.target.closest('#audit-btn') && !e.target.closest('#patch-btn')) {
+          // Si hay una burbuja dinámica activa de opciones o auditoría, permitir cerrarla al hacer clic fuera
+          if (p.querySelector('button[title="Cerrar"]') && p !== chatBox.firstElementChild) {
+            p.remove();
+          }
+        }
+      });
+    });
+
+    window.addEventListener("contextmenu", (e) => {
+      const panels = chatBox.querySelectorAll('.bg-slate-800\\/80');
+      panels.forEach(p => {
+        if (!p.contains(e.target)) {
+          if (p.querySelector('button[title="Cerrar"]') && p !== chatBox.firstElementChild) {
+            p.remove();
+          }
+        }
+      });
+    });
 
     async function getActiveGeminiModels(apiKey) {
       const fallbackList = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
@@ -899,10 +933,12 @@ No devuelvas todo el HTML, solo los bloques específicos con <<<BUSCAR>>> y <<<R
         const cleanText = responseText.replace(/<<<BUSCAR>>>[\s\S]*?<<<REEMPLAZAR>>>[\s\S]*?<<<FIN>>>/g, "").trim();
 
         const htmlCard = `
-          <div>${cleanText || "Auditoría completada. Se han encontrado puntos de mejora."}</div>
-          <div class="mt-3 pt-2 border-t border-slate-700/80 flex items-center gap-2">
-            <button onclick="applyAuditPatch()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center gap-1 shadow">✅ Sí, aplicar parche</button>
-            <button onclick="dismissAudit()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs">❌ No</button>
+          <div class="relative">
+            <div>${cleanText || "Auditoría completada. Se han encontrado puntos de mejora."}</div>
+            <div class="mt-3 pt-2 border-t border-slate-700/80 flex items-center gap-2">
+              <button onclick="applyAuditPatch()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center gap-1 shadow">✅ Sí, aplicar parche</button>
+              <button onclick="dismissAudit()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs">❌ No</button>
+            </div>
           </div>
         `;
         addMsg("", false, htmlCard);
@@ -980,6 +1016,7 @@ No devuelvas HTML completo, únicamente los bloques <<<BUSCAR>>> ... <<<REEMPLAZ
       const fullPrompt = `${systemPrompt}\n\nCÓDIGO ACTUAL:\n${currentCode}\n\nCAMBIO SOLICITADO:\n${prompt}`;
 
       try {
+        const apiKey = localStorage.getItem("lg_gemini_key");
         const responseText = await callGeminiWithFallback(apiKey, fullPrompt);
         executeBlockPatch(responseText);
       } catch (err) {
