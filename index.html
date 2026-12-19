@@ -6,9 +6,56 @@
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-900 text-white min-h-screen flex flex-col items-center justify-center p-6 relative">
+  <!-- Barra superior con los botones requeridos -->
+  <div class="w-full max-w-2xl flex flex-wrap gap-2 mb-4 justify-between items-center bg-slate-800 p-3 rounded-xl border border-slate-700 shadow-xl">
+    <div class="flex flex-wrap gap-2">
+      <button id="btn-templates" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded text-sm font-semibold transition flex items-center gap-1">⚡ Plantillas</button>
+      <button id="btn-config-api" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded text-sm font-semibold transition flex items-center gap-1">Configurar API</button>
+      <button id="btn-load-github" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded text-sm font-semibold transition flex items-center gap-1">Cargar GitHub</button>
+      <button id="btn-zip-pwa" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded text-sm font-semibold transition flex items-center gap-1">ZIP + PWA</button>
+    </div>
+    <div class="flex gap-2">
+      <button id="btn-undo" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded text-sm font-semibold transition flex items-center gap-1">↩ Deshacer</button>
+      <button id="btn-publish" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 rounded text-sm font-semibold transition flex items-center gap-1">Publicar</button>
+    </div>
+  </div>
+
   <div class="text-center space-y-3 mb-6">
     <h1 class="text-3xl font-bold text-cyan-400">Listo para construir</h1>
     <p class="text-slate-400">Escribe lo que quieres crear en el chat de la izquierda.</p>
+  </div>
+
+  <!-- Panel izquierdo de LG Studio IA con soporte de imagen adjunta -->
+  <div class="w-full max-w-2xl bg-slate-800 p-4 rounded-xl border border-slate-700 shadow-xl mb-6">
+    <h2 class="text-lg font-bold text-cyan-400 mb-2">LG Studio IA</h2>
+    
+    <!-- Vista previa de imagen adjunta -->
+    <div id="image-preview-container" class="hidden mb-2 relative inline-block">
+      <img id="image-preview-element" src="" alt="Referencia" class="h-16 w-16 object-cover rounded border border-cyan-500">
+      <button id="remove-img-btn" class="absolute -top-2 -right-2 bg-red-600 hover:bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold transition">×</button>
+    </div>
+
+    <div class="flex gap-2 items-center flex-wrap">
+      <input type="text" id="prompt-input" placeholder="Escribe tu prompt..." class="flex-1 bg-slate-900 border border-slate-700 rounded px-3 py-2 text-white focus:outline-none focus:border-cyan-500 min-w-[200px]">
+      
+      <!-- Input oculto y Botón compacto 📎 Imagen -->
+      <input type="file" id="img-input" accept="image/*" class="hidden">
+      <button id="attach-img-btn" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 rounded font-semibold transition text-sm flex items-center gap-1">📎 Imagen</button>
+      
+      <!-- Botón azul Generar / Modificar -->
+      <button id="generate-btn" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 rounded font-semibold transition">Generar / Modificar</button>
+    </div>
+
+    <!-- Botones adicionales debajo de Generar / Modificar -->
+    <div class="flex gap-2 mt-3 pt-3 border-t border-slate-700">
+      <button id="btn-audit" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded text-sm font-semibold transition flex items-center gap-1">🕵️ Auditar</button>
+      
+      <!-- Parche Rápido con menú de elegir archivo en PC o parchar código actual -->
+      <div class="relative inline-block">
+        <input type="file" id="patch-file-input" class="hidden">
+        <button id="btn-patch-quick" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded text-sm font-semibold transition flex items-center gap-1">🩹 Parche Rápido</button>
+      </div>
+    </div>
   </div>
 
   <!-- Contenedor interactivo simulado para cumplir con la regla 3D/2D y mandos -->
@@ -17,7 +64,7 @@
   </div>
 
   <!-- Botones y Modales para prueba de cierre automático -->
-  <div class="mt-6 flex gap-4">
+  <div class="mt-6 flex gap-4 flex-wrap justify-center">
     <button id="open-settings" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 rounded font-semibold transition">Abrir Configuración</button>
     <button id="open-github" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded font-semibold transition">Abrir GitHub</button>
   </div>
@@ -46,7 +93,18 @@
   </div>
 
   <script>
-    // Funciones conservadas y mejoradas
+    // REGLA 1: Inicio limpio sin ventanas repetidas (cero efecto espejo)
+    const isInsidePreview = (window.self !== window.top);
+    if (!isInsidePreview) {
+      // Limpiar autosave al inicio si estamos en la ventana principal
+      try {
+        localStorage.removeItem('lg_autosave_code');
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // Variables de elementos UI y estado de imagen
     const settingsModal = document.getElementById('settings-modal');
     const githubModal = document.getElementById('github-modal');
     const settingsBtn = document.getElementById('open-settings');
@@ -54,22 +112,157 @@
     const iframe = document.getElementById('preview-iframe');
     const iaPopup = document.querySelector('.ia-popup-card');
 
-    function closeAllPopups() {
-      if (settingsModal) settingsModal.classList.replace('flex', 'hidden');
-      if (githubModal) githubModal.classList.replace('flex', 'hidden');
-      if (iaPopup) iaPopup.classList.add('hidden');
+    const imgInput = document.getElementById('img-input');
+    const attachImgBtn = document.getElementById('attach-img-btn');
+    const imagePreviewContainer = document.getElementById('image-preview-container');
+    const imagePreviewElement = document.getElementById('image-preview-element');
+    const removeImgBtn = document.getElementById('remove-img-btn');
+    const generateBtn = document.getElementById('generate-btn');
+    const promptInput = document.getElementById('prompt-input');
+
+    // Nuevos botones de la barra superior y panel
+    const btnTemplates = document.getElementById('btn-templates');
+    const btnConfigApi = document.getElementById('btn-config-api');
+    const btnLoadGithub = document.getElementById('btn-load-github');
+    const btnZipPwa = document.getElementById('btn-zip-pwa');
+    const btnUndo = document.getElementById('btn-undo');
+    const btnPublish = document.getElementById('btn-publish');
+    const btnAudit = document.getElementById('btn-audit');
+    const btnPatchQuick = document.getElementById('btn-patch-quick');
+    const patchFileInput = document.getElementById('patch-file-input');
+
+    let currentImgBase64 = null;
+    let currentImgMime = null;
+
+    // Manejo de adjuntar imagen
+    attachImgBtn.addEventListener('click', () => {
+      imgInput.click();
+    });
+
+    imgInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        currentImgMime = file.type;
+        const reader = new FileReader();
+        reader.onload = (uploadEvent) => {
+          const base64String = uploadEvent.target.result.split(',')[1];
+          currentImgBase64 = base64String;
+          imagePreviewElement.src = uploadEvent.target.result;
+          imagePreviewContainer.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    removeImgBtn.addEventListener('click', () => {
+      imgInput.value = '';
+      currentImgBase64 = null;
+      currentImgMime = null;
+      imagePreviewElement.src = '';
+      imagePreviewContainer.classList.add('hidden');
+    });
+
+    // Función sendPrompt solicitada
+    function sendPrompt() {
+      closeAllPopups();
+      const promptText = promptInput.value;
+      const parts = [{ text: promptText }];
+
+      if (currentImgBase64 && currentImgMime) {
+        parts.push({
+          inline_data: {
+            mime_type: currentImgMime,
+            data: currentImgBase64
+          }
+        });
+      }
+
+      console.log('Enviando parts a IA:', parts);
+
+      // Limpiar después de enviar
+      promptInput.value = '';
+      imgInput.value = '';
+      currentImgBase64 = null;
+      currentImgMime = null;
+      imagePreviewElement.src = '';
+      imagePreviewContainer.classList.add('hidden');
     }
+
+    generateBtn.addEventListener('click', () => {
+      sendPrompt();
+    });
+
+    // REGLA 2: Ventana única y cierre universal al hacer clic fuera
+    function closeAllPopups() {
+      if (settingsModal) {
+        settingsModal.classList.remove('flex');
+        settingsModal.classList.add('hidden');
+      }
+      if (githubModal) {
+        githubModal.classList.remove('flex');
+        githubModal.classList.add('hidden');
+      }
+      if (iaPopup) {
+        iaPopup.classList.add('hidden');
+      }
+      // Eliminar dinámicamente cualquier cuadro previo .ia-popup-card adicional o flotante del chat si existe
+      document.querySelectorAll('.dynamic-ia-popup').forEach(el => el.remove());
+    }
+
+    // Asociar closeAllPopups al inicio de todos los botones requeridos
+    const allActionButtons = [
+      settingsBtn, githubBtn, btnTemplates, btnConfigApi, btnLoadGithub,
+      btnZipPwa, btnUndo, btnPublish, btnAudit, btnPatchQuick, generateBtn
+    ];
+
+    allActionButtons.forEach(btn => {
+      if (btn) {
+        btn.addEventListener('click', (e) => {
+          closeAllPopups();
+        });
+      }
+    });
 
     settingsBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      closeAllPopups();
       settingsModal.classList.replace('hidden', 'flex');
     });
 
     githubBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      closeAllPopups();
       githubModal.classList.replace('hidden', 'flex');
+    });
+
+    // Eventos adicionales para botones nuevos
+    if (btnConfigApi) {
+      btnConfigApi.addEventListener('click', () => {
+        settingsModal.classList.replace('hidden', 'flex');
+      });
+    }
+
+    if (btnLoadGithub) {
+      btnLoadGithub.addEventListener('click', () => {
+        githubModal.classList.replace('hidden', 'flex');
+      });
+    }
+
+    if (btnPatchQuick) {
+      btnPatchQuick.addEventListener('click', () => {
+        // Menú de elegir archivo en PC o parchar código actual
+        const choice = confirm("¿Deseas elegir un archivo local para parchar? (Aceptar = Elegir archivo, Cancelar = Parchar código actual)");
+        if (choice) {
+          patchFileInput.click();
+        } else {
+          alert("Aplicando parche rápido sobre el código actual...");
+        }
+      });
+    }
+
+    patchFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        alert(`Archivo seleccionado para parche: ${file.name}`);
+      }
     });
 
     document.getElementById('close-settings').addEventListener('click', () => {
@@ -80,8 +273,8 @@
       githubModal.classList.replace('flex', 'hidden');
     });
 
-    // 1. Escucha eventos mousedown y contextmenu en toda la ventana en fase de captura (true)
-    window.addEventListener('mousedown', (e) => {
+    // 1. Función auxiliar para verificar clics externos y cerrar modales
+    function handleOutsideClick(e) {
       const settingsContent = document.querySelector('#settings-modal > div');
       const githubContent = document.querySelector('#github-modal > div');
       
@@ -95,23 +288,17 @@
       if (!clickedInsideSettings && !clickedInsideGithub && !clickedInsideIaPopup && !clickedSettingsBtn && !clickedGithubBtn) {
         closeAllPopups();
       }
-    }, true);
+    }
 
-    window.addEventListener('contextmenu', (e) => {
-      const settingsContent = document.querySelector('#settings-modal > div');
-      const githubContent = document.querySelector('#github-modal > div');
-      
-      const clickedInsideSettings = settingsContent && settingsContent.contains(e.target);
-      const clickedInsideGithub = githubContent && githubContent.contains(e.target);
-      const clickedInsideIaPopup = iaPopup && iaPopup.contains(e.target);
-      
-      const clickedSettingsBtn = settingsBtn.contains(e.target);
-      const clickedGithubBtn = githubBtn.contains(e.target);
+    window.addEventListener('mousedown', handleOutsideClick, true);
+    window.addEventListener('contextmenu', handleOutsideClick, true);
 
-      if (!clickedInsideSettings && !clickedInsideGithub && !clickedInsideIaPopup && !clickedSettingsBtn && !clickedGithubBtn) {
+    // Mejora de UX: Cerrar modales con la tecla Escape
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
         closeAllPopups();
       }
-    }, true);
+    });
 
     // 2. Evento blur para cerrar modales al hacer clic en el iframe
     window.addEventListener('blur', () => {
