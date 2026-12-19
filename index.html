@@ -45,7 +45,6 @@
       <button onclick="downloadZip()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white">ZIP + PWA</button>
       <button onclick="undoVersion()" id="btn-undo" title="Deshacer última modificación" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1">↩ Deshacer</button>
       
-      <!-- NUEVOS BOTONES SOLICITADOS (ELIMINADOS BTNVERSIONES Y BTNHISTORIAL DE LA BARRA SUPERIOR SEGÚN MANDATO) -->
       <button id="btnMando" onclick="togglePanelMando()" class="px-2 py-1 rounded text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1.5">🎮 <span id="ledMando" class="inline-block w-2 h-2 rounded-full bg-gray-500"></span></button>
 
       <button onclick="clearAutosave()" id="btn-new-project" title="Limpiar autoguardado y empezar proyecto nuevo" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1">🗑️ Nuevo</button>
@@ -99,7 +98,23 @@
     </section>
 
     <!-- Panel Derecho: Vista Previa & Editor -->
-    <section class="flex-1 bg-slate-950 flex items-center justify-center p-2 md:p-4 overflow-hidden relative">
+    <section id="preview-wrapper-section" class="flex-1 bg-slate-950 flex items-center justify-center p-2 md:p-4 overflow-hidden relative">
+      <!-- Botones Flotantes Esquina Superior Derecha -->
+      <div class="absolute top-4 right-4 z-30 flex items-center gap-1.5 bg-slate-900/80 backdrop-blur border border-slate-700/80 p-1 rounded-xl shadow-lg">
+        <button onclick="toggleFullscreenPreview()" id="btn-fullscreen" title="Pantalla Completa" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium flex items-center gap-1 transition">
+          ⛶ <span class="hidden sm:inline">Pantalla Completa</span>
+        </button>
+        <button onclick="reloadPreview()" id="btn-reload" title="Reiniciar Vista Previa" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium flex items-center gap-1 transition">
+          🔄 <span class="hidden sm:inline">Reiniciar</span>
+        </button>
+      </div>
+
+      <!-- Mini Indicador Esquina Inferior Derecha -->
+      <div id="preview-error-indicator" onclick="showErrorModal()" class="absolute bottom-4 right-4 z-30 bg-slate-900/90 backdrop-blur border border-slate-700 px-3 py-1.5 rounded-xl shadow-lg text-xs font-semibold cursor-pointer hover:border-cyan-500 transition flex items-center gap-2">
+        <span id="error-indicator-dot" class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]"></span>
+        <span id="error-indicator-text" class="text-slate-200">🟢 Sin errores</span>
+      </div>
+
       <iframe id="preview-frame" allow="gamepad *; microphone *; camera *; fullscreen *; autoplay *" class="w-full h-full bg-white rounded-xl shadow-2xl border border-slate-800 transition-all duration-300"></iframe>
       
       <!-- Contenedor Editor con Barra de Búsqueda -->
@@ -171,6 +186,23 @@
     </div>
   </div>
 
+  <!-- Modal de Detalle de Error & Auto-reparación -->
+  <div id="error-details-modal" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-red-800 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h2 class="text-base font-bold text-red-400 flex items-center gap-2">🔴 Error detectado en la vista previa</h2>
+        <button onclick="closeErrorModal()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
+      </div>
+      <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl max-h-48 overflow-y-auto">
+        <pre id="error-modal-msg" class="text-xs text-red-200 font-mono whitespace-pre-wrap"></pre>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeErrorModal()" class="px-4 py-2 rounded-lg text-xs bg-slate-800 text-slate-300">Cerrar</button>
+        <button onclick="autoFixFromModal()" class="px-4 py-2 rounded-lg text-xs bg-red-600 hover:bg-red-500 text-white font-semibold flex items-center gap-1.5 shadow">🩹 Auto-reparar con IA</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const URL_TW = ["https://", "cdn.", "tailwindcss.", "com"].join("");
 
@@ -210,6 +242,63 @@
     
     // Variables para File System Access API (Carpeta Local PC)
     let currentFileHandle = null;
+
+    // --- FUNCIONES NUEVAS PANTALLA COMPLETA Y REINICIO ---
+    let isFullscreenPreviewActive = false;
+
+    function toggleFullscreenPreview() {
+      const section = document.getElementById("preview-wrapper-section");
+      const btn = document.getElementById("btn-fullscreen");
+      isFullscreenPreviewActive = !isFullscreenPreviewActive;
+
+      if (isFullscreenPreviewActive) {
+        section.classList.add("fixed", "inset-0", "z-50", "p-0", "bg-slate-950");
+        section.classList.remove("flex-1", "p-2", "md:p-4");
+        btn.innerHTML = `✕ <span class="hidden sm:inline">Salir</span>`;
+      } else {
+        section.classList.remove("fixed", "inset-0", "z-50", "p-0", "bg-slate-950");
+        section.classList.add("flex-1", "p-2", "md:p-4");
+        btn.innerHTML = `⛶ <span class="hidden sm:inline">Pantalla Completa</span>`;
+      }
+    }
+
+    function reloadPreview() {
+      renderApp(currentCode, false);
+      addMsg("🔄 Vista previa reiniciada desde cero.");
+    }
+
+    function updateErrorIndicator(hasError, errorMsg = "") {
+      lastError = errorMsg;
+      const dot = document.getElementById("error-indicator-dot");
+      const text = document.getElementById("error-indicator-text");
+
+      if (hasError) {
+        dot.className = "inline-block w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444]";
+        text.textContent = "🔴 1 Error";
+      } else {
+        dot.className = "inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]";
+        text.textContent = "🟢 Sin errores";
+      }
+    }
+
+    function showErrorModal() {
+      if (!lastError) {
+        alert("No hay ningún error registrado en este momento. La vista previa funciona perfectamente.");
+        return;
+      }
+      document.getElementById("error-modal-msg").textContent = lastError;
+      document.getElementById("error-details-modal").classList.remove("hidden");
+    }
+
+    function closeErrorModal() {
+      document.getElementById("error-details-modal").classList.add("hidden");
+    }
+
+    function autoFixFromModal() {
+      closeErrorModal();
+      autoFixError();
+    }
+    // -----------------------------------------------------
 
     // --- GESTIÓN DE ÚLTIMAS 8 VERSIONES EN LOCALSTORAGE ---
     function saveVersionToHistory(codeSnippet) {
@@ -622,10 +711,17 @@ root.mainloop()`;
       localStorage.setItem("lg_autosave_code", code);
       saveVersionToHistory(code);
       document.getElementById("error-banner").classList.add("hidden");
+      
+      // Actualizar indicador a Sin Errores al renderizar nuevo código
+      updateErrorIndicator(false);
+
       const errorCatcher = `<script>
         window.onerror = function(msg, url, line) {
           window.parent.postMessage({ type: 'IFRAME_ERROR', message: msg + ' (Línea ' + line + ')' }, '*');
         };
+        window.addEventListener('unhandledrejection', function(event) {
+          window.parent.postMessage({ type: 'IFRAME_ERROR', message: 'Unhandled Promise Rejection: ' + (event.reason ? event.reason.message || event.reason : 'Desconocido') }, '*');
+        });
       <\/script>`;
       iframe.srcdoc = code.replace("<head>", "<head>" + errorCatcher);
     }
@@ -641,10 +737,15 @@ root.mainloop()`;
       localStorage.setItem("lg_autosave_code", previousCode);
       saveVersionToHistory(previousCode);
       document.getElementById("error-banner").classList.add("hidden");
+      updateErrorIndicator(false);
+
       const errorCatcher = `<script>
         window.onerror = function(msg, url, line) {
           window.parent.postMessage({ type: 'IFRAME_ERROR', message: msg + ' (Línea ' + line + ')' }, '*');
         };
+        window.addEventListener('unhandledrejection', function(event) {
+          window.parent.postMessage({ type: 'IFRAME_ERROR', message: 'Unhandled Promise Rejection: ' + (event.reason ? event.reason.message || event.reason : 'Desconocido') }, '*');
+        });
       <\/script>`;
       iframe.srcdoc = previousCode.replace("<head>", "<head>" + errorCatcher);
       addMsg("↩ Se ha deshecho la última modificación y restaurado la versión anterior.");
@@ -686,6 +787,10 @@ root.mainloop()`;
         lastError = e.data.message;
         document.getElementById("error-text").textContent = "Error: " + lastError;
         document.getElementById("error-banner").classList.remove("hidden");
+        
+        // Actualizar mini indicador de errores
+        updateErrorIndicator(true, lastError);
+
         if (fixAttempts < 2) {
           fixAttempts++;
           autoFixErrorSilent(lastError);
@@ -699,7 +804,6 @@ root.mainloop()`;
         ? "bg-indigo-600/30 border border-indigo-500/40 rounded-xl p-3 text-white ml-6"
         : "bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-slate-200 mr-4 space-y-2 relative";
       if (customHtml) {
-        // Envolver el HTML personalizado para incluir botón de cierre "✕" y soporte de cierre al hacer clic fuera o contextmenu
         div.innerHTML = `
           <button onclick="this.parentElement.remove()" class="absolute top-2 right-2.5 text-slate-400 hover:text-white font-bold text-xs px-1.5 py-0.5 rounded-md bg-slate-900/60 border border-slate-700 transition" title="Cerrar">✕</button>
           <div class="pr-6">${customHtml}</div>
@@ -714,12 +818,10 @@ root.mainloop()`;
       chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    // Event listeners para cerrar burbujas flotantes / paneles al hacer clic izquierdo o derecho fuera de ellos
     window.addEventListener("click", (e) => {
       const panels = chatBox.querySelectorAll('.bg-slate-800\\/80');
       panels.forEach(p => {
         if (!p.contains(e.target) && !e.target.closest('#audit-btn') && !e.target.closest('#patch-btn')) {
-          // Si hay una burbuja dinámica activa de opciones o auditoría, permitir cerrarla al hacer clic fuera
           if (p.querySelector('button[title="Cerrar"]') && p !== chatBox.firstElementChild) {
             p.remove();
           }
@@ -904,7 +1006,6 @@ Devuelve ÚNICAMENTE el código HTML completo (con Tailwind CSS desde ${URL_TW} 
       }
     }
 
-    // --- AUDITORÍA Y PARCHE QUIRÚRGICO MEJORADO ---
     async function auditProject() {
       const apiKey = localStorage.getItem("lg_gemini_key");
       if (!apiKey) { openSettings(); return; }
@@ -1242,7 +1343,6 @@ No devuelvas HTML completo, únicamente los bloques <<<BUSCAR>>> ... <<<REEMPLAZ
       const token = localStorage.getItem("lg_gh_token");
       if (!token) { alert("Guarda primero tu GitHub Token en Configurar API."); openSettings(); return; }
 
-      // Guardar versión actual antes de publicar
       saveVersionToHistory(currentCode);
 
       const modal = document.getElementById("github-modal");
