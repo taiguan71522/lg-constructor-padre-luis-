@@ -1254,10 +1254,18 @@ No devuelvas HTML completo, únicamente los bloques <<<BUSCAR>>> ... <<<REEMPLAZ
       a.click();
     }
 
+    // --- LÓGICA INTELIGENTE DE AUTOGUARDADO Y RECARGA (F5 / PESTAÑA) ---
+    const isReload = sessionStorage.getItem("lg_tab_active");
+    sessionStorage.setItem("lg_tab_active", "1");
+
     const savedAutosave = localStorage.getItem("lg_autosave_code");
-    if (savedAutosave) {
+
+    if (isReload) {
+      renderApp(currentCode, false);
+      addMsg("🔄 Página recargada: espacio limpio listo para ver las últimas actualizaciones.");
+    } else if (savedAutosave) {
       renderApp(savedAutosave, false);
-      addMsg("📂 Proyecto restaurado automáticamente desde el almacenamiento local.");
+      addMsg("⚡ Sesión recuperada exactamente donde la dejaste.");
     } else {
       renderApp(currentCode, false);
     }
