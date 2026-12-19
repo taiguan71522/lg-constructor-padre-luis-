@@ -937,9 +937,7 @@ No devuelvas HTML completo, únicamente los bloques <<<BUSCAR>>> ... <<<REEMPLAZ
 
     async function fetchGitHubRepos() {
       const token = localStorage.getItem("lg_gh_token");
-      const headers = { Accept: "application/vnd.github.v3+json" };
-
-      if (token) headers.Authorization = `token ${token}`;
+      const headers = { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json', Accept: 'application/vnd.github.v3+json' };
 
       const userRes = await fetch("https://api.github.com/user", { headers });
      
@@ -1003,8 +1001,7 @@ No devuelvas HTML completo, únicamente los bloques <<<BUSCAR>>> ... <<<REEMPLAZ
       body.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Leyendo archivos...</p>`;
 
       try {
-        const headers = { Accept: "application/vnd.github.v3+json"};
-        if (token) headers.Authorization = `token ${token}`;
+        const headers = { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json', Accept: 'application/vnd.github.v3+json' };
 
         const res = await fetch(`https://api.github.com/repos/${username}/${repoName}/contents/`, { headers });
         if (!res.ok) throw new Error("No se pudo leer el contenido del repositorio.");
@@ -1124,7 +1121,7 @@ No devuelvas HTML completo, únicamente los bloques <<<BUSCAR>>> ... <<<REEMPLAZ
       const pathInput = document.getElementById("pub-file-path").value.trim() || "index.html";
 
       let targetRepo = selectVal;
-      const headers = { Authorization: `token ${token}`, "Content-Type": "application/json", Accept: "application/vnd.github.v3+json" };
+      const headers = { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json', Accept: 'application/vnd.github.v3+json' };
 
       closeGitHubModal();
       addMsg("Preparando publicación en GitHub...");
