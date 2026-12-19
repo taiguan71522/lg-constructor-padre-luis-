@@ -30,6 +30,7 @@
     </div>
 
     <div class="flex items-center gap-2">
+      <button onclick="openModelsModal()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow flex items-center gap-1.5 transition">🧍 Modelos 3D</button>
       <select id="template-select" onchange="loadTemplate()" class="bg-slate-800 border border-slate-700 text-amber-300 text-xs font-semibold rounded px-2 py-1.5 focus:outline-none">
         <option value="" disabled selected>⚡ Plantillas</option>
         <option value="web">1) App Web Moderna</option>
@@ -244,6 +245,99 @@
     </div>
   </div>
 
+  <!-- MODAL DE GALERÍA DE MODELOS 3D .GLB -->
+  <div id="models-3d-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-[9999]" onclick="if(event.target === this) closeModelsModal()">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 shrink-0">
+        <h2 class="text-base font-bold text-white flex items-center gap-2">🧍 Galería de Modelos 3D (.glb / .gltf)</h2>
+        <button onclick="closeModelsModal()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
+      </div>
+      
+      <div class="flex-1 overflow-y-auto space-y-4 pr-1 text-xs">
+        <!-- URL Personalizada -->
+        <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl space-y-2">
+          <label class="block text-slate-300 font-semibold">🔗 URL de modelo .glb personalizado (ej: GitHub o tu hosting)</label>
+          <div class="flex gap-2">
+            <input id="custom-glb-url" type="text" placeholder="https://ejemplo.com/modelo.glb" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-cyan-500" />
+            <button onclick="useCustomGlb()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition shrink-0">Usar Personalizado</button>
+          </div>
+        </div>
+
+        <!-- Categoría 1 -->
+        <div class="space-y-2">
+          <h3 class="font-bold text-cyan-400 text-sm border-b border-slate-800 pb-1">1. Personajes y Criaturas</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl flex flex-col justify-between space-y-2">
+              <div>
+                <div class="font-bold text-white">Soldado Táctico Animado</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Animaciones: Idle, Walk, Run</div>
+              </div>
+              <button onclick="selectGlbModel('https://threejs.org/examples/models/gltf/Soldier.glb', 'Soldado Táctico Animado (Soldier.glb)')" class="w-full py-1.5 rounded-lg bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 hover:text-white font-semibold border border-indigo-500/40 transition">Usar Modelo</button>
+            </div>
+            
+            <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl flex flex-col justify-between space-y-2">
+              <div>
+                <div class="font-bold text-white">Humanoide Acción Xbot</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Animaciones: idle, walk, run</div>
+              </div>
+              <button onclick="selectGlbModel('https://threejs.org/examples/models/gltf/Xbot.glb', 'Humanoide Acción Xbot (Xbot.glb)')" class="w-full py-1.5 rounded-lg bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 hover:text-white font-semibold border border-indigo-500/40 transition">Usar Modelo</button>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl flex flex-col justify-between space-y-2">
+              <div>
+                <div class="font-bold text-white">Robot Expresivo</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Animaciones: Idle, Walking, Running, Jump, Punch</div>
+              </div>
+              <button onclick="selectGlbModel('https://threejs.org/examples/models/gltf/RobotExpressive/RobotExpressive.glb', 'Robot Expresivo (RobotExpressive.glb)')" class="w-full py-1.5 rounded-lg bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 hover:text-white font-semibold border border-indigo-500/40 transition">Usar Modelo</button>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl flex flex-col justify-between space-y-2">
+              <div>
+                <div class="font-bold text-white">Caballo Animado</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Animaciones equinas avanzadas</div>
+              </div>
+              <button onclick="selectGlbModel('https://threejs.org/examples/models/gltf/Horse.glb', 'Caballo Animado (Horse.glb)')" class="w-full py-1.5 rounded-lg bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 hover:text-white font-semibold border border-indigo-500/40 transition">Usar Modelo</button>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl flex flex-col justify-between space-y-2 sm:col-span-2">
+              <div>
+                <div class="font-bold text-white">Ave / Loro Volador</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Animación de vuelo fluido</div>
+              </div>
+              <button onclick="selectGlbModel('https://threejs.org/examples/models/gltf/Parrot.glb', 'Ave / Loro Volador (Parrot.glb)')" class="w-full py-1.5 rounded-lg bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 hover:text-white font-semibold border border-indigo-500/40 transition">Usar Modelo</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Categoría 2 -->
+        <div class="space-y-2">
+          <h3 class="font-bold text-cyan-400 text-sm border-b border-slate-800 pb-1">2. Vehículos y Escenarios</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl flex flex-col justify-between space-y-2">
+              <div>
+                <div class="font-bold text-white">Auto Deportivo Ferrari</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Modelo 3D detallado de alta calidad</div>
+              </div>
+              <button onclick="selectGlbModel('https://threejs.org/examples/models/gltf/ferrari.glb', 'Auto Deportivo Ferrari (ferrari.glb)')" class="w-full py-1.5 rounded-lg bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 hover:text-white font-semibold border border-indigo-500/40 transition">Usar Modelo</button>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl flex flex-col justify-between space-y-2">
+              <div>
+                <div class="font-bold text-white">Escenario Tokio / Ciudad</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Diorama urbano complejo LittlestTokyo</div>
+              </div>
+              <button onclick="selectGlbModel('https://threejs.org/examples/models/gltf/LittlestTokyo.glb', 'Escenario Tokio (LittlestTokyo.glb)')" class="w-full py-1.5 rounded-lg bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 hover:text-white font-semibold border border-indigo-500/40 transition">Usar Modelo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-800 flex justify-end shrink-0">
+        <button onclick="closeModelsModal()" class="px-4 py-2 rounded-lg text-xs bg-slate-800 text-slate-300 hover:bg-slate-700">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const URL_TW = ["https://", "cdn.", "tailwindcss.", "com"].join("");
 
@@ -293,6 +387,35 @@
 
     function closeBrandModal() {
       document.getElementById("brand-modal").classList.add("hidden");
+    }
+
+    function openModelsModal() {
+      document.getElementById("models-3d-modal").classList.remove("hidden");
+    }
+
+    function closeModelsModal() {
+      document.getElementById("models-3d-modal").classList.add("hidden");
+    }
+
+    function selectGlbModel(url, name) {
+      closeModelsModal();
+      const promptInput = document.getElementById("prompt-input");
+      promptInput.value = `Carga en la escena 3D actual el modelo 3D "${name}" desde la URL "${url}" utilizando GLTFLoader de Three.js (https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js), ajusta su escala/posición para que sea visible y añade un THREE.AnimationMixer si contiene animaciones en clips. `;
+      promptInput.focus();
+      addMsg(`🧍 Modelo "${name}" seleccionado. Instrucción añadida al chat, pulsa Generar para integrarlo en vivo.`);
+    }
+
+    function useCustomGlb() {
+      const url = document.getElementById("custom-glb-url").value.trim();
+      if (!url) {
+        alert("Introduce una URL .glb válida.");
+        return;
+      }
+      closeModelsModal();
+      const promptInput = document.getElementById("prompt-input");
+      promptInput.value = `Carga en la escena 3D actual el modelo 3D personalizado desde la URL "${url}" utilizando GLTFLoader de Three.js, ajusta su escala/posición y configura THREE.AnimationMixer si tiene animaciones. `;
+      promptInput.focus();
+      addMsg(`🧍 URL personalizada añadida al chat, pulsa Generar para integrarla.`);
     }
 
     function handleBrandIconUpload(event) {
