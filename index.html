@@ -42,7 +42,9 @@
       <!-- BOTÓN GUARDAR EN PC (CONDICIONAL) -->
       <button onclick="saveLocalDirectoryFile()" id="btn-save-local-dir" class="hidden px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-600 hover:bg-sky-500 text-white flex items-center gap-1">💾 Guardar en PC</button>
 
-      <button onclick="downloadZip()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white">ZIP + PWA</button>
+      <!-- BOTÓN ZIP + PWA CONECTADO AL MODAL DE MARCA E ICONO -->
+      <button onclick="openBrandModal()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white">ZIP + PWA</button>
+      
       <button onclick="undoVersion()" id="btn-undo" title="Deshacer última modificación" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1">↩ Deshacer</button>
       
       <button id="btnMando" onclick="togglePanelMando()" class="px-2 py-1 rounded text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1.5">🎮 <span id="ledMando" class="inline-block w-2 h-2 rounded-full bg-gray-500"></span></button>
@@ -206,6 +208,42 @@
     </div>
   </div>
 
+  <!-- MODAL DE MARCA E ICONO (Z-INDEX 9999 REQUERIDO) -->
+  <div id="brand-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-[9999]">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h2 class="text-base font-bold text-white flex items-center gap-2">🏷️ Marca, Nombre e Icono PWA</h2>
+        <button onclick="closeBrandModal()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
+      </div>
+      
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Nombre de la App / PWA</label>
+          <input id="brand-app-name" type="text" value="LG Studio App" placeholder="Mi Aplicación" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-cyan-500" />
+        </div>
+        
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Icono de la App (Subir Imagen PNG/JPG)</label>
+          <div class="flex items-center gap-3">
+            <div id="brand-icon-preview" class="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xl shrink-0 overflow-hidden">
+              🌐
+            </div>
+            <input type="file" id="brand-icon-file" accept="image/*" class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-cyan-300 hover:file:bg-slate-700 cursor-pointer" onchange="handleBrandIconUpload(event)" />
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <button onclick="downloadFullPwaZip()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow flex items-center justify-center gap-1.5 transition">
+          📦 Descargar Paquete Completo (.ZIP)
+        </button>
+        <button onclick="downloadSingleHtml()" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold shadow flex items-center justify-center gap-1.5 transition">
+          📄 Descargar Solo index.html
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const URL_TW = ["https://", "cdn.", "tailwindcss.", "com"].join("");
 
@@ -246,6 +284,86 @@
     // Variables para File System Access API (Carpeta Local PC)
     let currentFileHandle = null;
 
+    // --- VARIABLES DE MARCA E ICONO PWA ---
+    let brandIconBase64 = null;
+
+    function openBrandModal() {
+      document.getElementById("brand-modal").classList.remove("hidden");
+    }
+
+    function closeBrandModal() {
+      document.getElementById("brand-modal").classList.add("hidden");
+    }
+
+    function handleBrandIconUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        brandIconBase64 = e.target.result;
+        const preview = document.getElementById("brand-icon-preview");
+        preview.innerHTML = `<img src="${brandIconBase64}" class="w-full h-full object-cover" />`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function downloadFullPwaZip() {
+      const appName = document.getElementById("brand-app-name").value.trim() || "LG Studio App";
+      const zip = new JSZip();
+
+      // Inyectar etiquetas de PWA y nombre en el HTML si es posible
+      let finalHtml = currentCode;
+      if (finalHtml.includes("</head>")) {
+        const metaTags = `\n  <title>${appName}</title>\n  <link rel="manifest" href="./manifest.json">\n  <meta name="theme-color" content="#06b6d4">\n`;
+        finalHtml = finalHtml.replace("</head>", metaTags + "</head>");
+      }
+
+      zip.file("index.html", finalHtml);
+      zip.file("manifest.json", JSON.stringify({
+        name: appName,
+        short_name: appName,
+        start_url: "./index.html",
+        display: "standalone",
+        background_color: "#0f172a",
+        theme_color: "#06b6d4",
+        icons: brandIconBase64 ? [
+          {
+            src: "./icon.png",
+            sizes: "192x192 512x512",
+            type: "image/png"
+          }
+        ] : []
+      }, null, 2));
+
+      if (brandIconBase64) {
+        const base64Data = brandIconBase64.split(',')[1];
+        zip.file("icon.png", base64Data, { base64: true });
+      }
+
+      zip.file("sw.js", "self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));");
+      zip.file("app-ads.txt", "google.com, pub-3468112774710216, DIRECT, f08c47fec0942fa0");
+      
+      const blob = await zip.generateAsync({ type: "blob" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = (appName.toLowerCase().replace(/[^a-z0-9]/g, "-")) + "-pwa.zip";
+      a.click();
+      closeBrandModal();
+      addMsg("📦 Paquete PWA completo descargado con éxito.");
+    }
+
+    function downloadSingleHtml() {
+      const appName = document.getElementById("brand-app-name").value.trim() || "LG Studio App";
+      const blob = new Blob([currentCode], { type: "text/html" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = (appName.toLowerCase().replace(/[^a-z0-9]/g, "-")) + ".html";
+      a.click();
+      closeBrandModal();
+      addMsg("📄 Archivo index.html descargado con éxito.");
+    }
+    // -------------------------------------
+
     // --- MODO SELECCIÓN DE ELEMENTOS DE INTERFAZ ---
     let isElementPickerActive = false;
 
@@ -260,7 +378,6 @@
       } else {
         btn.classList.remove("bg-amber-600", "shadow-[0_0_10px_#d97706]");
         btn.classList.add("bg-slate-800", "text-white");
-        // Enviar mensaje para apagar el picker en el iframe
         if (iframe && iframe.contentWindow) {
           iframe.contentWindow.postMessage({ type: 'LG_DEACTIVATE_PICKER' }, '*');
         }
@@ -271,7 +388,6 @@
       }
     }
 
-    // Escuchar mensajes desde el iframe cuando se selecciona un elemento
     window.addEventListener("message", (e) => {
       if (e.data && e.data.type === "LG_ELEMENT_SELECTED") {
         isElementPickerActive = false;
@@ -289,9 +405,7 @@
         addMsg("🎯 Elemento seleccionado e insertado en el chat. Escribe qué deseas cambiarle.");
       }
     });
-    // ----------------------------------------------
 
-    // --- FUNCIONES NUEVAS PANTALLA COMPLETA Y REINICIO ---
     let isFullscreenPreviewActive = false;
 
     function toggleFullscreenPreview() {
@@ -346,9 +460,7 @@
       closeErrorModal();
       autoFixError();
     }
-    // -----------------------------------------------------
 
-    // --- GESTIÓN DE ÚLTIMAS 8 VERSIONES EN LOCALSTORAGE ---
     function saveVersionToHistory(codeSnippet) {
       if (!codeSnippet) return;
       let storedVersions = [];
@@ -360,7 +472,6 @@
       const now = new Date();
       const timeStr = now.toLocaleDateString() + " " + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
-      // Evitar duplicados exactos consecutivos
       if (storedVersions.length > 0 && storedVersions[0].code === codeSnippet) return;
 
       storedVersions.unshift({ time: timeStr, code: codeSnippet });
@@ -424,7 +535,6 @@
       const panel = document.getElementById("mando-panel");
       panel.classList.toggle("hidden");
     }
-    // -----------------------------------------------------
 
     async function openLocalDirectory() {
       if (!window.showDirectoryPicker) {
@@ -760,7 +870,6 @@ root.mainloop()`;
       saveVersionToHistory(code);
       document.getElementById("error-banner").classList.add("hidden");
       
-      // Actualizar indicador a Sin Errores al renderizar nuevo código
       updateErrorIndicator(false);
 
       const errorAndPickerCatcher = `<script>
@@ -884,7 +993,6 @@ root.mainloop()`;
         document.getElementById("error-text").textContent = "Error: " + lastError;
         document.getElementById("error-banner").classList.remove("hidden");
         
-        // Actualizar mini indicador de errores
         updateErrorIndicator(true, lastError);
 
         if (fixAttempts < 2) {
@@ -1412,27 +1520,6 @@ No devuelvas HTML completo, únicamente los bloques <<<BUSCAR>>> ... <<<REEMPLAZ
       } catch (e) {
         body.innerHTML = `<p class="text-xs text-red-400 py-4 text-center">Error: ${e.message}</p>`;
       }
-    }
-
-    async function downloadZip() {
-      const zip = new JSZip();
-      zip.file("index.html", currentCode);
-      zip.file("manifest.json", JSON.stringify({
-        name: "LG Studio App",
-        short_name: "LG App",
-        start_url: "./index.html",
-        display: "standalone",
-        background_color: "#0f172a",
-        theme_color: "#06b6d4"
-      }, null, 2));
-      zip.file("sw.js", "self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));");
-      zip.file("app-ads.txt", "google.com, pub-3468112774710216, DIRECT, f08c47fec0942fa0");
-      
-      const blob = await zip.generateAsync({ type: "blob" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "lg-studio-pwa.zip";
-      a.click();
     }
 
     async function publishGitHub() {
