@@ -44,10 +44,27 @@
 
       <button onclick="downloadZip()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white">ZIP + PWA</button>
       <button onclick="undoVersion()" id="btn-undo" title="Deshacer última modificación" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1">↩ Deshacer</button>
+      
+      <!-- NUEVOS BOTONES SOLICITADOS -->
+      <button id="btnVersiones" onclick="abrirHistorial()" class="px-2 py-1 rounded text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">⏪ Versiones</button>
+      <button id="btnMando" onclick="togglePanelMando()" class="px-2 py-1 rounded text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1.5">🎮 <span id="ledMando" class="inline-block w-2 h-2 rounded-full bg-gray-500"></span></button>
+
+      <button onclick="openVersionsModal()" id="btn-versions" title="Ver historial de últimas 8 versiones" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1">⏪ Historial</button>
       <button onclick="clearAutosave()" id="btn-new-project" title="Limpiar autoguardado y empezar proyecto nuevo" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1">🗑️ Nuevo</button>
       <button onclick="publishGitHub()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white">Publicar</button>
     </div>
   </header>
+
+  <!-- Panel Flotante de Mando Conectado -->
+  <div id="mando-panel" class="hidden fixed top-16 right-4 z-50 bg-slate-900 border border-slate-700 p-3 rounded-xl shadow-2xl text-xs space-y-2 w-64 backdrop-blur">
+    <div class="flex items-center justify-between font-bold text-cyan-400 border-b border-slate-800 pb-1.5">
+      <span>🎮 Estado del Mando</span>
+      <button onclick="togglePanelMando()" class="text-slate-400 hover:text-white">&times;</button>
+    </div>
+    <div id="mando-info" class="text-slate-300 space-y-1">
+      <p class="text-slate-500 italic">Buscando mando...</p>
+    </div>
+  </div>
 
   <!-- Área Principal -->
   <main class="flex-1 flex flex-col md:flex-row overflow-hidden">
@@ -134,6 +151,23 @@
     </div>
   </div>
 
+  <!-- Modal Historial de Versiones (Últimas 8) -->
+  <div id="versions-modal" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h2 class="text-lg font-bold text-white flex items-center gap-2">⏪ Historial de Versiones</h2>
+        <button onclick="closeVersionsModal()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
+      </div>
+      <p class="text-xs text-slate-400">Selecciona una de las últimas versiones guardadas para restaurarla al instante:</p>
+      <div id="versions-list-container" class="flex-1 overflow-y-auto space-y-2 pr-1">
+        <!-- Lista dinámica de versiones -->
+      </div>
+      <div class="pt-3 border-t border-slate-800 flex justify-end">
+        <button onclick="closeVersionsModal()" class="px-4 py-2 rounded-lg text-xs bg-slate-800 text-slate-300 hover:bg-slate-700">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const URL_TW = ["https://", "cdn.", "tailwindcss.", "com"].join("");
 
@@ -144,10 +178,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script src="${URL_TW}"><\/script>
 </head>
-<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center p-6">
-  <div class="text-center space-y-3">
-    <h1 class="text-3xl font-bold text-cyan-400">Listo para construir</h1>
-    <p class="text-slate-400">Escribe lo que quieres crear en el chat de la izquierda.</p>
+<body class="bg-slate-950 text-white min-h-screen flex flex-col items-center justify-center p-6 font-sans">
+  <div class="text-center space-y-4">
+    <!-- Trébol de 5 hojas rojo brillante -->
+    <div class="inline-block animate-pulse">
+      <svg class="w-20 h-20 mx-auto text-red-500 drop-shadow-[0_0_15px_rgba(239,68,68,0.8)]" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C10.5 2 9.5 3.5 10 5C8.5 4.5 7 5.5 7 7C5.5 7 4.5 8.5 5 10C3.5 10.5 3.5 12.5 5 13C4.5 14.5 5.5 16 7 16C7 17.5 8.5 18.5 10 18C9.5 19.5 10.5 21 12 21C13.5 21 14.5 19.5 14 18C15.5 18.5 17 17.5 17 16C18.5 16 19.5 14.5 19 13C20.5 12.5 20.5 10.5 19 10C19.5 8.5 18.5 7 17 7C17 5.5 15.5 4.5 14 5C14.5 3.5 13.5 2 12 2M12 11A1 1 0 0113 12A1 1 0 0112 13A1 1 0 0111 12A1 1 0 0112 11Z"/>
+      </svg>
+    </div>
+    <h1 class="text-3xl font-bold text-red-500 tracking-wider">LISTO PARA CONSTRUIR</h1>
+    <p class="text-slate-400 text-sm">Entorno limpio inicializado correctamente.</p>
   </div>
 </body>
 </html>`;
@@ -167,6 +207,84 @@
     
     // Variables para File System Access API (Carpeta Local PC)
     let currentFileHandle = null;
+
+    // --- GESTIÓN DE ÚLTIMAS 8 VERSIONES EN LOCALSTORAGE ---
+    function saveVersionToHistory(codeSnippet) {
+      if (!codeSnippet) return;
+      let storedVersions = [];
+      try {
+        const raw = localStorage.getItem("lg_saved_versions");
+        if (raw) storedVersions = JSON.parse(raw);
+      } catch (e) { storedVersions = []; }
+
+      const now = new Date();
+      const timeStr = now.toLocaleDateString() + " " + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      // Evitar duplicados exactos consecutivos
+      if (storedVersions.length > 0 && storedVersions[0].code === codeSnippet) return;
+
+      storedVersions.unshift({ time: timeStr, code: codeSnippet });
+      if (storedVersions.length > 8) storedVersions = storedVersions.slice(0, 8);
+
+      localStorage.setItem("lg_saved_versions", JSON.stringify(storedVersions));
+    }
+
+    function openVersionsModal() {
+      const modal = document.getElementById("versions-modal");
+      const listContainer = document.getElementById("versions-list-container");
+      listContainer.innerHTML = "";
+
+      let storedVersions = [];
+      try {
+        const raw = localStorage.getItem("lg_saved_versions");
+        if (raw) storedVersions = JSON.parse(raw);
+      } catch (e) { storedVersions = []; }
+
+      if (storedVersions.length === 0) {
+        listContainer.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">No hay versiones guardadas todavía. Se guardarán automáticamente al generar o publicar cambios.</p>`;
+        modal.classList.remove("hidden");
+        return;
+      }
+
+      storedVersions.forEach((v, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "w-full text-left p-3 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/70 hover:border-cyan-500 transition flex items-center justify-between group";
+        btn.innerHTML = `
+          <div>
+            <div class="font-bold text-xs text-white group-hover:text-cyan-400 flex items-center gap-2">
+              📌 Versión #${idx + 1}
+            </div>
+            <div class="text-[11px] text-slate-400 mt-0.5">🕒 ${v.time}</div>
+          </div>
+          <span class="text-xs text-cyan-400 font-semibold opacity-0 group-hover:opacity-100 transition">Restaurar &rarr;</span>
+        `;
+        btn.onclick = () => {
+          codeHistory.push(currentCode);
+          if (codeHistory.length > 30) codeHistory.shift();
+          renderApp(v.code, false);
+          closeVersionsModal();
+          addMsg(`⏪ Versión del ${v.time} restaurada con éxito.`);
+        };
+        listContainer.appendChild(btn);
+      });
+
+      modal.classList.remove("hidden");
+    }
+
+    function closeVersionsModal() {
+      document.getElementById("versions-modal").classList.add("hidden");
+    }
+
+    function abrirHistorial() {
+      saveVersionToHistory(currentCode);
+      openVersionsModal();
+    }
+
+    function togglePanelMando() {
+      const panel = document.getElementById("mando-panel");
+      panel.classList.toggle("hidden");
+    }
+    // -----------------------------------------------------
 
     async function openLocalDirectory() {
       if (!window.showDirectoryPicker) {
@@ -223,6 +341,7 @@
               currentCode = content;
               editor.value = content;
               localStorage.setItem("lg_autosave_code", content);
+              saveVersionToHistory(content);
               setView('code');
             } else {
               renderApp(content);
@@ -249,6 +368,7 @@
         const writable = await currentFileHandle.createWritable();
         await writable.write(currentCode);
         await writable.close();
+        saveVersionToHistory(currentCode);
         addMsg(`💾 Archivo local "${currentFileHandle.name}" actualizado y guardado en tu PC con éxito.`);
       } catch (err) {
         addMsg("Error al guardar archivo en PC: " + err.message);
@@ -452,6 +572,7 @@ root.mainloop()`;
         currentCode = tpl;
         editor.value = tpl;
         localStorage.setItem("lg_autosave_code", tpl);
+        saveVersionToHistory(tpl);
         setView("code");
         addMsg("⚡ Plantilla 'Programa Python GUI' cargada en el editor. Pulsa 'Descargar .PY' arriba.");
       }
@@ -475,6 +596,7 @@ root.mainloop()`;
           currentCode = content;
           editor.value = content;
           localStorage.setItem("lg_autosave_code", content);
+          saveVersionToHistory(content);
           setView('code');
           addMsg(`📂 Archivo Python "${file.name}" cargado en el editor.`);
         } else {
@@ -495,6 +617,7 @@ root.mainloop()`;
       currentCode = code;
       editor.value = code;
       localStorage.setItem("lg_autosave_code", code);
+      saveVersionToHistory(code);
       document.getElementById("error-banner").classList.add("hidden");
       const errorCatcher = `<script>
         window.onerror = function(msg, url, line) {
@@ -513,6 +636,7 @@ root.mainloop()`;
       currentCode = previousCode;
       editor.value = previousCode;
       localStorage.setItem("lg_autosave_code", previousCode);
+      saveVersionToHistory(previousCode);
       document.getElementById("error-banner").classList.add("hidden");
       const errorCatcher = `<script>
         window.onerror = function(msg, url, line) {
@@ -536,10 +660,16 @@ root.mainloop()`;
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script src="${URL_TW}"><\/script>
 </head>
-<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center p-6">
-  <div class="text-center space-y-3">
-    <h1 class="text-3xl font-bold text-cyan-400">Listo para construir</h1>
-    <p class="text-slate-400">Escribe lo que quieres crear en el chat de la izquierda.</p>
+<body class="bg-slate-950 text-white min-h-screen flex flex-col items-center justify-center p-6 font-sans">
+  <div class="text-center space-y-4">
+    <!-- Trébol de 5 hojas rojo brillante -->
+    <div class="inline-block animate-pulse">
+      <svg class="w-20 h-20 mx-auto text-red-500 drop-shadow-[0_0_15px_rgba(239,68,68,0.8)]" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C10.5 2 9.5 3.5 10 5C8.5 4.5 7 5.5 7 7C5.5 7 4.5 8.5 5 10C3.5 10.5 3.5 12.5 5 13C4.5 14.5 5.5 16 7 16C7 17.5 8.5 18.5 10 18C9.5 19.5 10.5 21 12 21C13.5 21 14.5 19.5 14 18C15.5 18.5 17 17.5 17 16C18.5 16 19.5 14.5 19 13C20.5 12.5 20.5 10.5 19 10C19.5 8.5 18.5 7 17 7C17 5.5 15.5 4.5 14 5C14.5 3.5 13.5 2 12 2M12 11A1 1 0 0113 12A1 1 0 0112 13A1 1 0 0111 12A1 1 0 0112 11Z"/>
+      </svg>
+    </div>
+    <h1 class="text-3xl font-bold text-red-500 tracking-wider">LISTO PARA CONSTRUIR</h1>
+    <p class="text-slate-400 text-sm">Entorno limpio inicializado correctamente.</p>
   </div>
 </body>
 </html>`;
@@ -723,6 +853,7 @@ Devuelve ÚNICAMENTE el código HTML completo (con Tailwind CSS desde ${URL_TW} 
           currentCode = generated;
           editor.value = generated;
           localStorage.setItem("lg_autosave_code", generated);
+          saveVersionToHistory(generated);
           setView("code");
           addMsg("¡Programa Python listo! Pulsa 'Descargar .PY' arriba.");
         } else {
@@ -797,7 +928,6 @@ No devuelvas todo el HTML, solo los bloques específicos con <<<BUSCAR>>> y <<<R
       lastAuditPatchData = "";
     }
 
-    // NUEVA FUNCIONALIDAD DE PARCHE RÁPIDO INTERACTIVO (BURBUJA DE DECISIÓN)
     function quickPatchPrompt() {
       const decisionHtml = `
         <div class="space-y-2">
@@ -883,7 +1013,6 @@ No devuelvas HTML completo, únicamente los bloques <<<BUSCAR>>> ... <<<REEMPLAZ
         addMsg("⚠️ No se pudieron encontrar los fragmentos exactos de anclaje (BUSCAR) en el código actual. Intenta formular tu petición de manera más específica.");
       }
     }
-    // -------------------------------------------------------------
 
     function autoFixError() {
       addMsg("Reparando error automáticamente: " + lastError, true);
@@ -915,6 +1044,7 @@ No devuelvas HTML completo, únicamente los bloques <<<BUSCAR>>> ... <<<REEMPLAZ
       }
       currentCode = editor.value;
       localStorage.setItem("lg_autosave_code", currentCode);
+      saveVersionToHistory(currentCode);
       iframe.srcdoc = currentCode;
     }
 
@@ -937,11 +1067,13 @@ No devuelvas HTML completo, únicamente los bloques <<<BUSCAR>>> ... <<<REEMPLAZ
 
     async function fetchGitHubRepos() {
       const token = localStorage.getItem("lg_gh_token");
-      const headers = { Accept: "application/vnd.github.v3+json" };
+      const headers = { 
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
 
-      if (token) headers.Authorization = `token ${token}`;
-
-      const userRes = await fetch("https://api.github.com/user", { headers, cache: "no-store" });
+      const userRes = await fetch("https://api.github.com/user", { headers });
      
       if (!userRes.ok) throw new Error("No se pudo autenticar con GitHub. Comprueba tu token en Configurar API.");
       const userData = await userRes.json();
@@ -1003,8 +1135,11 @@ No devuelvas HTML completo, únicamente los bloques <<<BUSCAR>>> ... <<<REEMPLAZ
       body.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Leyendo archivos...</p>`;
 
       try {
-        const headers = { Accept: "application/vnd.github.v3+json"};
-        if (token) headers.Authorization = `token ${token}`;
+        const headers = { 
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        };
 
         const res = await fetch(`https://api.github.com/repos/${username}/${repoName}/contents/`, { headers });
         if (!res.ok) throw new Error("No se pudo leer el contenido del repositorio.");
@@ -1070,6 +1205,9 @@ No devuelvas HTML completo, únicamente los bloques <<<BUSCAR>>> ... <<<REEMPLAZ
       const token = localStorage.getItem("lg_gh_token");
       if (!token) { alert("Guarda primero tu GitHub Token en Configurar API."); openSettings(); return; }
 
+      // Guardar versión actual antes de publicar
+      saveVersionToHistory(currentCode);
+
       const modal = document.getElementById("github-modal");
       const title = document.getElementById("gh-modal-title");
       const body = document.getElementById("gh-modal-body");
@@ -1124,7 +1262,11 @@ No devuelvas HTML completo, únicamente los bloques <<<BUSCAR>>> ... <<<REEMPLAZ
       const pathInput = document.getElementById("pub-file-path").value.trim() || "index.html";
 
       let targetRepo = selectVal;
-      const headers = { Authorization: `token ${token}`, "Content-Type": "application/json", Accept: "application/vnd.github.v3+json", cache: "no-store" };
+      const headers = { 
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
 
       closeGitHubModal();
       addMsg("Preparando publicación en GitHub...");
@@ -1200,10 +1342,14 @@ No devuelvas HTML completo, únicamente los bloques <<<BUSCAR>>> ... <<<REEMPLAZ
       a.click();
     }
 
-    const savedAutosave = localStorage.getItem("lg_autosave_code");
-    if (savedAutosave) {
-      renderApp(savedAutosave, false);
-      addMsg("📂 Proyecto restaurado automáticamente desde el almacenamiento local.");
+    if (window.self === window.top) {
+      const savedAutosave = localStorage.getItem("lg_autosave_code");
+      if (savedAutosave) {
+        renderApp(savedAutosave, false);
+        addMsg("📂 Proyecto restaurado automáticamente desde el almacenamiento local.");
+      } else {
+        renderApp(currentCode, false);
+      }
     } else {
       renderApp(currentCode, false);
     }
@@ -1223,19 +1369,46 @@ No devuelvas HTML completo, únicamente los bloques <<<BUSCAR>>> ... <<<REEMPLAZ
           }
         }
 
-        if (activeGamepad && iframe && iframe.contentWindow) {
-          const state = {
-            type: 'LG_GAMEPAD_STATE',
-            id: activeGamepad.id,
-            index: activeGamepad.index,
-            axes: Array.from(activeGamepad.axes || []),
-            buttons: (activeGamepad.buttons || []).map(b => ({
-              pressed: b.pressed,
-              value: b.value
-            }))
-          };
-          iframe.contentWindow.postMessage(state, '*');
+        const led = document.getElementById("ledMando");
+        const mandoInfo = document.getElementById("mando-info");
+
+        if (activeGamepad) {
+          if (led) {
+            led.className = "inline-block w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]";
+          }
+          if (mandoInfo) {
+            const pressedBtns = activeGamepad.buttons
+              .map((b, idx) => b.pressed ? idx : null)
+              .filter(idx => idx !== null);
+            mandoInfo.innerHTML = `
+              <div class="font-semibold text-white truncate">🎮 ${activeGamepad.id}</div>
+              <div class="text-[11px] text-slate-400">Botones pulsados: ${pressedBtns.length ? pressedBtns.join(', ') : 'Ninguno'}</div>
+              <div class="text-[11px] text-slate-400">Ejes: ${activeGamepad.axes.map(a => a.toFixed(2)).join(', ')}</div>
+            `;
+          }
+
+          if (iframe && iframe.contentWindow) {
+            const state = {
+              type: 'LG_GAMEPAD_STATE',
+              id: activeGamepad.id,
+              index: activeGamepad.index,
+              axes: Array.from(activeGamepad.axes || []),
+              buttons: (activeGamepad.buttons || []).map(b => ({
+                pressed: b.pressed,
+                value: b.value
+              }))
+            };
+            iframe.contentWindow.postMessage(state, '*');
+          }
+        } else {
+          if (led) {
+            led.className = "inline-block w-2 h-2 rounded-full bg-gray-500";
+          }
+          if (mandoInfo) {
+            mandoInfo.innerHTML = `<p class="text-slate-500 italic">Ningún mando detectado. Conecta un mando PS5/Xbox.</p>`;
+          }
         }
+
         requestAnimationFrame(updateGamepadState);
       }
       requestAnimationFrame(updateGamepadState);
