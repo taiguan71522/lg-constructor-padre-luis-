@@ -391,6 +391,7 @@
           </div>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="importPreviewMapToConstructor()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-700 hover:bg-cyan-600 text-white flex items-center gap-1.5 shadow transition">📥 Traer del Juego Actual</button>
           <button onclick="exportConstructorJson()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center gap-1.5 transition">💾 Guardar Mundo (.json)</button>
           <button onclick="document.getElementById('constructor-file-input').click()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center gap-1.5 transition">📂 Cargar</button>
           <button onclick="exportConstructorDxf()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 flex items-center gap-1.5 transition">📐 Exportar Plano (.dxf)</button>
@@ -534,12 +535,23 @@
 
         </div>
 
-        <!-- Área Central del Canvas 3D con Indicador de Metros y Cotas -->
+        <!-- Área Central del Canvas 3D con Indicador de Metros y Cotas y Menú Flotante de Edición Rápida -->
         <div id="god-canvas-wrap" class="flex-1 bg-slate-950 relative flex items-center justify-center overflow-hidden">
           <!-- Indicador de Cotas flotante en Esquina Superior Izquierda -->
           <div class="absolute top-4 left-4 z-20 bg-slate-900/90 backdrop-blur border border-slate-700/80 px-3 py-2 rounded-xl shadow-lg text-[11px] font-mono text-cyan-300 pointer-events-none space-y-0.5">
             <div>📐 Escala: 1 Unidad = 1 Metro (1:100)</div>
             <div id="god-canvas-status">🟢 Entorno activo (3D Libre)</div>
+          </div>
+
+          <!-- Menú Flotante de Edición Rápida por Selección -->
+          <div id="god-floating-toolbar" class="hidden absolute bottom-6 left-1/2 -translate-x-1/2 z-30 bg-slate-900/95 backdrop-blur border border-cyan-500/80 px-3 py-2 rounded-2xl shadow-2xl flex items-center gap-2 text-xs font-semibold text-white">
+            <span class="text-cyan-400 font-bold px-1">🛠️ Selección:</span>
+            <button onclick="godMoveSelected()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition" title="Mover (Arrastre)">✋ Mover</button>
+            <button onclick="rotateGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition" title="Rotar 45° (Tecla R)">🔄 Rotar 45°</button>
+            <button onclick="cutGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 transition" title="Cortar (Ctrl+X)">✂️ Cortar</button>
+            <button onclick="copyGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 transition" title="Copiar (Ctrl+C)">📋 Copiar</button>
+            <button onclick="pasteGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 transition" title="Pegar (Ctrl+V)">📌 Pegar</button>
+            <button onclick="deleteGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-red-600/80 hover:bg-red-600 text-white transition" title="Eliminar (Supr)">🗑️ Eliminar</button>
           </div>
         </div>
 
@@ -780,6 +792,7 @@
     let godScene, godCamera, godRenderer;
     let godPieces = [];
     let selectedGodPiece = null;
+    let clipboardGodPiece = null;
     let snapGridSize = 0.5;
     let raycaster, mouse;
     let godSunLight, godAmbientLight;
@@ -1016,9 +1029,15 @@
           p.mesh.material.emissive = new THREE.Color(p === pieceObj ? 0x06b6d4 : 0x000000);
         }
       });
-      document.getElementById("god-piece-coords").textContent = `X:${pieceObj.mesh.position.x.toFixed(1)} Y:${pieceObj.mesh.position.y.toFixed(1)} Z:${pieceObj.mesh.position.z.toFixed(1)}`;
-      if (pieceObj.agentType) {
-        document.getElementById("agent-mission-input").value = pieceObj.mission || "";
+      const toolbar = document.getElementById("god-floating-toolbar");
+      if (toolbar) {
+        toolbar.classList.toggle("hidden", !pieceObj);
+      }
+      if (pieceObj) {
+        document.getElementById("god-piece-coords").textContent = `X:${pieceObj.mesh.position.x.toFixed(1)} Y:${pieceObj.mesh.position.y.toFixed(1)} Z:${pieceObj.mesh.position.z.toFixed(1)}`;
+        if (pieceObj.agentType) {
+          document.getElementById("agent-mission-input").value = pieceObj.mission || "";
+        }
       }
     }
 
@@ -1287,7 +1306,84 @@
       godScene.remove(selectedGodPiece.mesh);
       godPieces = godPieces.filter(p => p !== selectedGodPiece);
       selectedGodPiece = null;
+      const toolbar = document.getElementById("god-floating-toolbar");
+      if (toolbar) toolbar.classList.add("hidden");
       document.getElementById("god-piece-coords").textContent = "X:0 Y:0 Z:0";
+      addMsg("🗑️ Pieza eliminada del entorno.");
+    }
+
+    function copyGodPiece() {
+      if (!selectedGodPiece) return;
+      clipboardGodPiece = {
+        type: selectedGodPiece.type,
+        color: selectedGodPiece.mesh.material && selectedGodPiece.mesh.material.color ? selectedGodPiece.mesh.material.color.getHexString() : "475569",
+        scale: selectedGodPiece.mesh.scale.clone()
+      };
+      addMsg("📋 Pieza copiada al portapapeles 3D.");
+    }
+
+    function cutGodPiece() {
+      if (!selectedGodPiece) return;
+      copyGodPiece();
+      deleteGodPiece();
+      addMsg("✂️ Pieza cortada.");
+    }
+
+    function pasteGodPiece() {
+      if (!clipboardGodPiece) {
+        alert("El portapapeles 3D está vacío. Copia o corta una pieza primero.");
+        return;
+      }
+      addGodPiece(clipboardGodPiece.type);
+      if (selectedGodPiece && clipboardGodPiece.scale) {
+        selectedGodPiece.mesh.scale.copy(clipboardGodPiece.scale);
+      }
+      addMsg("📌 Pieza pegada en el entorno.");
+    }
+
+    function godMoveSelected() {
+      if (!selectedGodPiece) return;
+      selectedGodPiece.mesh.position.x += 1;
+      selectGodPiece(selectedGodPiece);
+      addMsg("✋ Pieza desplazada 1 metro en X.");
+    }
+
+    function importPreviewMapToConstructor() {
+      try {
+        const iframeWin = document.getElementById("preview-frame").contentWindow;
+        if (!iframeWin || !iframeWin.scene) {
+          alert("No se encontró una escena 3D activa en la vista previa o el juego actual no usa Three.js con una variable 'scene' accesible.");
+          return;
+        }
+
+        const previewScene = iframeWin.scene;
+        let importedCount = 0;
+
+        previewScene.traverse(child => {
+          if (child.isMesh && child !== previewScene && !child.geometry.type.includes('Helper') && !child.geometry.type.includes('Grid')) {
+            const worldPos = new THREE.Vector3();
+            child.getWorldPosition(worldPos);
+
+            const geoType = child.geometry.type || 'BoxGeometry';
+            let typeName = 'muro';
+            if (geoType.includes('Plane')) typeName = 'suelo';
+            else if (geoType.includes('Sphere')) typeName = 'luzroja';
+            else if (geoType.includes('Cone')) typeName = 'montaña';
+
+            addGodPiece(typeName);
+            const p = godPieces[godPieces.length - 1];
+            if (p && p.mesh) {
+              p.mesh.position.copy(worldPos);
+              p.mesh.scale.copy(child.scale);
+            }
+            importedCount++;
+          }
+        });
+
+        addMsg(`📥 ¡${importedCount} elementos importados con éxito desde la vista previa al Constructor 3D!`);
+      } catch (err) {
+        alert("Error al importar desde la vista previa: " + err.message);
+      }
     }
 
     function exportConstructorJson() {
