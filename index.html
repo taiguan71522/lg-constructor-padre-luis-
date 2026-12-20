@@ -248,13 +248,20 @@
 
   <!-- MODAL DE GALERÍA DE MODELOS 3D .GLB -->
   <div id="models-3d-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-[9999]" onclick="if(event.target === this) closeModelsModal()">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl max-h-[90vh] flex flex-col">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full p-6 space-y-4 shadow-2xl max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3 shrink-0">
         <h2 class="text-base font-bold text-white flex items-center gap-2">🧍 Galería de Modelos 3D (.glb / .gltf)</h2>
         <button onclick="closeModelsModal()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
       </div>
+
+      <!-- Pestañas de Navegación del Modal -->
+      <div class="flex gap-2 border-b border-slate-800 pb-2 shrink-0">
+        <button onclick="switchModelsTab('base')" id="tab-btn-base" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">📦 Modelos Base</button>
+        <button onclick="switchModelsTab('github')" id="tab-btn-github" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">☁️ Mi Biblioteca 3D (GitHub)</button>
+      </div>
       
-      <div class="flex-1 overflow-y-auto space-y-4 pr-1 text-xs">
+      <!-- Contenido Pestaña 1: Modelos Base -->
+      <div id="models-tab-base" class="flex-1 overflow-y-auto space-y-4 pr-1 text-xs">
         <!-- URL Personalizada -->
         <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl space-y-2">
           <label class="block text-slate-300 font-semibold">🔗 URL de modelo .glb personalizado (ej: GitHub o tu hosting)</label>
@@ -330,6 +337,36 @@
               <button onclick="selectGlbModel('https://threejs.org/examples/models/gltf/LittlestTokyo.glb', 'Escenario Tokio (LittlestTokyo.glb)')" class="w-full py-1.5 rounded-lg bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 hover:text-white font-semibold border border-indigo-500/40 transition">Usar Modelo</button>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- Contenido Pestaña 2: Mi Biblioteca 3D (GitHub) -->
+      <div id="models-tab-github" class="hidden flex-1 flex flex-col md:flex-row gap-4 overflow-hidden text-xs">
+        <!-- Columna Izquierda: Buscador y Lista de Archivos -->
+        <div class="w-full md:w-1/2 flex flex-col gap-2 overflow-hidden bg-slate-950 border border-slate-800 p-3 rounded-xl">
+          <div class="flex gap-2 shrink-0">
+            <input id="gh-models-search" type="text" placeholder="Buscar archivo .glb / .gltf..." oninput="filterGitHubModelsList()" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-cyan-500" />
+            <select id="gh-models-folder-filter" onchange="filterGitHubModelsList()" class="bg-slate-900 border border-slate-700 text-cyan-300 rounded-lg px-2 py-2 focus:outline-none">
+              <option value="">📁 Todas las carpetas</option>
+            </select>
+          </div>
+          <div id="gh-models-list" class="flex-1 overflow-y-auto space-y-2 pr-1">
+            <p class="text-slate-400 py-6 text-center italic">Cargando repositorios y buscando modelos 3D en GitHub...</p>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Visor 3D en Vivo & Botón de Uso -->
+        <div class="w-full md:w-1/2 flex flex-col bg-slate-950 border border-slate-800 p-3 rounded-xl gap-3">
+          <div class="font-bold text-cyan-400 flex items-center justify-between shrink-0">
+            <span id="gh-viewer-title">🔍 Visor 3D en Vivo</span>
+            <span id="gh-viewer-status" class="text-[11px] text-slate-400">Selecciona un modelo</span>
+          </div>
+          <div id="gh-viewer-canvas-wrap" class="flex-1 bg-slate-900 border border-slate-800 rounded-lg relative flex items-center justify-center overflow-hidden min-h-[220px]">
+            <div class="text-slate-500 italic text-center p-4">Haz clic en un archivo .glb o .gltf de la izquierda para cargarlo en el visor 3D</div>
+          </div>
+          <button onclick="useSelectedGitHubModel()" id="btn-use-gh-model" disabled class="w-full py-2.5 rounded-xl bg-emerald-600/40 text-white font-bold opacity-50 cursor-not-allowed shadow transition flex items-center justify-center gap-1.5 shrink-0">
+            ✅ Usar este Modelo
+          </button>
         </div>
       </div>
 
@@ -414,10 +451,233 @@
 
     function openModelsModal() {
       document.getElementById("models-3d-modal").classList.remove("hidden");
+      loadGitHub3DModelsLibrary();
     }
 
     function closeModelsModal() {
       document.getElementById("models-3d-modal").classList.add("hidden");
+      stopGhViewer();
+    }
+
+    function switchModelsTab(tab) {
+      const isBase = tab === 'base';
+      document.getElementById("models-tab-base").classList.toggle("hidden", !isBase);
+      document.getElementById("models-tab-github").classList.toggle("hidden", isBase);
+
+      document.getElementById("tab-btn-base").className = isBase 
+        ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition" 
+        : "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
+
+      document.getElementById("tab-btn-github").className = !isBase 
+        ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition" 
+        : "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
+
+      if (!isBase) {
+        setTimeout(initGhViewer3D, 100);
+      }
+    }
+
+    let allGitHubModels = [];
+    let selectedGhModelUrl = "";
+    let selectedGhModelName = "";
+    let ghViewerRenderer, ghViewerScene, ghViewerCamera, ghViewerAnimFrame = null;
+    let ghCurrentLoadedMesh = null;
+
+    async function loadGitHub3DModelsLibrary() {
+      const listContainer = document.getElementById("gh-models-list");
+      const folderSelect = document.getElementById("gh-models-folder-filter");
+      const token = localStorage.getItem("lg_gh_token");
+
+      if (!token) {
+        listContainer.innerHTML = `<p class="text-xs text-amber-400 py-6 text-center">Configura tu GitHub Token en <b>Configurar API</b> para escanear tus repositorios en busca de modelos 3D.</p>`;
+        return;
+      }
+
+      listContainer.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">Escaneando repositorios de GitHub en busca de .glb y .gltf...</p>`;
+
+      try {
+        const { username, repos } = await fetchGitHubRepos();
+        const headers = { 
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github+json'
+        };
+
+        allGitHubModels = [];
+        const foldersSet = new Set();
+
+        for (const repo of repos.slice(0, 10)) { // Analizar hasta 10 repos para rendimiento
+          try {
+            const treeRes = await fetch(`https://api.github.com/repos/${username}/${repo.name}/git/trees/HEAD?recursive=1`, { headers });
+            if (!treeRes.ok) continue;
+            const treeData = await treeRes.json();
+            if (!treeData.tree) continue;
+
+            treeData.tree.forEach(item => {
+              if (item.type === 'blob' && (item.path.endsWith('.glb') || item.path.endsWith('.gltf'))) {
+                const parts = item.path.split('/');
+                const folder = parts.length > 1 ? parts[0] : 'Raíz';
+                foldersSet.add(folder);
+
+                // Construir URL pública de GitHub Pages o raw
+                const rawUrl = `https://raw.githubusercontent.com/${username}/${repo.name}/main/${item.path}`;
+                const pagesUrl = `https://${username}.github.io/${repo.name}/${item.path}`;
+
+                allGitHubModels.push({
+                  name: parts[parts.length - 1],
+                  path: item.path,
+                  repo: repo.name,
+                  folder: folder,
+                  url: rawUrl
+                });
+              }
+            });
+          } catch (e) {
+            // Ignorar repos sin permisos o vacíos
+          }
+        }
+
+        folderSelect.innerHTML = `<option value="">📁 Todas las carpetas</option>` + 
+          Array.from(foldersSet).map(f => `<option value="${f}">${f}</option>`).join('');
+
+        renderGitHubModelsUI(allGitHubModels);
+      } catch (err) {
+        listContainer.innerHTML = `<p class="text-xs text-red-400 py-6 text-center">Error al conectar con GitHub: ${err.message}</p>`;
+      }
+    }
+
+    function renderGitHubModelsUI(models) {
+      const listContainer = document.getElementById("gh-models-list");
+      if (models.length === 0) {
+        listContainer.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">No se encontraron archivos .glb o .gltf en tus repositorios.</p>`;
+        return;
+      }
+
+      listContainer.innerHTML = "";
+      models.forEach(m => {
+        const btn = document.createElement("button");
+        btn.className = "w-full text-left p-2.5 rounded-xl bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-indigo-500 transition flex items-center justify-between group";
+        btn.innerHTML = `
+          <div class="truncate">
+            <div class="font-bold text-white group-hover:text-cyan-400 truncate">📦 ${m.name}</div>
+            <div class="text-[10px] text-slate-400 truncate">Repo: ${m.repo} | Carpeta: ${m.folder}</div>
+          </div>
+          <span class="text-[11px] text-indigo-400 font-semibold opacity-0 group-hover:opacity-100 transition shrink-0">Ver &rarr;</span>
+        `;
+        btn.onclick = () => loadModelInGhViewer(m.url, m.name);
+        listContainer.appendChild(btn);
+      });
+    }
+
+    function filterGitHubModelsList() {
+      const query = document.getElementById("gh-models-search").value.toLowerCase();
+      const folderFilter = document.getElementById("gh-models-folder-filter").value;
+
+      const filtered = allGitHubModels.filter(m => {
+        const matchesQuery = m.name.toLowerCase().includes(query) || m.repo.toLowerCase().includes(query);
+        const matchesFolder = !folderFilter || m.folder === folderFilter;
+        return matchesQuery && matchesFolder;
+      });
+
+      renderGitHubModelsUI(filtered);
+    }
+
+    function initGhViewer3D() {
+      const wrap = document.getElementById("gh-viewer-canvas-wrap");
+      if (!wrap || wrap.querySelector("canvas") || !window.THREE) return;
+      wrap.innerHTML = "";
+
+      ghViewerScene = new THREE.Scene();
+      ghViewerScene.background = new THREE.Color(0x030712);
+
+      ghViewerCamera = new THREE.PerspectiveCamera(60, wrap.clientWidth / wrap.clientHeight, 0.1, 1000);
+      ghViewerCamera.position.set(3, 2, 3);
+      ghViewerCamera.lookAt(0, 0, 0);
+
+      ghViewerRenderer = new THREE.WebGLRenderer({ antialias: true });
+      ghViewerRenderer.setSize(wrap.clientWidth, wrap.clientHeight);
+      wrap.appendChild(ghViewerRenderer.domElement);
+
+      const ambient = new THREE.AmbientLight(0xffffff, 1.0);
+      ghViewerScene.add(ambient);
+      const sun = new THREE.DirectionalLight(0xffffff, 0.8);
+      sun.position.set(5, 10, 7);
+      ghViewerScene.add(sun);
+
+      function animateGhViewer() {
+        ghViewerAnimFrame = requestAnimationFrame(animateGhViewer);
+        if (ghCurrentLoadedMesh) {
+          ghCurrentLoadedMesh.rotation.y += 0.008;
+        }
+        ghViewerRenderer.render(ghViewerScene, ghViewerCamera);
+      }
+      animateGhViewer();
+    }
+
+    function stopGhViewer() {
+      if (ghViewerAnimFrame) {
+        cancelAnimationFrame(ghViewerAnimFrame);
+        ghViewerAnimFrame = null;
+      }
+    }
+
+    function loadModelInGhViewer(url, name) {
+      selectedGhModelUrl = url;
+      selectedGhModelName = name;
+      document.getElementById("gh-viewer-title").textContent = `🔍 ${name}`;
+      document.getElementById("gh-viewer-status").textContent = "Cargando modelo...";
+
+      const useBtn = document.getElementById("btn-use-gh-model");
+      useBtn.disabled = false;
+      useBtn.className = "w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow transition flex items-center justify-center gap-1.5 shrink-0 cursor-pointer";
+
+      if (!window.THREE) return;
+      const wrap = document.getElementById("gh-viewer-canvas-wrap");
+      if (!wrap.querySelector("canvas")) initGhViewer3D();
+
+      // Cargar con GLTFLoader
+      const loaderScriptId = "three-gltf-loader-script";
+      if (!document.getElementById(loaderScriptId)) {
+        const s = document.createElement("script");
+        s.id = loaderScriptId;
+        s.src = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js";
+        s.onload = () => executeGlbLoad(url);
+        document.head.appendChild(s);
+      } else {
+        executeGlbLoad(url);
+      }
+    }
+
+    function executeGlbLoad(url) {
+      if (!window.THREE || !window.THREE.GLTFLoader) return;
+      const loader = new THREE.GLTFLoader();
+      loader.load(url, (gltf) => {
+        if (ghCurrentLoadedMesh) {
+          ghViewerScene.remove(ghCurrentLoadedMesh);
+        }
+        ghCurrentLoadedMesh = gltf.scene;
+        
+        // Centrar y escalar
+        const box = new THREE.Box3().setFromObject(ghCurrentLoadedMesh);
+        const center = box.getCenter(new THREE.Vector3());
+        const size = box.getSize(new THREE.Vector3());
+        const maxDim = Math.max(size.x, size.y, size.z);
+        const scale = 2.0 / maxDim;
+        ghCurrentLoadedMesh.scale.set(scale, scale, scale);
+        ghCurrentLoadedMesh.position.sub(center.multiplyScalar(scale));
+
+        ghViewerScene.add(ghCurrentLoadedMesh);
+        document.getElementById("gh-viewer-status").textContent = "🟢 Modelo cargado con éxito";
+      }, (xhr) => {
+        const pct = Math.round((xhr.loaded / (xhr.total || 1)) * 100);
+        document.getElementById("gh-viewer-status").textContent = `Cargando... ${pct}%`;
+      }, (err) => {
+        document.getElementById("gh-viewer-status").textContent = "🔴 Error al cargar modelo";
+      });
+    }
+
+    function useSelectedGitHubModel() {
+      if (!selectedGhModelUrl) return;
+      selectGlbModel(selectedGhModelUrl, selectedGhModelName);
     }
 
     let constructorScene, constructorCamera, constructorRenderer, constructorControls;
