@@ -379,25 +379,24 @@
     </div>
   </div>
 
-  <!-- MODAL DE ESTUDIO 3D MODO DIOS 100% AUTÓNOMO -->
-  <div id="modal-constructor-3d" class="hidden fixed inset-0 bg-black/95 flex items-center justify-center p-0 z-[9999]" onclick="if(event.target === this) closeConstructorModal()">
-    <div class="bg-slate-900 border border-slate-700 w-screen h-screen shadow-2xl flex flex-col overflow-hidden relative">
+  <!-- MODAL DE ESTUDIO 3D MODO DIOS MEDIANO CENTRADO Y ORGANIZADO -->
+  <div id="modal-constructor-3d" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-[9999]" onclick="if(event.target === this) closeConstructorModal()">
+    <div class="bg-slate-900 border border-slate-700 w-[92vw] h-[88vh] max-w-[1400px] rounded-2xl shadow-2xl flex flex-col overflow-hidden relative">
       
-      <!-- Cabecera Compacta del Estudio con Barra Colapsable y Rediseño de Botones -->
-      <div id="god-top-header" class="border-b border-slate-800 px-3 py-1 bg-slate-900 shrink-0 flex flex-wrap gap-2 items-center justify-between transition-all duration-300">
+      <!-- Cabecera Completa Organizada -->
+      <div id="god-top-header" class="border-b border-slate-800 px-4 py-2 bg-slate-900 shrink-0 flex flex-wrap gap-2 items-center justify-between transition-all duration-300">
         <div class="flex items-center gap-2 shrink-0">
           <span class="text-lg">🏗️</span>
           <h2 class="text-xs font-bold text-white tracking-wide">Estudio 3D "Modo Dios"</h2>
-          <button onclick="toggleGodTopBar()" id="btn-toggle-god-bar" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-cyan-400 font-semibold" title="Minimizar / Mostrar Barra">▲ Minimizar</button>
         </div>
         
-        <!-- Buscador integrado en cabecera -->
-        <div id="god-top-tools" class="flex-1 min-w-[220px] max-w-lg relative flex items-center gap-1">
-          <input id="god-universal-query" type="text" placeholder="¿Qué quieres crear? (ej: ciudad, volcán...)" oninput="handleGodSmartSearchInput()" onkeydown="if(event.key==='Enter') searchGodUniversalModels()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-white focus:outline-none focus:border-cyan-500 shadow-sm" />
-          <button onclick="searchGodUniversalModels()" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold shrink-0">🔍</button>
-          <button onclick="fabricateGodModelWithAi()" class="px-2 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-bold shrink-0">✨ IA</button>
+        <!-- Buscador y Acciones de IA -->
+        <div id="god-top-tools" class="flex-1 min-w-[220px] max-w-md relative flex items-center gap-1">
+          <input id="god-universal-query" type="text" placeholder="¿Qué quieres crear o poner? (ej: ciudad, volcán...)" oninput="handleGodSmartSearchInput()" onkeydown="if(event.key==='Enter') searchGodUniversalModels()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500 shadow-sm" />
+          <button onclick="searchGodUniversalModels()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0">🔍 Buscar</button>
+          <button onclick="fabricateGodModelWithAi()" class="px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold shrink-0">✨ Fabricar IA</button>
           
-          <div id="god-smart-suggestions" class="hidden absolute top-9 left-0 z-50 w-80 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl p-2 space-y-1 text-xs text-white">
+          <div id="god-smart-suggestions" class="hidden absolute top-10 left-0 z-50 w-80 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl p-2 space-y-1 text-xs text-white">
             <div class="flex justify-between items-center px-1 pb-1 mb-1 border-b border-slate-800 text-[10px] text-slate-400">
               <span>Sugerencias Inteligentes</span>
               <button onclick="document.getElementById('god-smart-suggestions').classList.add('hidden')" class="hover:text-white font-bold px-1">✕</button>
@@ -405,30 +404,35 @@
           </div>
         </div>
 
+        <!-- Botones Superiores Completos -->
         <div id="god-top-actions" class="flex items-center gap-1.5 flex-wrap shrink-0">
-          <select id="god-base-terrain-select" onchange="changeGodBaseTerrain()" class="bg-slate-950 border border-slate-700 text-cyan-300 text-[10px] font-semibold rounded px-1.5 py-1 focus:outline-none">
-            <option value="concreto">Concreto</option>
-            <option value="verde">Verde</option>
-            <option value="asfalto">Asfalto</option>
-            <option value="rocoso">Rocoso</option>
-            <option value="vacio">Vacío</option>
+          <select id="god-base-terrain-select" onchange="changeGodBaseTerrain()" class="bg-slate-950 border border-slate-700 text-cyan-300 text-xs font-semibold rounded px-2 py-1.5 focus:outline-none">
+            <option value="concreto">Base Concreto</option>
+            <option value="verde">Base Verde</option>
+            <option value="asfalto">Base Asfalto</option>
+            <option value="rocoso">Base Rocoso</option>
+            <option value="vacio">Base Vacío</option>
           </select>
-          <select id="god-lighting-select" onchange="changeGodLighting()" class="bg-slate-950 border border-slate-700 text-cyan-300 text-[10px] font-semibold rounded px-1.5 py-1 focus:outline-none">
+          <select id="god-lighting-select" onchange="changeGodLighting()" class="bg-slate-950 border border-slate-700 text-cyan-300 text-xs font-semibold rounded px-2 py-1.5 focus:outline-none">
             <option value="day">☀️ Día</option>
             <option value="sunset">🌅 Atardecer</option>
             <option value="night">🌙 Noche</option>
           </select>
-          <button onclick="importPreviewMapToConstructor()" class="px-2 py-1 rounded text-[10px] font-semibold bg-cyan-700 hover:bg-cyan-600 text-white" title="Traer del Juego">📥</button>
-          <button onclick="exportConstructorJson()" class="px-2 py-1 rounded text-[10px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200" title="Guardar Mundo">💾</button>
-          <button onclick="applyConstructorMapToGame()" class="px-2.5 py-1 rounded text-[10px] font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow">🚀 Poner en Juego</button>
-          <button onclick="closeConstructorModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 ml-1">&times;</button>
+          <button onclick="importPreviewMapToConstructor()" class="px-2.5 py-1.5 rounded text-xs font-semibold bg-cyan-700 hover:bg-cyan-600 text-white" title="Traer del Juego Actual">📥 Traer Juego</button>
+          <button onclick="exportConstructorJson()" class="px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200" title="Guardar Mundo en JSON">💾 Guardar</button>
+          <button onclick="document.getElementById('constructor-file-input').click()" class="px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200" title="Cargar Plano">📂 Cargar</button>
+          <button onclick="exportConstructorDxf()" class="px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200" title="Exportar Plano DXF">📐 DXF</button>
+          <button onclick="exportConstructorGlbModel()" class="px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200" title="Exportar 3D GLB">📦 GLB</button>
+          <button onclick="applyConstructorMapToGame()" class="px-3 py-1.5 rounded text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow">🚀 Poner en Juego</button>
+          <button onclick="toggleGodCanvasMaximize()" class="px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200" title="Pantalla Completa">⛶</button>
+          <button onclick="closeConstructorModal()" class="text-slate-400 hover:text-white text-base font-bold px-2.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 ml-1">&times;</button>
         </div>
       </div>
 
-      <!-- Contenido Principal del Estudio (Hereda height calc(100vh - 50px)) -->
-      <div class="flex-1 flex overflow-hidden bg-slate-950 h-[calc(100vh-50px)]">
+      <!-- Contenido Principal del Estudio -->
+      <div class="flex-1 flex overflow-hidden bg-slate-950">
         
-        <!-- Panel Izquierdo: Paleta de Elementos y IA (Ancho 280px estricto) -->
+        <!-- Panel Izquierdo: Paleta de Elementos y IA -->
         <div id="god-left-panel" class="w-[280px] bg-slate-900 border-r border-slate-800 p-3 overflow-y-auto shrink-0 flex flex-col gap-3 text-xs text-slate-200 transition-all duration-300">
           
           <div class="flex items-center justify-between pb-1 border-b border-slate-800">
@@ -570,18 +574,12 @@
 
         </div>
 
-        <!-- Área Central del Canvas 3D Redimensionable y Arrastrable estilo Ventana Flotante -->
-        <div id="god-canvas-wrap" class="flex-1 bg-slate-950 relative flex items-center justify-center overflow-hidden resize:both; min-width: 300px; min-height: 250px;">
+        <!-- Área Central del Canvas 3D Limpio y Encapsulado -->
+        <div id="god-canvas-wrap" class="flex-1 bg-slate-950 relative flex items-center justify-center overflow-hidden">
           <button id="btn-show-god-panel" onclick="toggleGodLeftPanel()" class="hidden absolute top-4 left-4 z-30 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-xs font-bold text-cyan-400 shadow-lg backdrop-blur">▶️ Mostrar Panel</button>
 
-          <!-- Pestaña de arrastre y redimensionado del visor 3D -->
-          <div id="god-canvas-drag-handle" class="absolute top-2 left-1/2 -translate-x-1/2 z-30 bg-slate-900/90 backdrop-blur border border-slate-700/80 px-3 py-1 rounded-xl shadow-lg text-[10px] font-semibold text-slate-300 cursor-move flex items-center gap-2 select-none">
-            <span>✥ Mover Visor (Arrastrar aquí)</span>
-            <button onclick="toggleGodCanvasMaximize()" class="text-cyan-400 hover:text-white px-1">⛶ Maximizar</button>
-          </div>
-
           <!-- Indicador de Cotas flotante -->
-          <div class="absolute top-12 left-4 z-20 bg-slate-900/90 backdrop-blur border border-slate-700/80 px-3 py-1.5 rounded-xl shadow-lg text-[10px] font-mono text-cyan-300 pointer-events-none space-y-0.5">
+          <div class="absolute top-4 left-4 z-20 bg-slate-900/90 backdrop-blur border border-slate-700/80 px-3 py-1.5 rounded-xl shadow-lg text-[10px] font-mono text-cyan-300 pointer-events-none space-y-0.5">
             <div>📐 Escala: 1 Unidad = 1 Metro (1:100)</div>
             <div id="god-canvas-status">🟢 Entorno activo (3D Libre)</div>
           </div>
