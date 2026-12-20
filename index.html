@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LG Studio IA — Constructor Web & Apps</title>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
   <script>
     document.write('<scr' + 'ipt src="https://' + 'cdn.' + 'tailwindcss.' + 'com"></scr' + 'ipt>');
     document.write('<scr' + 'ipt src="https://' + 'cdnjs.' + 'cloudflare.' + 'com/ajax/libs/jszip/3.10.1/jszip.min.js"></scr' + 'ipt>');
@@ -583,45 +584,27 @@
 
     function initGhViewer3D() {
       const wrap = document.getElementById("gh-viewer-canvas-wrap");
-      if (!wrap || wrap.querySelector("canvas") || !window.THREE) return;
-      wrap.innerHTML = "";
-
-      ghViewerScene = new THREE.Scene();
-      ghViewerScene.background = new THREE.Color(0x030712);
-
-      ghViewerCamera = new THREE.PerspectiveCamera(60, wrap.clientWidth / wrap.clientHeight, 0.1, 1000);
-      ghViewerCamera.position.set(3, 2, 3);
-      ghViewerCamera.lookAt(0, 0, 0);
-
-      ghViewerRenderer = new THREE.WebGLRenderer({ antialias: true });
-      ghViewerRenderer.setSize(wrap.clientWidth, wrap.clientHeight);
-      wrap.appendChild(ghViewerRenderer.domElement);
-
-      const ambient = new THREE.AmbientLight(0xffffff, 1.0);
-      ghViewerScene.add(ambient);
-      const sun = new THREE.DirectionalLight(0xffffff, 0.8);
-      sun.position.set(5, 10, 7);
-      ghViewerScene.add(sun);
-
-      function animateGhViewer() {
-        ghViewerAnimFrame = requestAnimationFrame(animateGhViewer);
-        if (ghCurrentLoadedMesh) {
-          ghCurrentLoadedMesh.rotation.y += 0.008;
-        }
-        ghViewerRenderer.render(ghViewerScene, ghViewerCamera);
+      if (!wrap || wrap.querySelector("model-viewer")) return;
+      wrap.innerHTML = `<model-viewer id="visor3dModelViewer" camera-controls auto-rotate shadow-intensity="1" style="width:100%; height:260px; background:#0b1120; border-radius:8px; display:block;"></model-viewer>`;
+      
+      const mv = document.getElementById("visor3dModelViewer");
+      if (mv) {
+        mv.addEventListener('load', () => {
+          document.getElementById("gh-viewer-status").textContent = "✅ Listo";
+        });
+        mv.addEventListener('error', (e) => {
+          console.error("Error model-viewer:", e);
+          document.getElementById("gh-viewer-status").textContent = "🔴 Error al cargar modelo (Ver consola o URL)";
+        });
       }
-      animateGhViewer();
     }
 
     function stopGhViewer() {
-      if (ghViewerAnimFrame) {
-        cancelAnimationFrame(ghViewerAnimFrame);
-        ghViewerAnimFrame = null;
-      }
+      // Sin animaciones nativas requeridas para model-viewer
     }
 
-    function loadModelInGhViewer(url, name) {
-      selectedGhModelUrl = url;
+    function loadModelInGhViewer(itemPathOrFullUrl, name) {
+      selectedGhModelUrl = itemPathOrFullUrl;
       selectedGhModelName = name;
       document.getElementById("gh-viewer-title").textContent = `🔍 ${name}`;
       document.getElementById("gh-viewer-status").textContent = "Cargando modelo...";
@@ -630,60 +613,18 @@
       useBtn.disabled = false;
       useBtn.className = "w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow transition flex items-center justify-center gap-1.5 shrink-0 cursor-pointer";
 
-      const wrap = document.getElementById("gh-viewer-canvas-wrap");
-      wrap.innerHTML = `<div id="visor3dCanvas" class="w-full h-[260px] bg-[#0b1120] relative overflow-hidden flex items-center justify-center"></div>`;
-
-      if (!window.THREE) return;
       initGhViewer3D();
 
-      const loaderScriptId = "three-gltf-loader-script";
-      if (!document.getElementById(loaderScriptId)) {
-        const s = document.createElement("script");
-        s.id = loaderScriptId;
-        s.src = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js";
-        s.onload = () => executeGlbLoad(url);
-        document.head.appendChild(s);
-      } else {
-        executeGlbLoad(url);
-      }
-    }
-
-    function executeGlbLoad(url) {
-      if (!window.THREE || !window.THREE.GLTFLoader) return;
-      const loader = new THREE.GLTFLoader();
-      
-      loader.setCrossOrigin('anonymous');
-      const baseResourcePath = 'https://github.io';
-      loader.setResourcePath(baseResourcePath);
-
-      loader.load(url, (gltf) => {
-        if (ghCurrentLoadedMesh) {
-          ghViewerScene.remove(ghCurrentLoadedMesh);
-        }
-        ghCurrentLoadedMesh = gltf.scene;
+      const mv = document.getElementById("visor3dModelViewer");
+      if (mv) {
+        const base = 'https://' + 'taiguan71522' + '.github.io/' + 'mis-modelos-3d/';
+        const cleanPath = typeof itemPathOrFullUrl === 'string' && itemPathOrFullUrl.startsWith('http') 
+          ? itemPathOrFullUrl 
+          : itemPathOrFullUrl.split('/').map(p => encodeURIComponent(p)).join('/');
         
-        const box = new THREE.Box3().setFromObject(ghCurrentLoadedMesh);
-        const center = box.getCenter(new THREE.Vector3());
-        const size = box.getSize(new THREE.Vector3());
-        const maxDim = Math.max(size.x, size.y, size.z);
-        const scale = 2.0 / (maxDim || 1);
-        ghCurrentLoadedMesh.scale.set(scale, scale, scale);
-        ghCurrentLoadedMesh.position.sub(center.multiplyScalar(scale));
-
-        ghViewerScene.add(ghCurrentLoadedMesh);
-        document.getElementById("gh-viewer-status").textContent = "✅ Modelo listo";
-      }, (xhr) => {
-        if (xhr.total) {
-          const pct = Math.round((xhr.loaded / xhr.total) * 100);
-          document.getElementById("gh-viewer-status").textContent = `Cargando... ${pct}%`;
-        } else {
-          document.getElementById("gh-viewer-status").textContent = `Cargando... (${Math.round(xhr.loaded / 1024)} KB)`;
-        }
-      }, (err) => {
-        console.error("Error GLTFLoader:", err);
-        const errMsg = err && err.message ? err.message : "Error de red / CORS";
-        document.getElementById("gh-viewer-status").textContent = `🔴 Error: ${errMsg}`;
-      });
+        const finalUrl = itemPathOrFullUrl.startsWith('http') ? itemPathOrFullUrl : base + cleanPath;
+        mv.src = finalUrl;
+      }
     }
 
     function useSelectedGitHubModel() {
