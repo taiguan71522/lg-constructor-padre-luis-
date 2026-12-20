@@ -379,25 +379,25 @@
     </div>
   </div>
 
-  <!-- MODAL DE ESTUDIO 3D MODO DIOS MEDIANO CENTRADO Y ORGANIZADO -->
-  <div id="modal-constructor-3d" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-[9999]" onclick="if(event.target === this) closeConstructorModal()">
-    <div class="bg-slate-900 border border-slate-700 w-[92vw] h-[88vh] max-w-[1400px] rounded-2xl shadow-2xl flex flex-col overflow-hidden relative">
+  <!-- MODAL DE ESTUDIO 3D MODO DIOS AMPLIADO A PANTALLA COMPLETA Y CÓMODA -->
+  <div id="modal-constructor-3d" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-2 md:p-4 z-[9999]" onclick="if(event.target === this) closeConstructorModal()">
+    <div class="bg-slate-900 border border-slate-700 w-[98vw] h-[95vh] max-w-[1920px] rounded-2xl shadow-2xl flex flex-col overflow-hidden relative">
       
-      <!-- Cabecera Completa Organizada -->
-      <div id="god-top-header" class="border-b border-slate-800 px-4 py-2 bg-slate-900 shrink-0 flex flex-wrap gap-2 items-center justify-between transition-all duration-300">
-        <div class="flex items-center gap-2 shrink-0">
-          <span class="text-lg">🏗️</span>
-          <h2 class="text-xs font-bold text-white tracking-wide">Estudio 3D "Modo Dios"</h2>
+      <!-- Cabecera Completa Organizada con Mayor Tamaño y Visibilidad -->
+      <div id="god-top-header" class="border-b border-slate-800 px-5 py-3 bg-slate-900 shrink-0 flex flex-wrap gap-3 items-center justify-between transition-all duration-300">
+        <div class="flex items-center gap-2.5 shrink-0">
+          <span class="text-xl">🏗️</span>
+          <h2 class="text-sm font-bold text-white tracking-wide">Estudio 3D "Modo Dios"</h2>
         </div>
         
         <!-- Buscador y Acciones de IA -->
-        <div id="god-top-tools" class="flex-1 min-w-[220px] max-w-md relative flex items-center gap-1">
-          <input id="god-universal-query" type="text" placeholder="¿Qué quieres crear o poner? (ej: ciudad, volcán...)" oninput="handleGodSmartSearchInput()" onkeydown="if(event.key==='Enter') searchGodUniversalModels()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500 shadow-sm" />
-          <button onclick="searchGodUniversalModels()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0">🔍 Buscar</button>
-          <button onclick="fabricateGodModelWithAi()" class="px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold shrink-0">✨ Fabricar IA</button>
+        <div id="god-top-tools" class="flex-1 min-w-[260px] max-w-xl relative flex items-center gap-1.5">
+          <input id="god-universal-query" type="text" placeholder="¿Qué quieres crear o poner? (ej: ciudad, volcán...)" oninput="handleGodSmartSearchInput()" onkeydown="if(event.key==='Enter') searchGodUniversalModels()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs md:text-[13.5px] text-white focus:outline-none focus:border-cyan-500 shadow-sm" />
+          <button onclick="searchGodUniversalModels()" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[13.5px] font-semibold shrink-0 transition">🔍 Buscar</button>
+          <button onclick="fabricateGodModelWithAi()" class="px-3.5 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[13.5px] font-bold shrink-0 transition">✨ Fabricar IA</button>
           
-          <div id="god-smart-suggestions" class="hidden absolute top-10 left-0 z-50 w-80 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl p-2 space-y-1 text-xs text-white">
-            <div class="flex justify-between items-center px-1 pb-1 mb-1 border-b border-slate-800 text-[10px] text-slate-400">
+          <div id="god-smart-suggestions" class="hidden absolute top-12 left-0 z-50 w-80 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl p-2.5 space-y-1 text-xs text-white">
+            <div class="flex justify-between items-center px-1 pb-1 mb-1 border-b border-slate-800 text-[11px] text-slate-400">
               <span>Sugerencias Inteligentes</span>
               <button onclick="document.getElementById('god-smart-suggestions').classList.add('hidden')" class="hover:text-white font-bold px-1">✕</button>
             </div>
@@ -405,208 +405,208 @@
         </div>
 
         <!-- Botones Superiores Completos -->
-        <div id="god-top-actions" class="flex items-center gap-1.5 flex-wrap shrink-0">
-          <select id="god-base-terrain-select" onchange="changeGodBaseTerrain()" class="bg-slate-950 border border-slate-700 text-cyan-300 text-xs font-semibold rounded px-2 py-1.5 focus:outline-none">
+        <div id="god-top-actions" class="flex items-center gap-2 flex-wrap shrink-0">
+          <select id="god-base-terrain-select" onchange="changeGodBaseTerrain()" class="bg-slate-950 border border-slate-700 text-cyan-300 text-[13.5px] font-semibold rounded-lg px-3 py-2 focus:outline-none">
             <option value="concreto">Base Concreto</option>
             <option value="verde">Base Verde</option>
             <option value="asfalto">Base Asfalto</option>
             <option value="rocoso">Base Rocoso</option>
             <option value="vacio">Base Vacío</option>
           </select>
-          <select id="god-lighting-select" onchange="changeGodLighting()" class="bg-slate-950 border border-slate-700 text-cyan-300 text-xs font-semibold rounded px-2 py-1.5 focus:outline-none">
+          <select id="god-lighting-select" onchange="changeGodLighting()" class="bg-slate-950 border border-slate-700 text-cyan-300 text-[13.5px] font-semibold rounded-lg px-3 py-2 focus:outline-none">
             <option value="day">☀️ Día</option>
             <option value="sunset">🌅 Atardecer</option>
             <option value="night">🌙 Noche</option>
           </select>
-          <button onclick="importPreviewMapToConstructor()" class="px-2.5 py-1.5 rounded text-xs font-semibold bg-cyan-700 hover:bg-cyan-600 text-white" title="Traer del Juego Actual">📥 Traer Juego</button>
-          <button onclick="exportConstructorJson()" class="px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200" title="Guardar Mundo en JSON">💾 Guardar</button>
-          <button onclick="document.getElementById('constructor-file-input').click()" class="px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200" title="Cargar Plano">📂 Cargar</button>
-          <button onclick="exportConstructorDxf()" class="px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200" title="Exportar Plano DXF">📐 DXF</button>
-          <button onclick="exportConstructorGlbModel()" class="px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200" title="Exportar 3D GLB">📦 GLB</button>
-          <button onclick="applyConstructorMapToGame()" class="px-3 py-1.5 rounded text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow">🚀 Poner en Juego</button>
-          <button onclick="toggleGodCanvasMaximize()" class="px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200" title="Pantalla Completa">⛶</button>
-          <button onclick="closeConstructorModal()" class="text-slate-400 hover:text-white text-base font-bold px-2.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 ml-1">&times;</button>
+          <button onclick="importPreviewMapToConstructor()" class="px-3.5 py-2 rounded-lg text-[13.5px] font-semibold bg-cyan-700 hover:bg-cyan-600 text-white transition" title="Traer del Juego Actual">📥 Traer Juego</button>
+          <button onclick="exportConstructorJson()" class="px-3.5 py-2 rounded-lg text-[13.5px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition" title="Guardar Mundo en JSON">💾 Guardar</button>
+          <button onclick="document.getElementById('constructor-file-input').click()" class="px-3.5 py-2 rounded-lg text-[13.5px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition" title="Cargar Plano">📂 Cargar</button>
+          <button onclick="exportConstructorDxf()" class="px-3.5 py-2 rounded-lg text-[13.5px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition" title="Exportar Plano DXF">📐 DXF</button>
+          <button onclick="exportConstructorGlbModel()" class="px-3.5 py-2 rounded-lg text-[13.5px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition" title="Exportar 3D GLB">📦 GLB</button>
+          <button onclick="applyConstructorMapToGame()" class="px-4 py-2 rounded-lg text-[13.5px] font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition">🚀 Poner en Juego</button>
+          <button onclick="toggleGodCanvasMaximize()" class="px-3 py-2 rounded-lg text-[13.5px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition" title="Pantalla Completa">⛶</button>
+          <button onclick="closeConstructorModal()" class="text-slate-400 hover:text-white text-lg font-bold px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 ml-1 transition">&times;</button>
         </div>
       </div>
 
       <!-- Contenido Principal del Estudio -->
       <div class="flex-1 flex overflow-hidden bg-slate-950">
         
-        <!-- Panel Izquierdo: Paleta de Elementos y IA -->
-        <div id="god-left-panel" class="w-[280px] bg-slate-900 border-r border-slate-800 p-3 overflow-y-auto shrink-0 flex flex-col gap-3 text-xs text-slate-200 transition-all duration-300">
+        <!-- Panel Izquierdo: Paleta de Elementos Ampliada (310px) -->
+        <div id="god-left-panel" class="w-[310px] bg-slate-900 border-r border-slate-800 p-3.5 overflow-y-auto shrink-0 flex flex-col gap-3.5 text-xs md:text-sm text-slate-200 transition-all duration-300">
           
-          <div class="flex items-center justify-between pb-1 border-b border-slate-800">
-            <span class="font-bold text-indigo-400">🧱 Panel de Control</span>
-            <button onclick="toggleGodLeftPanel()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300">◀️ Ocultar</button>
+          <div class="flex items-center justify-between pb-1.5 border-b border-slate-800">
+            <span class="font-bold text-indigo-400 text-sm">🧱 Panel de Control</span>
+            <button onclick="toggleGodLeftPanel()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 transition">◀️ Ocultar</button>
           </div>
 
-          <!-- Pestañas de Paleta -->
-          <div class="grid grid-cols-4 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[10px]">
-            <button onclick="switchGodTab('build')" id="gtab-btn-build" class="py-1.5 rounded-lg font-semibold bg-indigo-600 text-white transition">🧱 Estruct.</button>
-            <button onclick="switchGodTab('life')" id="gtab-btn-life" class="py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">🧬 Vida</button>
-            <button onclick="switchGodTab('cloud')" id="gtab-btn-cloud" class="py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">☁️ Nube</button>
-            <button onclick="switchGodTab('library')" id="gtab-btn-library" class="py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">⭐ Bibl.</button>
+          <!-- Pestañas de Paleta Con Mejor Relleno y Letra -->
+          <div class="grid grid-cols-4 gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-slate-800 text-[11px] font-semibold">
+            <button onclick="switchGodTab('build')" id="gtab-btn-build" class="py-2 rounded-lg bg-indigo-600 text-white transition">🧱 Estruct.</button>
+            <button onclick="switchGodTab('life')" id="gtab-btn-life" class="py-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">🧬 Vida</button>
+            <button onclick="switchGodTab('cloud')" id="gtab-btn-cloud" class="py-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">☁️ Nube</button>
+            <button onclick="switchGodTab('library')" id="gtab-btn-library" class="py-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">⭐ Bibl.</button>
           </div>
 
-          <!-- Pestaña 1: Módulos Estructurales con Sub-variantes -->
-          <div id="gtab-content-build" class="space-y-3">
-            <div class="font-bold text-indigo-400 text-xs border-b border-slate-800 pb-1">Módulos Constructivos con Variantes</div>
+          <!-- Pestaña 1: Módulos Estructurales con Sub-variantes Cómodas -->
+          <div id="gtab-content-build" class="space-y-3.5">
+            <div class="font-bold text-indigo-400 text-xs border-b border-slate-800 pb-1.5">Módulos Constructivos con Variantes</div>
             
             <!-- Categoría Puertas -->
-            <div class="space-y-1">
+            <div class="space-y-1.5">
               <div class="font-semibold text-slate-300 flex items-center justify-between">
                 <span>🚪 Puertas & Entradas</span>
               </div>
-              <div class="grid grid-cols-1 gap-1 pl-1">
-                <button onclick="addGodPieceVariant('puerta', 'bunker')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🛡️ Puerta blindada de búnker</button>
-                <button onclick="addGodPieceVariant('puerta', 'madera')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🚪 Puerta de madera</button>
-                <button onclick="addGodPieceVariant('puerta', 'cristal_doble')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🪟 Puerta doble de cristal</button>
-                <button onclick="addGodPieceVariant('puerta', 'industrial')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🏗️ Portón industrial</button>
-                <button onclick="addGodPieceVariant('puerta', 'reja')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🚧 Reja metálica</button>
+              <div class="grid grid-cols-1 gap-1.5 pl-1">
+                <button onclick="addGodPieceVariant('puerta', 'bunker')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🛡️ Puerta blindada de búnker</button>
+                <button onclick="addGodPieceVariant('puerta', 'madera')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🚪 Puerta de madera</button>
+                <button onclick="addGodPieceVariant('puerta', 'cristal_doble')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🪟 Puerta doble de cristal</button>
+                <button onclick="addGodPieceVariant('puerta', 'industrial')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🏗️ Portón industrial</button>
+                <button onclick="addGodPieceVariant('puerta', 'reja')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🚧 Reja metálica</button>
               </div>
             </div>
 
             <!-- Categoría Pisos / Losas -->
-            <div class="space-y-1">
+            <div class="space-y-1.5">
               <div class="font-semibold text-slate-300">🟫 Pisos y Losas</div>
-              <div class="grid grid-cols-1 gap-1 pl-1">
-                <button onclick="addGodPieceVariant('suelo', 'concreto')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">⬛ Losa de concreto industrial</button>
-                <button onclick="addGodPieceVariant('suelo', 'ceramica')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🟫 Losa de cerámica</button>
-                <button onclick="addGodPieceVariant('suelo', 'rejilla')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🔲 Rejilla metálica</button>
-                <button onclick="addGodPieceVariant('suelo', 'madera')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🪵 Madera</button>
-                <button onclick="addGodPieceVariant('suelo', 'asfalto')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🛣️ Asfalto</button>
+              <div class="grid grid-cols-1 gap-1.5 pl-1">
+                <button onclick="addGodPieceVariant('suelo', 'concreto')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">⬛ Losa de concreto industrial</button>
+                <button onclick="addGodPieceVariant('suelo', 'ceramica')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🟫 Losa de cerámica</button>
+                <button onclick="addGodPieceVariant('suelo', 'rejilla')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🔲 Rejilla metálica</button>
+                <button onclick="addGodPieceVariant('suelo', 'madera')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🪵 Madera</button>
+                <button onclick="addGodPieceVariant('suelo', 'asfalto')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🛣️ Asfalto</button>
               </div>
             </div>
 
             <!-- Categoría Muros -->
-            <div class="space-y-1">
+            <div class="space-y-1.5">
               <div class="font-semibold text-slate-300">🧱 Muros y Tabiques</div>
-              <div class="grid grid-cols-1 gap-1 pl-1">
-                <button onclick="addGodPieceVariant('muro', 'concreto_reforzado')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🧱 Muro de concreto reforzado</button>
-                <button onclick="addGodPieceVariant('muro', 'ladrillo')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🧱 Ladrillo</button>
-                <button onclick="addGodPieceVariant('muro', 'panel_metalico')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🔲 Panel metálico</button>
-                <button onclick="addGodPieceVariant('muro', 'agrietado')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">⚡ Muro agrietado</button>
-                <button onclick="addGodPieceVariant('muro', 'cristalera')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🪟 Cristalera</button>
+              <div class="grid grid-cols-1 gap-1.5 pl-1">
+                <button onclick="addGodPieceVariant('muro', 'concreto_reforzado')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🧱 Muro de concreto reforzado</button>
+                <button onclick="addGodPieceVariant('muro', 'ladrillo')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🧱 Ladrillo</button>
+                <button onclick="addGodPieceVariant('muro', 'panel_metalico')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🔲 Panel metálico</button>
+                <button onclick="addGodPieceVariant('muro', 'agrietado')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">⚡ Muro agrietado</button>
+                <button onclick="addGodPieceVariant('muro', 'cristalera')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🪟 Cristalera</button>
               </div>
             </div>
 
             <!-- Categoría Escaleras y Techos -->
-            <div class="space-y-1">
+            <div class="space-y-1.5">
               <div class="font-semibold text-slate-300">🪜 Escaleras y Techos</div>
-              <div class="grid grid-cols-1 gap-1 pl-1">
-                <button onclick="addGodPieceVariant('escalera', 'metalica')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🪜 Escalera metálica</button>
-                <button onclick="addGodPieceVariant('escalera', 'concreto')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🏛️ Escalera de concreto</button>
-                <button onclick="addGodPieceVariant('techo', 'tuberia')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🔧 Techo industrial con tuberías</button>
+              <div class="grid grid-cols-1 gap-1.5 pl-1">
+                <button onclick="addGodPieceVariant('escalera', 'metalica')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🪜 Escalera metálica</button>
+                <button onclick="addGodPieceVariant('escalera', 'concreto')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🏛️ Escalera de concreto</button>
+                <button onclick="addGodPieceVariant('techo', 'tuberia')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🔧 Techo industrial con tuberías</button>
               </div>
             </div>
           </div>
 
-          <!-- Pestaña 2: Vida Artificial (Profesiones, Vehículos, Animales) -->
-          <div id="gtab-content-life" class="hidden space-y-3">
-            <div class="font-bold text-cyan-400 text-xs border-b border-slate-800 pb-1">Motor de Vida e Inteligencia Artificial</div>
-            <div class="space-y-2">
-              <div class="text-[11px] text-slate-400">Selecciona o añade un agente y asígnale su comportamiento autónomo:</div>
-              <div class="grid grid-cols-2 gap-1.5">
-                <button onclick="addGodAgent('trabajador')" class="py-2 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition">👷 Trabajador</button>
-                <button onclick="addGodAgent('ladron')" class="py-2 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition">🦹 Ladrón</button>
-                <button onclick="addGodAgent('policia')" class="py-2 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition">🚓 Policía</button>
-                <button onclick="addGodAgent('civil')" class="py-2 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition">🧑 Civil</button>
-                <button onclick="addGodAgent('vehiculo_car')" class="py-2 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition">🚗 Auto Calle</button>
-                <button onclick="addGodAgent('vehiculo_ship')" class="py-2 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition">🚢 Barco Mar</button>
-                <button onclick="addGodAgent('animal_horse')" class="py-2 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition">🐎 Caballo</button>
-                <button onclick="addGodAgent('animal_predator')" class="py-2 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition">🐺 Depredador</button>
+          <!-- Pestaña 2: Vida Artificial -->
+          <div id="gtab-content-life" class="hidden space-y-3.5">
+            <div class="font-bold text-cyan-400 text-xs border-b border-slate-800 pb-1.5">Motor de Vida e Inteligencia Artificial</div>
+            <div class="space-y-2.5">
+              <div class="text-[11.5px] text-slate-400">Selecciona o añade un agente y asígnale su comportamiento autónomo:</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="addGodAgent('trabajador')" class="py-2.5 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition text-xs md:text-[13px]">👷 Trabajador</button>
+                <button onclick="addGodAgent('ladron')" class="py-2.5 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition text-xs md:text-[13px]">🦹 Ladrón</button>
+                <button onclick="addGodAgent('policia')" class="py-2.5 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition text-xs md:text-[13px]">🚓 Policía</button>
+                <button onclick="addGodAgent('civil')" class="py-2.5 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition text-xs md:text-[13px]">🧑 Civil</button>
+                <button onclick="addGodAgent('vehiculo_car')" class="py-2.5 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition text-xs md:text-[13px]">🚗 Auto Calle</button>
+                <button onclick="addGodAgent('vehiculo_ship')" class="py-2.5 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition text-xs md:text-[13px]">🚢 Barco Mar</button>
+                <button onclick="addGodAgent('animal_horse')" class="py-2.5 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition text-xs md:text-[13px]">🐎 Caballo</button>
+                <button onclick="addGodAgent('animal_predator')" class="py-2.5 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition text-xs md:text-[13px]">🐺 Depredador</button>
               </div>
 
               <!-- Panel de IA del Agente Seleccionado -->
-              <div id="agent-config-panel" class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl space-y-2 mt-2">
-                <div class="font-bold text-amber-400 text-[11px]">🤖 IA de Agente Seleccionado</div>
+              <div id="agent-config-panel" class="bg-slate-950 border border-slate-800 p-3 rounded-xl space-y-2 mt-2">
+                <div class="font-bold text-amber-400 text-xs">🤖 IA de Agente Seleccionado</div>
                 <div>
-                  <label class="block text-[10px] text-slate-400">🎯 Misión / Comportamiento en este lugar:</label>
-                  <input id="agent-mission-input" type="text" placeholder="Ej: Patrullar perímetro..." onchange="updateSelectedAgentMission()" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white" />
+                  <label class="block text-[11px] text-slate-400">🎯 Misión / Comportamiento en este lugar:</label>
+                  <input id="agent-mission-input" type="text" placeholder="Ej: Patrullar perímetro..." onchange="updateSelectedAgentMission()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white" />
                 </div>
-                <div class="grid grid-cols-2 gap-1">
-                  <button onclick="setAgentRoute('origin')" class="py-1 rounded bg-slate-900 hover:bg-slate-800 text-[10px] text-cyan-300">📍 Marcar Origen</button>
-                  <button onclick="setAgentRoute('dest')" class="py-1 rounded bg-slate-900 hover:bg-slate-800 text-[10px] text-cyan-300">🏁 Marcar Destino</button>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button onclick="setAgentRoute('origin')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs text-cyan-300">📍 Marcar Origen</button>
+                  <button onclick="setAgentRoute('dest')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs text-cyan-300">🏁 Marcar Destino</button>
                 </div>
               </div>
             </div>
           </div>
 
           <!-- Pestaña 3: Resultados de Búsqueda Cloud -->
-          <div id="gtab-content-cloud" class="hidden space-y-2 flex-1 flex flex-col">
-            <div class="font-bold text-cyan-400 text-xs border-b border-slate-800 pb-1">☁️ Resultados Nube & GitHub</div>
-            <div id="god-cloud-results" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[200px]">
+          <div id="gtab-content-cloud" class="hidden space-y-2.5 flex-1 flex flex-col">
+            <div class="font-bold text-cyan-400 text-xs border-b border-slate-800 pb-1.5">☁️ Resultados Nube & GitHub</div>
+            <div id="god-cloud-results" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[220px]">
               <p class="text-xs text-slate-400 text-center py-6">Usa el buscador superior para encontrar modelos .glb al instante.</p>
             </div>
           </div>
 
           <!-- Pestaña 4: Mi Biblioteca Creada Permanente -->
-          <div id="gtab-content-library" class="hidden space-y-2 flex-1 flex flex-col">
-            <div class="font-bold text-cyan-400 text-xs border-b border-slate-800 pb-1 flex items-center justify-between">
+          <div id="gtab-content-library" class="hidden space-y-2.5 flex-1 flex flex-col">
+            <div class="font-bold text-cyan-400 text-xs border-b border-slate-800 pb-1.5 flex items-center justify-between">
               <span>⭐ Mi Biblioteca Creada</span>
-              <button onclick="saveSelectedToLibrary()" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px]">💾 Guardar Pieza Seleccionada</button>
+              <button onclick="saveSelectedToLibrary()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">💾 Guardar Pieza Seleccionada</button>
             </div>
-            <div id="god-library-list" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[200px]">
+            <div id="god-library-list" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[220px]">
               <p class="text-xs text-slate-400 text-center py-6">Selecciona cualquier objeto en el canvas y guárdalo en tu biblioteca permanente.</p>
             </div>
           </div>
 
-          <!-- Controles de Edición y Cámaras (Plano, Corte, 3D) -->
-          <div class="border-t border-slate-800 pt-3 space-y-2">
+          <!-- Controles de Edición y Cámaras -->
+          <div class="border-t border-slate-800 pt-3.5 space-y-2.5">
             <div class="font-bold text-cyan-400 text-xs flex items-center justify-between">
               <span>📐 Vistas & Precisión</span>
-              <span id="god-piece-coords" class="text-[9px] text-slate-400 font-mono">X:0 Y:0 Z:0</span>
+              <span id="god-piece-coords" class="text-[10px] text-slate-400 font-mono">X:0 Y:0 Z:0</span>
             </div>
             
-            <div class="grid grid-cols-3 gap-1">
-              <button onclick="setGodCameraView('free')" id="gcam-free" class="py-1 rounded bg-indigo-600 text-white font-semibold text-[11px]">🎥 3D</button>
-              <button onclick="setGodCameraView('plan')" id="gcam-plan" class="py-1 rounded bg-slate-950 hover:bg-slate-850 text-slate-300 font-semibold text-[11px]">📐 Planta</button>
-              <button onclick="setGodCameraView('cut')" id="gcam-cut" class="py-1 rounded bg-slate-950 hover:bg-slate-850 text-slate-300 font-semibold text-[11px]">📏 Corte</button>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="setGodCameraView('free')" id="gcam-free" class="py-1.5 rounded-lg bg-indigo-600 text-white font-semibold text-xs">🎥 3D</button>
+              <button onclick="setGodCameraView('plan')" id="gcam-plan" class="py-1.5 rounded-lg bg-slate-950 hover:bg-slate-850 text-slate-300 font-semibold text-xs">📐 Planta</button>
+              <button onclick="setGodCameraView('cut')" id="gcam-cut" class="py-1.5 rounded-lg bg-slate-950 hover:bg-slate-850 text-slate-300 font-semibold text-xs">📏 Corte</button>
             </div>
 
-            <div class="grid grid-cols-4 gap-1 pt-1">
-              <button onclick="rotateGodPiece()" class="py-1 rounded bg-amber-600/80 hover:bg-amber-600 text-white font-semibold transition" title="Rotar 90°">🔄 90°</button>
-              <button onclick="duplicateGodPiece()" class="py-1 rounded bg-indigo-600/80 hover:bg-indigo-600 text-white font-semibold transition" title="Duplicar">📑</button>
-              <button onclick="scaleGodPiece(1.2)" class="py-1 rounded bg-slate-950 hover:bg-slate-850 text-white font-semibold transition" title="Ampliar">➕</button>
-              <button onclick="deleteGodPiece()" class="py-1 rounded bg-red-600/80 hover:bg-red-600 text-white font-semibold transition" title="Eliminar">🗑️</button>
+            <div class="grid grid-cols-4 gap-1.5 pt-1">
+              <button onclick="rotateGodPiece()" class="py-1.5 rounded-lg bg-amber-600/80 hover:bg-amber-600 text-white font-semibold transition text-xs" title="Rotar 90°">🔄 90°</button>
+              <button onclick="duplicateGodPiece()" class="py-1.5 rounded-lg bg-indigo-600/80 hover:bg-indigo-600 text-white font-semibold transition text-xs" title="Duplicar">📑</button>
+              <button onclick="scaleGodPiece(1.2)" class="py-1.5 rounded-lg bg-slate-950 hover:bg-slate-850 text-white font-semibold transition text-xs" title="Ampliar">➕</button>
+              <button onclick="deleteGodPiece()" class="py-1.5 rounded-lg bg-red-600/80 hover:bg-red-600 text-white font-semibold transition text-xs" title="Eliminar">🗑️</button>
             </div>
           </div>
 
         </div>
 
-        <!-- Área Central del Canvas 3D Estilo Ventana Windows Redimensionable -->
-        <div id="god-canvas-wrap" class="bg-slate-950 relative flex items-center justify-center overflow-hidden transition-all duration-300 shadow-2xl border border-slate-700" style="width: calc(100% - 24px); height: calc(100% - 24px); margin: 12px; resize: both; min-width: 360px; min-height: 260px; border-radius: 12px; position: relative;">
+        <!-- Área Central del Canvas 3D Ocupando Todo el Espacio Derecha Sin Márgenes Vacíos -->
+        <div id="god-canvas-wrap" class="flex-1 bg-slate-950 relative flex items-center justify-center overflow-hidden transition-all duration-300 shadow-2xl border-l border-slate-800" style="width: 100%; height: 100%; margin: 0; border-radius: 0; resize: none; position: relative;">
           
           <!-- Barra Superior Estilo Ventana de Windows para el Visor -->
-          <div id="god-canvas-titlebar" class="absolute top-0 left-0 right-0 h-8 bg-slate-900/90 border-b border-slate-800 px-3 flex items-center justify-between z-30 select-none cursor-move">
-            <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-300">
-              <span>🪟 Visor 3D Activo</span>
+          <div id="god-canvas-titlebar" class="absolute top-0 left-0 right-0 h-9 bg-slate-900/95 border-b border-slate-800 px-4 flex items-center justify-between z-30 select-none cursor-move">
+            <div class="flex items-center gap-2 text-xs font-bold text-slate-300">
+              <span>🪟 Visor 3D Activo (Pantalla Completa Automática)</span>
             </div>
-            <div class="flex items-center gap-1">
-              <button onclick="toggleGodCanvasMaximize()" style="width: 20px; height: 20px; border-radius: 4px; background: #000000; color: #ffffff; font-weight: bold; font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none;" title="Maximizar / Restaurar">⛶</button>
-              <button onclick="setGodCanvasSize('small')" style="width: 20px; height: 20px; border-radius: 4px; background: #000000; color: #ffffff; font-weight: bold; font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none;" title="Cerrar / Restaurar Tamaño (ESC)">✕</button>
+            <div class="flex items-center gap-1.5">
+              <button onclick="toggleGodCanvasMaximize()" style="width: 22px; height: 22px; border-radius: 4px; background: #000000; color: #ffffff; font-weight: bold; font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none;" title="Maximizar / Restaurar">⛶</button>
+              <button onclick="closeConstructorModal()" style="width: 22px; height: 22px; border-radius: 4px; background: #000000; color: #ffffff; font-weight: bold; font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none;" title="Cerrar (ESC)">✕</button>
             </div>
           </div>
 
-          <button id="btn-show-god-panel" onclick="toggleGodLeftPanel()" class="hidden absolute top-10 left-4 z-30 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-xs font-bold text-cyan-400 shadow-lg backdrop-blur">▶️ Mostrar Panel</button>
+          <button id="btn-show-god-panel" onclick="toggleGodLeftPanel()" class="hidden absolute top-12 left-4 z-30 px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-xs font-bold text-cyan-400 shadow-lg backdrop-blur">▶️ Mostrar Panel</button>
 
           <!-- Indicador de Cotas flotante -->
-          <div class="absolute top-10 left-4 z-20 flex items-center gap-2 pointer-events-none">
-            <div class="bg-slate-900/90 backdrop-blur border border-slate-700/80 px-3 py-1.5 rounded-xl shadow-lg text-[10px] font-mono text-cyan-300 space-y-0.5">
+          <div class="absolute top-12 left-4 z-20 flex items-center gap-2 pointer-events-none">
+            <div class="bg-slate-900/90 backdrop-blur border border-slate-700/80 px-3.5 py-2 rounded-xl shadow-lg text-[11px] font-mono text-cyan-300 space-y-0.5">
               <div>📐 Escala: 1 Unidad = 1 Metro (1:100)</div>
               <div id="god-canvas-status">🟢 Entorno activo (3D Libre)</div>
             </div>
           </div>
 
           <!-- Menú Flotante de Edición Rápida por Selección -->
-          <div id="god-floating-toolbar" class="hidden absolute bottom-6 left-1/2 -translate-x-1/2 z-30 bg-slate-900/95 backdrop-blur border border-cyan-500/80 px-3 py-2 rounded-2xl shadow-2xl flex items-center gap-2 text-xs font-semibold text-white">
+          <div id="god-floating-toolbar" class="hidden absolute bottom-6 left-1/2 -translate-x-1/2 z-30 bg-slate-900/95 backdrop-blur border border-cyan-500/80 px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs font-semibold text-white">
             <span class="text-cyan-400 font-bold px-1">🛠️ Selección:</span>
-            <button onclick="godMoveSelected()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition" title="Mover">✋ Mover</button>
-            <button onclick="rotateGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition" title="Rotar 45°">🔄 Rotar</button>
-            <button onclick="cutGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 transition" title="Cortar">✂️ Cortar</button>
-            <button onclick="copyGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 transition" title="Copiar">📋 Copiar</button>
-            <button onclick="pasteGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 transition" title="Pegar">📌 Pegar</button>
-            <button onclick="deleteGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-red-600/80 hover:bg-red-600 text-white transition" title="Eliminar">🗑️ Eliminar</button>
+            <button onclick="godMoveSelected()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition" title="Mover">✋ Mover</button>
+            <button onclick="rotateGodPiece()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition" title="Rotar 45°">🔄 Rotar</button>
+            <button onclick="cutGodPiece()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 transition" title="Cortar">✂️ Cortar</button>
+            <button onclick="copyGodPiece()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 transition" title="Copiar">📋 Copiar</button>
+            <button onclick="pasteGodPiece()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 transition" title="Pegar">📌 Pegar</button>
+            <button onclick="deleteGodPiece()" class="px-3 py-1.5 rounded-lg bg-red-600/80 hover:bg-red-600 text-white transition" title="Eliminar">🗑️ Eliminar</button>
           </div>
         </div>
 
