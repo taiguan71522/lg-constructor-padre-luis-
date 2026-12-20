@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LG Studio IA — Constructor Web & Apps</title>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script>
     document.write('<scr' + 'ipt src="https://' + 'cdn.' + 'tailwindcss.' + 'com"></scr' + 'ipt>');
     document.write('<scr' + 'ipt src="https://' + 'cdnjs.' + 'cloudflare.' + 'com/ajax/libs/jszip/3.10.1/jszip.min.js"></scr' + 'ipt>');
@@ -860,6 +862,41 @@
     let stretchStartPos = { x: 0, y: 0 };
     let stretchOriginalScale = { x: 1, y: 1, z: 1 };
 
+    window.handleGodSmartSearchInput = function() {
+      const queryInput = document.getElementById("god-universal-query");
+      const suggestionsBox = document.getElementById("god-smart-suggestions");
+      if (!queryInput || !suggestionsBox) return;
+
+      const val = queryInput.value.trim().toLowerCase();
+      if (!val) {
+        suggestionsBox.classList.add("hidden");
+        return;
+      }
+
+      const options = [
+        { label: `🔍 Buscar "${val}" en Catálogo Cloud`, action: () => searchGodUniversalModels() },
+        { label: `🏔️ Generar Bioma: Montaña nevada`, action: () => generateGodBiom('mountain') },
+        { label: `🏙️ Generar Manzana de Ciudad`, action: () => generateGodBiom('city') },
+        { label: `🌋 Generar Volcán Activo`, action: () => generateGodBiom('volcano') },
+        { label: `🌊 Generar Océano / Mar`, action: () => generateGodBiom('ocean') },
+        { label: `✨ Fabricar "${val}" con IA Avanzada`, action: () => fabricateGodModelWithAi() }
+      ];
+
+      suggestionsBox.innerHTML = "";
+      options.forEach(opt => {
+        const item = document.createElement("div");
+        item.className = "p-2 rounded-lg bg-slate-950 hover:bg-slate-800 cursor-pointer text-white font-medium transition";
+        item.textContent = opt.label;
+        item.onclick = () => {
+          opt.action();
+          suggestionsBox.classList.add("hidden");
+        };
+        suggestionsBox.appendChild(item);
+      });
+
+      suggestionsBox.classList.remove("hidden");
+    };
+
     function openConstructorModal() {
       document.getElementById("modal-constructor-3d").classList.remove("hidden");
       setTimeout(() => {
@@ -887,6 +924,12 @@
       godRenderer.setSize(wrap.clientWidth, wrap.clientHeight);
       wrap.appendChild(godRenderer.domElement);
 
+      if (window.THREE.OrbitControls) {
+        godControls = new THREE.OrbitControls(godCamera, godRenderer.domElement);
+        godControls.enableDamping = true;
+        godControls.dampingFactor = 0.05;
+      }
+
       godAmbientLight = new THREE.HemisphereLight(0xffffff, 0x444444, 1.0);
       godScene.add(godAmbientLight);
       
@@ -902,9 +945,6 @@
 
       raycaster = new THREE.Raycaster();
       mouse = new THREE.Vector2();
-
-      let isDragging = false;
-      let prevMouseX = 0, prevMouseY = 0;
 
       wrap.addEventListener("mousedown", (e) => {
         const rect = wrap.getBoundingClientRect();
@@ -929,10 +969,6 @@
               stretchOriginalScale = { x: found.mesh.scale.x, y: found.mesh.scale.y, z: found.mesh.scale.z };
             }
           }
-        } else {
-          isDragging = true;
-          prevMouseX = e.clientX;
-          prevMouseY = e.clientY;
         }
       });
 
@@ -944,34 +980,18 @@
           const newScaleZ = Math.max(0.5, stretchOriginalScale.z + dy * 0.05);
           selectedGodPiece.mesh.scale.set(newScaleX, selectedGodPiece.mesh.scale.y, newScaleZ);
           document.getElementById("god-piece-coords").textContent = `Escala -> X:${newScaleX.toFixed(1)}m Z:${newScaleZ.toFixed(1)}m`;
-          return;
         }
-
-        if (!isDragging) return;
-        const dx = e.clientX - prevMouseX;
-        const dy = e.clientY - prevMouseY;
-        prevMouseX = e.clientX;
-        prevMouseY = e.clientY;
-
-        godCamera.position.x -= dx * 0.1;
-        godCamera.position.y += dy * 0.1;
-        godCamera.lookAt(0, 0, 0);
       });
 
       window.addEventListener("mouseup", () => {
-        isDragging = false;
         isStretchingPiece = false;
       });
-
-      wrap.addEventListener("wheel", (e) => {
-        e.preventDefault();
-        godCamera.position.z += e.deltaY * 0.1;
-        godCamera.position.y += e.deltaY * 0.05;
-      }, { passive: false });
 
       function animateGod() {
         if (document.getElementById("modal-constructor-3d").classList.contains("hidden")) return;
         requestAnimationFrame(animateGod);
+
+        if (godControls) godControls.update();
 
         godPieces.forEach(p => {
           if (p.agentType === 'trabajador' || p.agentType === 'civil') {
