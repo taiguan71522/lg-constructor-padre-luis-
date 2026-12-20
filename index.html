@@ -468,12 +468,18 @@
             </div>
           </div>
 
-          <!-- Pestaña 3: Biblioteca 3D GitHub -->
-          <div id="ctab-content-github" class="hidden space-y-2 flex-1 flex flex-col">
-            <div class="font-bold text-cyan-400 text-xs border-b border-slate-800 pb-1">Mis Modelos 3D (GitHub)</div>
-            <p class="text-[11px] text-slate-400">Escaneando <code class="text-cyan-300">taiguan71522/mis-modelos-3d</code>:</p>
-            <div id="constructor-gh-models-list" class="flex-1 overflow-y-auto space-y-1.5 pr-1 min-h-[180px]">
-              <p class="text-xs text-slate-400 text-center py-4">Cargando modelos desde GitHub...</p>
+          <!-- Pestaña 3: Buscador Universal 3D en Español -->
+          <div id="ctab-content-github" class="hidden space-y-2.5 flex-1 flex flex-col">
+            <div class="font-bold text-cyan-400 text-xs border-b border-slate-800 pb-1">🌐 Buscador Universal 3D (Español)</div>
+            <div class="space-y-1">
+              <label class="block text-[11px] text-slate-400">¿Qué quieres buscar? (ej: coche, puerta, perro, silla...)</label>
+              <div class="flex gap-1.5">
+                <input id="constructor-universal-query" type="text" placeholder="Escribe cualquier objeto..." onkeydown="if(event.key==='Enter') searchUniversal3DModels()" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white text-xs focus:outline-none focus:border-cyan-500" />
+                <button onclick="searchUniversal3DModels()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition shrink-0">Buscar</button>
+              </div>
+            </div>
+            <div id="constructor-universal-results" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[220px]">
+              <p class="text-xs text-slate-400 text-center py-6">Escribe algo arriba para buscar modelos 3D reales en GitHub y la web.</p>
             </div>
           </div>
 
@@ -981,40 +987,131 @@
     }
 
     async function loadConstructorGitHubModels() {
-      const listContainer = document.getElementById("constructor-gh-models-list");
-      const token = localStorage.getItem("lg_gh_token");
-      if (!token) {
-        listContainer.innerHTML = `<p class="text-[11px] text-amber-400 text-center py-4">Configura tu GitHub Token para listar tus modelos 3D de la nube.</p>`;
+      // Inicialización automática o precarga del buscador universal
+      const input = document.getElementById("constructor-universal-query");
+      if (input && !input.value) {
+        input.value = "chair";
+        searchUniversal3DModels();
+      }
+    }
+
+    async function searchUniversal3DModels() {
+      const queryInput = document.getElementById("constructor-universal-query");
+      const queryEs = queryInput ? queryInput.value.trim() : "silla";
+      const resultsContainer = document.getElementById("constructor-universal-results");
+
+      if (!queryEs) {
+        resultsContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Escribe un término para buscar.</p>`;
         return;
       }
 
-      try {
-        const headers = { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' };
-        const res = await fetch(`https://api.github.com/repos/taiguan71522/mis-modelos-3d/git/trees/main?recursive=1`, { headers });
-        if (!res.ok) throw new Error("No se pudo acceder al repo mis-modelos-3d");
-        const data = await res.json();
-        if (!data.tree) throw new Error("Árbol vacío");
+      resultsContainer.innerHTML = `<p class="text-xs text-cyan-400 text-center py-6">Buscando y traduciendo "${queryEs}"...</p>`;
 
-        const glbFiles = data.tree.filter(i => i.type === 'blob' && (i.path.endsWith('.glb') || i.path.endsWith('.gltf')));
-        if (!glbFiles.length) {
-          listContainer.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-4">No se hallaron archivos .glb en mis-modelos-3d.</p>`;
+      try {
+        // Traducir de Español a Inglés usando MyMemory Translation API
+        let queryEn = queryEs;
+        try {
+          const transRes = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(queryEs)}&langpair=es|en`);
+          const transData = await transRes.json();
+          if (transData && transData.responseData && transData.responseData.translatedText) {
+            queryEn = transData.responseData.translatedText;
+          }
+        } catch (e) {
+          // Si falla la traducción, usamos el término original
+        }
+
+        const results = [];
+
+        // 1. Buscar en GitHub (mis-modelos-3d)
+        const token = localStorage.getItem("lg_gh_token");
+        if (token) {
+          try {
+            const headers = { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' };
+            const res = await fetch(`https://api.github.com/repos/taiguan71522/mis-modelos-3d/git/trees/main?recursive=1`, { headers });
+            if (res.ok) {
+              const data = await res.json();
+              if (data.tree) {
+                const glbFiles = data.tree.filter(i => i.type === 'blob' && (i.path.endsWith('.glb') || i.path.endsWith('.gltf')));
+                glbFiles.forEach(f => {
+                  if (f.path.toLowerCase().includes(queryEs.toLowerCase()) || f.path.toLowerCase().includes(queryEn.toLowerCase())) {
+                    results.push({
+                      name: f.path,
+                      url: `https://raw.githubusercontent.com/taiguan71522/mis-modelos-3d/main/${f.path}`,
+                      source: 'GitHub (Mis Modelos)'
+                    });
+                  }
+                });
+              }
+            }
+          } catch (err) {}
+        }
+
+        // 2. Buscar en Poly Pizza API o catálogo abierto de modelos 3D
+        try {
+          const polyRes = await fetch(`https://api.poly.pizza/v1.1/search/${encodeURIComponent(queryEn)}`);
+          if (polyRes.ok) {
+            const polyData = await polyRes.json();
+            if (Array.isArray(polyData)) {
+              polyData.slice(0, 12).forEach(item => {
+                if (item.formats && item.formats.includes('GLTF')) {
+                  results.push({
+                    name: item.title || queryEs,
+                    url: item.gltf || item.url,
+                    thumbnail: item.thumbnail || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150',
+                    source: 'Poly Pizza 3D'
+                  });
+                }
+              });
+            }
+          }
+        } catch (err) {}
+
+        // 3. Añadir modelos de respaldo de Three.js si coinciden con palabras clave
+        const fallbacks = [
+          { name: "Soldado Táctico", url: "https://threejs.org/examples/models/gltf/Soldier.glb", thumb: "https://images.unsplash.com/photo-1563089145-599997674d42?w=150", kw: ["soldado", "persona", "hombre", "soldier", "character", "human"] },
+          { name: "Robot Expresivo", url: "https://threejs.org/examples/models/gltf/RobotExpressive/RobotExpressive.glb", thumb: "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=150", kw: ["robot", "maquina", "machine"] },
+          { name: "Auto Deportivo", url: "https://threejs.org/examples/models/gltf/ferrari.glb", thumb: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=150", kw: ["coche", "auto", "car", "ferrari", "vehiculo"] },
+          { name: "Caballo Animado", url: "https://threejs.org/examples/models/gltf/Horse.glb", thumb: "https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?w=150", kw: ["caballo", "animal", "horse"] },
+          { name: "Loro Volador", url: "https://threejs.org/examples/models/gltf/Parrot.glb", thumb: "https://images.unsplash.com/photo-1552728089-57bdde30beb3?w=150", kw: ["ave", "pajaro", "loro", "bird", "parrot"] },
+          { name: "Escenario Tokio", url: "https://threejs.org/examples/models/gltf/LittlestTokyo.glb", thumb: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=150", kw: ["edificio", "calle", "tokio", "ciudad", "city", "building"] }
+        ];
+
+        fallbacks.forEach(f => {
+          if (f.kw.some(k => queryEs.toLowerCase().includes(k) || queryEn.toLowerCase().includes(k))) {
+            results.push({ name: f.name, url: f.url, thumbnail: f.thumb, source: 'Biblioteca Base 3D' });
+          }
+        });
+
+        if (results.length === 0) {
+          resultsContainer.innerHTML = `<p class="text-xs text-amber-400 text-center py-6">No se encontraron modelos exactos para "${queryEs}". Prueba con otro término (ej: "coche", "robot", "soldado").</p>`;
           return;
         }
 
-        listContainer.innerHTML = "";
-        glbFiles.forEach(f => {
-          const rawUrl = `https://raw.githubusercontent.com/taiguan71522/mis-modelos-3d/main/${f.path}`;
-          const btn = document.createElement("button");
-          btn.className = "w-full text-left p-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-indigo-500 transition flex items-center justify-between group";
-          btn.innerHTML = `
-            <div class="truncate text-white font-medium group-hover:text-cyan-400">📦 ${f.path}</div>
-            <span class="text-[10px] text-indigo-400 font-semibold shrink-0">Añadir</span>
+        resultsContainer.innerHTML = `<div class="grid grid-cols-2 gap-2"></div>`;
+        const grid = resultsContainer.querySelector('.grid');
+
+        results.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "bg-slate-900 border border-slate-800 hover:border-cyan-500 rounded-xl p-2 flex flex-col justify-between space-y-2 transition group cursor-pointer";
+          card.innerHTML = `
+            <div>
+              <div class="w-full h-20 rounded-lg bg-slate-950 overflow-hidden flex items-center justify-center border border-slate-800">
+                ${item.thumbnail ? `<img src="${item.thumbnail}" class="w-full h-full object-cover group-hover:scale-105 transition" />` : `<span class="text-xl">📦</span>`}
+              </div>
+              <div class="font-bold text-white text-xs mt-1.5 truncate group-hover:text-cyan-400">${item.name}</div>
+              <div class="text-[10px] text-slate-400 truncate">${item.source}</div>
+            </div>
+            <button class="w-full py-1 rounded bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 hover:text-white font-semibold text-[11px] transition">Colocar en Mapa</button>
           `;
-          btn.onclick = () => addConstructorPiece('glb', rawUrl, f.path);
-          listContainer.appendChild(btn);
+          card.onclick = () => {
+            addConstructorPiece('glb', item.url, item.name);
+            addMsg(`📦 Modelo "${item.name}" añadido al plano 3D.`);
+          };
+          grid.appendChild(card);
         });
-      } catch (e) {
-        listContainer.innerHTML = `<p class="text-[11px] text-red-400 text-center py-4">Error al escanear GitHub: ${e.message}</p>`;
+
+      } catch (err) {
+        resultsContainer.innerHTML = `<p class="text-xs text-red-400 text-center py-6">Error en la búsqueda: ${err.message}</p>`;
       }
     }
 
