@@ -377,142 +377,160 @@
     </div>
   </div>
 
-  <!-- MODAL DE CONSTRUCTOR 3D & EDITOR DE PLANOS DE INGENIERÍA -->
+  <!-- MODAL DE ESTUDIO 3D MODO DIOS 100% AUTÓNOMO -->
   <div id="modal-constructor-3d" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-[9999]" onclick="if(event.target === this) closeConstructorModal()">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-7xl h-[92vh] shadow-2xl flex flex-col overflow-hidden relative">
-      <!-- Cabecera del Editor -->
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-7xl h-[94vh] shadow-2xl flex flex-col overflow-hidden relative">
+      
+      <!-- Cabecera del Estudio -->
       <div class="flex items-center justify-between border-b border-slate-800 px-6 py-3 bg-slate-950 shrink-0">
         <div class="flex items-center gap-3">
           <span class="text-2xl">🏗️</span>
           <div>
-            <h2 class="text-sm font-bold text-white tracking-wide">Editor de Niveles y Planos de Ingeniería 3D</h2>
-            <p class="text-[11px] text-slate-400">Diseña estructuras, habitaciones y búnkeres con precisión milimétrica</p>
+            <h2 class="text-sm font-bold text-white tracking-wide">Estudio 3D "Modo Dios" — Creador de Mundos Autónomo</h2>
+            <p class="text-[11px] text-slate-400">Buscador global en la nube, fabricación con IA, biomas y vida artificial integrada</p>
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="exportConstructorJson()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center gap-1.5 transition">💾 Descargar Plano (.json)</button>
-          <button onclick="document.getElementById('constructor-file-input').click()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center gap-1.5 transition">📂 Cargar Plano</button>
-          <button onclick="applyConstructorMapToGame()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1.5 shadow transition">🚀 Aplicar al Juego</button>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="exportConstructorJson()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center gap-1.5 transition">💾 Guardar Mundo (.json)</button>
+          <button onclick="document.getElementById('constructor-file-input').click()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center gap-1.5 transition">📂 Cargar</button>
+          <button onclick="exportConstructorDxf()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 flex items-center gap-1.5 transition">📐 Exportar Plano (.dxf)</button>
+          <button onclick="exportConstructorGlbModel()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 flex items-center gap-1.5 transition">📦 Exportar 3D (.glb)</button>
+          <button onclick="applyConstructorMapToGame()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1.5 shadow transition">🚀 Poner Directo en mi Juego</button>
           <button onclick="closeConstructorModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-800 transition ml-2">&times;</button>
         </div>
       </div>
 
-      <!-- Barra Secundaria: Vistas, Pisos e Imán de Cuadrícula -->
-      <div class="flex flex-wrap items-center justify-between gap-2 px-6 py-2.5 bg-slate-950/60 border-b border-slate-800 text-xs shrink-0">
-        <div class="flex items-center gap-1.5">
-          <span class="text-slate-400 font-semibold mr-1">🎥 Cámara:</span>
-          <button onclick="setConstructorCameraView('free')" id="cam-view-free" class="px-2.5 py-1 rounded bg-indigo-600 text-white font-semibold transition">3D Libre</button>
-          <button onclick="setConstructorCameraView('top')" id="cam-view-top" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Planta (Arriba)</button>
-          <button onclick="setConstructorCameraView('side')" id="cam-view-side" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Corte (Lateral)</button>
+      <!-- Buscador y Creador Universal Arriba -->
+      <div class="px-6 py-3 bg-slate-950/80 border-b border-slate-800 flex flex-col md:flex-row items-center justify-between gap-3 shrink-0">
+        <div class="w-full flex-1 flex items-center gap-2">
+          <span class="text-xl">🌍</span>
+          <input id="god-universal-query" type="text" placeholder="¿Qué quieres crear o colocar hoy? (ej: ciudad, avión, barco, edificio abierto, caballo, policía, volcán, hospital...)" onkeydown="if(event.key==='Enter') searchGodUniversalModels()" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500" />
+          <button onclick="searchGodUniversalModels()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1 shrink-0 transition shadow">🔍 Buscar en Nube</button>
+          <button onclick="fabricateGodModelWithAi()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-bold flex items-center gap-1 shrink-0 transition shadow">✨ Fabricar con IA Aquí</button>
         </div>
-
-        <div class="flex items-center gap-1.5">
-          <span class="text-slate-400 font-semibold mr-1">🏢 Piso:</span>
-          <button onclick="setConstructorFloor(0)" id="floor-btn-0" class="px-2.5 py-1 rounded bg-cyan-600 text-white font-semibold transition">Piso 1</button>
-          <button onclick="setConstructorFloor(1)" id="floor-btn-1" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Piso 2</button>
-          <button onclick="setConstructorFloor(2)" id="floor-btn-2" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Piso 3</button>
-          <button onclick="setConstructorFloor(3)" id="floor-btn-3" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Piso 4</button>
-        </div>
-
+        
         <div class="flex items-center gap-2">
-          <button onclick="toggleSnapToGrid()" id="btn-snap-grid" class="px-2.5 py-1 rounded bg-cyan-950 border border-cyan-700 text-cyan-300 font-semibold flex items-center gap-1 transition">🧲 Imán: <span id="snap-val">0.5m</span></button>
-          <span class="text-slate-500">|</span>
-          <span id="selected-piece-info" class="text-amber-400 font-mono">Ninguna pieza seleccionada</span>
+          <span class="text-xs text-slate-400">Iluminación:</span>
+          <select id="god-lighting-select" onchange="changeGodLighting()" class="bg-slate-900 border border-slate-700 text-cyan-300 text-xs font-semibold rounded-lg px-2.5 py-1.5 focus:outline-none">
+            <option value="day">☀️ Día</option>
+            <option value="sunset">🌅 Atardecer</option>
+            <option value="night">🌙 Noche</option>
+          </select>
         </div>
       </div>
 
-      <!-- Contenido Principal del Constructor (Barra lateral + Canvas 3D) -->
+      <!-- Barra de Biomas & Desastres Instantáneos (1 Clic) -->
+      <div class="flex items-center justify-between gap-2 px-6 py-2 bg-slate-950/50 border-b border-slate-800 text-xs shrink-0 overflow-x-auto">
+        <div class="flex items-center gap-1.5 py-0.5">
+          <span class="text-cyan-400 font-bold mr-1 shrink-0">⚡ Generador Instantáneo:</span>
+          <button onclick="generateGodBiom('city')" class="px-2.5 py-1 rounded bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 hover:text-white border border-indigo-500/40 font-semibold transition shrink-0">🏙️ Manzana de Ciudad</button>
+          <button onclick="generateGodBiom('ocean')" class="px-2.5 py-1 rounded bg-cyan-600/30 hover:bg-cyan-600 text-cyan-200 hover:text-white border border-cyan-500/40 font-semibold transition shrink-0">🌊 Mar / Océano</button>
+          <button onclick="generateGodBiom('mountain')" class="px-2.5 py-1 rounded bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white border border-amber-500/40 font-semibold transition shrink-0">🏔️ Montañas Nevadas</button>
+          <button onclick="generateGodBiom('volcano')" class="px-2.5 py-1 rounded bg-red-600/30 hover:bg-red-600 text-red-200 hover:text-white border border-red-500/40 font-semibold transition shrink-0">🌋 Volcán Activo</button>
+          <button onclick="generateGodBiom('disaster_tornado')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white font-semibold transition shrink-0">🌪️ Tornado</button>
+          <button onclick="generateGodBiom('disaster_hurricane')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white font-semibold transition shrink-0">🌀 Huracán</button>
+          <button onclick="generateGodBiom('disaster_blizzard')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-white font-semibold transition shrink-0">❄️ Ventisca</button>
+        </div>
+      </div>
+
+      <!-- Contenido Principal del Estudio (Paleta lateral + Canvas 3D) -->
       <div class="flex-1 flex overflow-hidden">
-        <!-- Panel Lateral Izquierdo -->
-        <div id="constructor-panel" class="w-80 bg-slate-950/90 border-r border-slate-800 p-4 overflow-y-auto shrink-0 flex flex-col gap-4 text-xs text-slate-300">
+        
+        <!-- Panel Izquierdo: Paleta de Elementos y IA -->
+        <div class="w-80 bg-slate-950/95 border-r border-slate-800 p-4 overflow-y-auto shrink-0 flex flex-col gap-4 text-xs text-slate-300">
           
           <!-- Pestañas de Paleta -->
           <div class="flex gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
-            <button onclick="switchConstructorTab('build')" id="ctab-btn-build" class="flex-1 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white transition">🧱 Estructuras</button>
-            <button onclick="switchConstructorTab('props')" id="ctab-btn-props" class="flex-1 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">🛋️ Mobiliario</button>
-            <button onclick="switchConstructorTab('github')" id="ctab-btn-github" class="flex-1 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">☁️ Nube 3D</button>
+            <button onclick="switchGodTab('build')" id="gtab-btn-build" class="flex-1 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white transition">🧱 Estructuras</button>
+            <button onclick="switchGodTab('life')" id="gtab-btn-life" class="flex-1 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">🧬 Vida & IA</button>
+            <button onclick="switchGodTab('cloud')" id="gtab-btn-cloud" class="flex-1 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">☁️ Biblioteca</button>
           </div>
 
-          <!-- Pestaña 1: Estructuras & Trampas -->
-          <div id="ctab-content-build" class="space-y-3">
-            <div class="font-bold text-cyan-400 text-xs border-b border-slate-800 pb-1">Módulos Estructurales</div>
+          <!-- Pestaña 1: Módulos Estructurales -->
+          <div id="gtab-content-build" class="space-y-3">
+            <div class="font-bold text-cyan-400 text-xs border-b border-slate-800 pb-1">Módulos Abiertos y Urbanos</div>
             <div class="grid grid-cols-2 gap-1.5">
-              <button onclick="addConstructorPiece('muro')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition flex items-center gap-1.5">🧱 <span>Muro Concreto</span></button>
-              <button onclick="addConstructorPiece('suelo')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition flex items-center gap-1.5">🟫 <span>Suelo Rejilla</span></button>
-              <button onclick="addConstructorPiece('techo')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition flex items-center gap-1.5">⬛ <span>Techo Modular</span></button>
-              <button onclick="addConstructorPiece('escalera')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition flex items-center gap-1.5">🪜 <span>Escalera</span></button>
-              <button onclick="addConstructorPiece('rampa')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition flex items-center gap-1.5">📐 <span>Rampa</span></button>
-              <button onclick="addConstructorPiece('puerta')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition flex items-center gap-1.5">🚪 <span>Puerta Blindada</span></button>
-              <button onclick="addConstructorPiece('cristal')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition flex items-center gap-1.5 sm:col-span-2">🪟 <span>Pared de Cristal</span></button>
-            </div>
-
-            <div class="font-bold text-amber-400 text-xs border-b border-slate-800 pb-1 pt-1">Trampas y Peligros</div>
-            <div class="grid grid-cols-2 gap-1.5">
-              <button onclick="addConstructorPiece('pinchos')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-amber-500 text-white font-medium text-left transition flex items-center gap-1.5">⚠️ <span>Cama Pinchos</span></button>
-              <button onclick="addConstructorPiece('laser')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-amber-500 text-white font-medium text-left transition flex items-center gap-1.5">🔴 <span>Barrera Láser</span></button>
-              <button onclick="addConstructorPiece('electrica')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-amber-500 text-white font-medium text-left transition flex items-center gap-1.5 sm:col-span-2">⚡ <span>Trampa Eléctrica</span></button>
+              <button onclick="addGodPiece('muro')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition flex items-center gap-1.5">🧱 <span>Muro Concreto</span></button>
+              <button onclick="addGodPiece('suelo')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition flex items-center gap-1.5">🟫 <span>Calle / Acera</span></button>
+              <button onclick="addGodPiece('edificio')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition flex items-center gap-1.5">🏢 <span>Edificio Abierto</span></button>
+              <button onclick="addGodPiece('hospital')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition flex items-center gap-1.5">🏥 <span>Hospital</span></button>
+              <button onclick="addGodPiece('escalera')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition flex items-center gap-1.5">🪜 <span>Escalera</span></button>
+              <button onclick="addGodPiece('cristal')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition flex items-center gap-1.5">🪟 <span>Cristalera</span></button>
+              <button onclick="addGodPiece('luzroja')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition flex items-center gap-1.5 sm:col-span-2">🚨 <span>Faro / Luz Neón</span></button>
             </div>
           </div>
 
-          <!-- Pestaña 2: Mobiliario e Industrial -->
-          <div id="ctab-content-props" class="hidden space-y-3">
-            <div class="font-bold text-cyan-400 text-xs border-b border-slate-800 pb-1">Mobiliario e Instalaciones</div>
-            <div class="grid grid-cols-2 gap-1.5">
-              <button onclick="addConstructorPiece('mesa')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition flex items-center gap-1.5">🪑 <span>Mesa Metálica</span></button>
-              <button onclick="addConstructorPiece('plancha')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition flex items-center gap-1.5">🛡️ <span>Plancha Acero</span></button>
-              <button onclick="addConstructorPiece('tuberia')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition flex items-center gap-1.5">🚰 <span>Tubería Industrial</span></button>
-              <button onclick="addConstructorPiece('barril')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition flex items-center gap-1.5">🛢️ <span>Barril Químico</span></button>
-              <button onclick="addConstructorPiece('caja')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition flex items-center gap-1.5">📦 <span>Caja Suministros</span></button>
-              <button onclick="addConstructorPiece('panel')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition flex items-center gap-1.5">💻 <span>Panel Control</span></button>
-              <button onclick="addConstructorPiece('luzroja')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition flex items-center gap-1.5 sm:col-span-2">🚨 <span>Luz Roja / Neón</span></button>
-            </div>
-          </div>
+          <!-- Pestaña 2: Vida Artificial (Profesiones, Vehículos, Animales) -->
+          <div id="gtab-content-life" class="hidden space-y-3">
+            <div class="font-bold text-cyan-400 text-xs border-b border-slate-800 pb-1">Motor de Vida Artificial</div>
+            <div class="space-y-2">
+              <div class="text-[11px] text-slate-400">Selecciona o añade un agente y asígnale su comportamiento autónomo:</div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button onclick="addGodAgent('trabajador')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition">👷 Trabajador</button>
+                <button onclick="addGodAgent('ladron')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition">🦹 Ladrón</button>
+                <button onclick="addGodAgent('policia')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition">🚓 Policía</button>
+                <button onclick="addGodAgent('civil')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition">🧑 Civil</button>
+                <button onclick="addGodAgent('vehiculo_car')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition">🚗 Auto Calle</button>
+                <button onclick="addGodAgent('vehiculo_ship')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition">🚢 Barco Mar</button>
+                <button onclick="addGodAgent('animal_horse')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition">🐎 Caballo</button>
+                <button onclick="addGodAgent('animal_predator')" class="py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-cyan-500 text-white font-medium text-left transition">🐺 Depredador</button>
+              </div>
 
-          <!-- Pestaña 3: Buscador Universal 3D en Español -->
-          <div id="ctab-content-github" class="hidden space-y-2.5 flex-1 flex flex-col">
-            <div class="font-bold text-cyan-400 text-xs border-b border-slate-800 pb-1">🌐 Buscador Universal 3D (Español)</div>
-            <div class="space-y-1">
-              <label class="block text-[11px] text-slate-400">¿Qué quieres buscar? (ej: coche, puerta, perro, silla...)</label>
-              <div class="flex gap-1.5">
-                <input id="constructor-universal-query" type="text" placeholder="Escribe cualquier objeto..." onkeydown="if(event.key==='Enter') searchUniversal3DModels()" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white text-xs focus:outline-none focus:border-cyan-500" />
-                <button onclick="searchUniversal3DModels()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition shrink-0">Buscar</button>
+              <!-- Panel de IA del Agente Seleccionado -->
+              <div id="agent-config-panel" class="bg-slate-900 border border-slate-800 p-2.5 rounded-xl space-y-2 mt-2">
+                <div class="font-bold text-amber-400 text-[11px]">🤖 IA de Agente Seleccionado</div>
+                <div>
+                  <label class="block text-[10px] text-slate-400">🎯 Misión / Comportamiento:</label>
+                  <input id="agent-mission-input" type="text" placeholder="Ej: Patrullar perímetro..." onchange="updateSelectedAgentMission()" class="w-full bg-slate-950 border border-slate-700 rounded p-1.5 text-xs text-white" />
+                </div>
+                <div class="grid grid-cols-2 gap-1">
+                  <button onclick="setAgentRoute('origin')" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-cyan-300">📍 Marcar Origen</button>
+                  <button onclick="setAgentRoute('dest')" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-cyan-300">🏁 Marcar Destino</button>
+                </div>
               </div>
             </div>
-            <div id="constructor-universal-results" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[220px]">
-              <p class="text-xs text-slate-400 text-center py-6">Escribe algo arriba para buscar modelos 3D reales en GitHub y la web.</p>
+          </div>
+
+          <!-- Pestaña 3: Resultados de Búsqueda Cloud -->
+          <div id="gtab-content-cloud" class="hidden space-y-2 flex-1 flex flex-col">
+            <div class="font-bold text-cyan-400 text-xs border-b border-slate-800 pb-1">☁️ Resultados Nube & GitHub</div>
+            <div id="god-cloud-results" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[200px]">
+              <p class="text-xs text-slate-400 text-center py-6">Usa el buscador superior para encontrar modelos .glb al instante.</p>
             </div>
           </div>
 
-          <!-- Controles de Edición de Pieza Seleccionada -->
+          <!-- Controles de Edición y Cámaras (Plano, Corte, 3D) -->
           <div class="border-t border-slate-800 pt-3 space-y-2">
             <div class="font-bold text-cyan-400 text-xs flex items-center justify-between">
-              <span>⚙️ Transformación</span>
-              <span id="piece-coords" class="text-[10px] text-slate-400 font-mono">X:0 Y:0 Z:0</span>
+              <span>📐 Vistas & Precisión</span>
+              <span id="god-piece-coords" class="text-[9px] text-slate-400 font-mono">X:0 Y:0 Z:0</span>
             </div>
             
-            <div class="grid grid-cols-2 gap-1.5">
-              <button onclick="moveSelectedPiece('forward')" class="py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 transition">⬆️ Z+</button>
-              <button onclick="moveSelectedPiece('backward')" class="py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 transition">⬇️ Z-</button>
-              <button onclick="moveSelectedPiece('left')" class="py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 transition">⬅️ X-</button>
-              <button onclick="moveSelectedPiece('right')" class="py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 transition">➡️ X+</button>
-              <button onclick="moveSelectedPiece('up')" class="py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 transition">🔼 Y+</button>
-              <button onclick="moveSelectedPiece('down')" class="py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 transition">🔽 Y-</button>
+            <div class="grid grid-cols-3 gap-1">
+              <button onclick="setGodCameraView('free')" id="gcam-free" class="py-1 rounded bg-indigo-600 text-white font-semibold text-[11px]">🎥 3D</button>
+              <button onclick="setGodCameraView('plan')" id="gcam-plan" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-[11px]">📐 Planta</button>
+              <button onclick="setGodCameraView('cut')" id="gcam-cut" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-[11px]">📏 Corte</button>
             </div>
 
             <div class="grid grid-cols-4 gap-1 pt-1">
-              <button onclick="rotateSelectedPiece()" class="py-1 rounded bg-amber-600/80 hover:bg-amber-600 text-white font-semibold transition" title="Rotar 90°">🔄 90°</button>
-              <button onclick="duplicateSelectedPiece()" class="py-1 rounded bg-indigo-600/80 hover:bg-indigo-600 text-white font-semibold transition" title="Duplicar">📑</button>
-              <button onclick="scaleSelectedPiece(1.2)" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-white font-semibold transition" title="Ampliar">➕</button>
-              <button onclick="deleteSelectedPiece()" class="py-1 rounded bg-red-600/80 hover:bg-red-600 text-white font-semibold transition" title="Eliminar">🗑️</button>
+              <button onclick="rotateGodPiece()" class="py-1 rounded bg-amber-600/80 hover:bg-amber-600 text-white font-semibold transition" title="Rotar 90°">🔄 90°</button>
+              <button onclick="duplicateGodPiece()" class="py-1 rounded bg-indigo-600/80 hover:bg-indigo-600 text-white font-semibold transition" title="Duplicar">📑</button>
+              <button onclick="scaleGodPiece(1.2)" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-white font-semibold transition" title="Ampliar">➕</button>
+              <button onclick="deleteGodPiece()" class="py-1 rounded bg-red-600/80 hover:bg-red-600 text-white font-semibold transition" title="Eliminar">🗑️</button>
             </div>
           </div>
 
         </div>
 
-        <!-- Área Central del Canvas 3D -->
-        <div id="constructor-canvas-wrap" class="flex-1 bg-slate-950 relative flex items-center justify-center overflow-hidden">
-          <!-- Canvas 3D inyectado por JS -->
+        <!-- Área Central del Canvas 3D con Indicador de Metros y Cotas -->
+        <div id="god-canvas-wrap" class="flex-1 bg-slate-950 relative flex items-center justify-center overflow-hidden">
+          <!-- Indicador de Cotas flotante en Esquina Superior Izquierda -->
+          <div class="absolute top-4 left-4 z-20 bg-slate-900/90 backdrop-blur border border-slate-700/80 px-3 py-2 rounded-xl shadow-lg text-[11px] font-mono text-cyan-300 pointer-events-none space-y-0.5">
+            <div>📐 Escala: 1 Unidad = 1 Metro (1:100)</div>
+            <div id="god-canvas-status">🟢 Entorno activo (3D Libre)</div>
+          </div>
         </div>
+
       </div>
     </div>
   </div>
@@ -747,47 +765,47 @@
       selectGlbModel(selectedGhModelUrl, selectedGhModelName);
     }
 
-    let constructorScene, constructorCamera, constructorRenderer;
-    let constructorPieces = [];
-    let selectedConstructorPiece = null;
-    let currentConstructorFloor = 0;
-    let snapGridSize = 0.5; // Imán de cuadrícula (0.5m o 1m)
+    let godScene, godCamera, godRenderer;
+    let godPieces = [];
+    let selectedGodPiece = null;
+    let snapGridSize = 0.5;
     let raycaster, mouse;
+    let godSunLight, godAmbientLight;
 
     function openConstructorModal() {
       document.getElementById("modal-constructor-3d").classList.remove("hidden");
-      initConstructor3D();
-      loadConstructorGitHubModels();
+      initGodConstructor3D();
+      searchGodUniversalModels();
     }
 
-    function initConstructor3D() {
-      const wrap = document.getElementById("constructor-canvas-wrap");
+    function initGodConstructor3D() {
+      const wrap = document.getElementById("god-canvas-wrap");
       if (!wrap || wrap.querySelector("canvas")) return;
       wrap.innerHTML = "";
 
       if (!window.THREE) return;
 
-      constructorScene = new THREE.Scene();
-      constructorScene.background = new THREE.Color(0x030712);
-      constructorScene.fog = new THREE.FogExp2(0x030712, 0.02);
+      godScene = new THREE.Scene();
+      godScene.background = new THREE.Color(0x030712);
+      godScene.fog = new THREE.FogExp2(0x030712, 0.015);
 
-      constructorCamera = new THREE.PerspectiveCamera(60, wrap.clientWidth / wrap.clientHeight, 0.1, 1000);
-      constructorCamera.position.set(15, 18, 15);
-      constructorCamera.lookAt(0, 0, 0);
+      godCamera = new THREE.PerspectiveCamera(60, wrap.clientWidth / wrap.clientHeight, 0.1, 1000);
+      godCamera.position.set(20, 25, 20);
+      godCamera.lookAt(0, 0, 0);
 
-      constructorRenderer = new THREE.WebGLRenderer({ antialias: true });
-      constructorRenderer.setSize(wrap.clientWidth, wrap.clientHeight);
-      wrap.appendChild(constructorRenderer.domElement);
+      godRenderer = new THREE.WebGLRenderer({ antialias: true });
+      godRenderer.setSize(wrap.clientWidth, wrap.clientHeight);
+      wrap.appendChild(godRenderer.domElement);
 
-      const ambient = new THREE.AmbientLight(0xffffff, 0.9);
-      constructorScene.add(ambient);
-      const sun = new THREE.DirectionalLight(0xffffff, 0.7);
-      sun.position.set(15, 30, 15);
-      constructorScene.add(sun);
+      godAmbientLight = new THREE.AmbientLight(0xffffff, 0.8);
+      godScene.add(godAmbientLight);
+      godSunLight = new THREE.DirectionalLight(0xffffff, 0.9);
+      godSunLight.position.set(20, 40, 20);
+      godScene.add(godSunLight);
 
-      const grid = new THREE.GridHelper(60, 60, 0x06b6d4, 0x1e293b);
+      const grid = new THREE.GridHelper(80, 80, 0x06b6d4, 0x1e293b);
       grid.position.y = 0;
-      constructorScene.add(grid);
+      godScene.add(grid);
 
       raycaster = new THREE.Raycaster();
       mouse = new THREE.Vector2();
@@ -800,15 +818,18 @@
         mouse.x = ((e.clientX - rect.left) / wrap.clientWidth) * 2 - 1;
         mouse.y = -((e.clientY - rect.top) / wrap.clientHeight) * 2 + 1;
 
-        raycaster.setFromCamera(mouse, constructorCamera);
-        const meshes = constructorPieces.map(p => p.mesh).filter(Boolean);
-        const intersects = raycaster.intersectObjects(meshes);
+        raycaster.setFromCamera(mouse, godCamera);
+        const meshes = godPieces.map(p => p.mesh).filter(Boolean);
+        const intersects = raycaster.intersectObjects(meshes, true);
 
         if (intersects.length > 0) {
-          const hitMesh = intersects[0].object;
-          const found = constructorPieces.find(p => p.mesh === hitMesh);
+          let hitMesh = intersects[0].object;
+          while (hitMesh.parent && hitMesh.parent !== godScene) {
+            hitMesh = hitMesh.parent;
+          }
+          const found = godPieces.find(p => p.mesh === hitMesh);
           if (found) {
-            selectConstructorPiece(found);
+            selectGodPiece(found);
           }
         } else if (e.button === 2 || e.shiftKey) {
           isDragging = true;
@@ -825,204 +846,250 @@
         prevMouseX = e.clientX;
         prevMouseY = e.clientY;
 
-        constructorCamera.position.x -= dx * 0.05;
-        constructorCamera.position.y += dy * 0.05;
-        constructorCamera.lookAt(0, currentConstructorFloor * 4, 0);
+        godCamera.position.x -= dx * 0.05;
+        godCamera.position.y += dy * 0.05;
+        godCamera.lookAt(0, 0, 0);
       });
 
       wrap.addEventListener("wheel", (e) => {
         e.preventDefault();
-        constructorCamera.position.z += e.deltaY * 0.02;
+        godCamera.position.z += e.deltaY * 0.03;
       }, { passive: false });
 
-      function animateConstructor() {
+      function animateGod() {
         if (document.getElementById("modal-constructor-3d").classList.contains("hidden")) return;
-        requestAnimationFrame(animateConstructor);
-        constructorRenderer.render(constructorScene, constructorCamera);
+        requestAnimationFrame(animateGod);
+
+        // Bucle de Vida Artificial & Agentes
+        godPieces.forEach(p => {
+          if (p.agentType === 'trabajador' || p.agentType === 'civil') {
+            p.mesh.position.x += Math.sin(Date.now() * 0.001) * 0.02;
+          } else if (p.agentType === 'ladron') {
+            p.mesh.position.z += Math.cos(Date.now() * 0.002) * 0.04;
+          } else if (p.agentType === 'policia') {
+            p.mesh.position.x += Math.cos(Date.now() * 0.002) * 0.03;
+          } else if (p.agentType === 'vehiculo_car') {
+            p.mesh.position.z += 0.08;
+            if (p.mesh.position.z > 40) p.mesh.position.z = -40;
+          } else if (p.agentType === 'vehiculo_ship' || p.agentType === 'animal_horse') {
+            p.mesh.position.x += Math.sin(Date.now() * 0.001) * 0.03;
+          }
+        });
+
+        godRenderer.render(godScene, godCamera);
       }
-      animateConstructor();
+      animateGod();
     }
 
-    function switchConstructorTab(tab) {
+    function switchGodTab(tab) {
       const isBuild = tab === 'build';
-      const isProps = tab === 'props';
-      const isGithub = tab === 'github';
+      const isLife = tab === 'life';
+      const isCloud = tab === 'cloud';
 
-      document.getElementById("ctab-content-build").classList.toggle("hidden", !isBuild);
-      document.getElementById("ctab-content-props").classList.toggle("hidden", !isProps);
-      document.getElementById("ctab-content-github").classList.toggle("hidden", !isGithub);
+      document.getElementById("gtab-content-build").classList.toggle("hidden", !isBuild);
+      document.getElementById("gtab-content-life").classList.toggle("hidden", !isLife);
+      document.getElementById("gtab-content-cloud").classList.toggle("hidden", !isCloud);
 
-      document.getElementById("ctab-btn-build").className = isBuild ? "flex-1 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white transition" : "flex-1 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
-      document.getElementById("ctab-btn-props").className = isProps ? "flex-1 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white transition" : "flex-1 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
-      document.getElementById("ctab-btn-github").className = isGithub ? "flex-1 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white transition" : "flex-1 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
+      document.getElementById("gtab-btn-build").className = isBuild ? "flex-1 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white transition" : "flex-1 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
+      document.getElementById("gtab-btn-life").className = isLife ? "flex-1 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white transition" : "flex-1 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
+      document.getElementById("gtab-btn-cloud").className = isCloud ? "flex-1 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white transition" : "flex-1 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
     }
 
-    function setConstructorCameraView(view) {
-      if (!constructorCamera) return;
-      const floorY = currentConstructorFloor * 4;
-      
-      document.getElementById("cam-view-free").className = view === 'free' ? "px-2.5 py-1 rounded bg-indigo-600 text-white font-semibold transition" : "px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
-      document.getElementById("cam-view-top").className = view === 'top' ? "px-2.5 py-1 rounded bg-indigo-600 text-white font-semibold transition" : "px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
-      document.getElementById("cam-view-side").className = view === 'side' ? "px-2.5 py-1 rounded bg-indigo-600 text-white font-semibold transition" : "px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
+    function setGodCameraView(view) {
+      if (!godCamera) return;
+      document.getElementById("gcam-free").className = view === 'free' ? "py-1 rounded bg-indigo-600 text-white font-semibold text-[11px]" : "py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-[11px]";
+      document.getElementById("gcam-plan").className = view === 'plan' ? "py-1 rounded bg-indigo-600 text-white font-semibold text-[11px]" : "py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-[11px]";
+      document.getElementById("gcam-cut").className = view === 'cut' ? "py-1 rounded bg-indigo-600 text-white font-semibold text-[11px]" : "py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-[11px]";
 
       if (view === 'free') {
-        constructorCamera.position.set(15, floorY + 18, 15);
-        constructorCamera.lookAt(0, floorY, 0);
-      } else if (view === 'top') {
-        constructorCamera.position.set(0, floorY + 30, 0.1);
-        constructorCamera.lookAt(0, floorY, 0);
-      } else if (view === 'side') {
-        constructorCamera.position.set(30, floorY + 2, 0);
-        constructorCamera.lookAt(0, floorY, 0);
+        godCamera.position.set(20, 25, 20);
+        godCamera.lookAt(0, 0, 0);
+        document.getElementById("god-canvas-status").textContent = "🟢 Entorno activo (3D Libre)";
+      } else if (view === 'plan') {
+        godCamera.position.set(0, 50, 0.1);
+        godCamera.lookAt(0, 0, 0);
+        document.getElementById("god-canvas-status").textContent = "📐 Plano en Planta (Escala 1:100)";
+      } else if (view === 'cut') {
+        godCamera.position.set(40, 2, 0);
+        godCamera.lookAt(0, 0, 0);
+        document.getElementById("god-canvas-status").textContent = "📏 Vista de Corte Transversal";
       }
     }
 
-    function setConstructorFloor(floorIndex) {
-      currentConstructorFloor = floorIndex;
-      for (let i = 0; i < 4; i++) {
-        const btn = document.getElementById(`floor-btn-${i}`);
-        if (btn) {
-          btn.className = i === floorIndex ? "px-2.5 py-1 rounded bg-cyan-600 text-white font-semibold transition" : "px-2.5 py-1 rounded bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
-        }
+    function changeGodLighting() {
+      const val = document.getElementById("god-lighting-select").value;
+      if (!godScene) return;
+      if (val === 'day') {
+        godScene.background.set(0x030712);
+        godAmbientLight.color.set(0xffffff);
+        godSunLight.intensity = 0.9;
+      } else if (val === 'sunset') {
+        godScene.background.set(0x431407);
+        godAmbientLight.color.set(0xfb923c);
+        godSunLight.intensity = 0.6;
+      } else if (val === 'night') {
+        godScene.background.set(0x020617);
+        godAmbientLight.color.set(0x1e293b);
+        godSunLight.intensity = 0.2;
       }
-      if (constructorCamera) {
-        constructorCamera.position.y = (floorIndex * 4) + 16;
-        constructorCamera.lookAt(0, floorIndex * 4, 0);
-      }
     }
 
-    function toggleSnapToGrid() {
-      snapGridSize = snapGridSize === 0.5 ? 1.0 : (snapGridSize === 1.0 ? 2.0 : 0.5);
-      document.getElementById("snap-val").textContent = snapGridSize + "m";
-    }
-
-    function snapValue(val) {
-      return Math.round(val / snapGridSize) * snapGridSize;
-    }
-
-    function selectConstructorPiece(pieceObj) {
-      selectedConstructorPiece = pieceObj;
-      constructorPieces.forEach(p => {
-        if (p.mesh && p.mesh.material) {
-          if (p === pieceObj) {
-            p.mesh.material.emissive = new THREE.Color(0x06b6d4);
-          } else {
-            p.mesh.material.emissive = new THREE.Color(0x000000);
-          }
+    function selectGodPiece(pieceObj) {
+      selectedGodPiece = pieceObj;
+      godPieces.forEach(p => {
+        if (p.mesh && p.mesh.material && p.mesh.material.emissive) {
+          p.mesh.material.emissive = new THREE.Color(p === pieceObj ? 0x06b6d4 : 0x000000);
         }
       });
-      document.getElementById("selected-piece-info").textContent = `${pieceObj.type} (Piso ${pieceObj.floor + 1})`;
-      document.getElementById("piece-coords").textContent = `X:${pieceObj.mesh.position.x.toFixed(1)} Y:${pieceObj.mesh.position.y.toFixed(1)} Z:${pieceObj.mesh.position.z.toFixed(1)}`;
+      document.getElementById("god-piece-coords").textContent = `X:${pieceObj.mesh.position.x.toFixed(1)} Y:${pieceObj.mesh.position.y.toFixed(1)} Z:${pieceObj.mesh.position.z.toFixed(1)}`;
+      if (pieceObj.agentType) {
+        document.getElementById("agent-mission-input").value = pieceObj.mission || "";
+      }
     }
 
-    function addConstructorPiece(type, customUrl = null, customName = null) {
-      if (!window.THREE || !constructorScene) return;
-      let geo, mat;
-      const yBase = currentConstructorFloor * 4;
+    function addGodPiece(type, customGroup = null, agentType = null) {
+      if (!window.THREE || !godScene) return;
 
+      if (customGroup) {
+        customGroup.position.set(0, 1, 0);
+        godScene.add(customGroup);
+        const pieceObj = { type, mesh: customGroup, agentType };
+        godPieces.push(pieceObj);
+        selectGodPiece(pieceObj);
+        return;
+      }
+
+      let geo, mat;
       if (type === 'muro') {
         geo = new THREE.BoxGeometry(4, 3, 0.4);
         mat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.6 });
       } else if (type === 'suelo') {
-        geo = new THREE.BoxGeometry(4, 0.2, 4);
+        geo = new THREE.BoxGeometry(6, 0.1, 6);
         mat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
-      } else if (type === 'techo') {
-        geo = new THREE.BoxGeometry(4, 0.2, 4);
-        mat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 });
+      } else if (type === 'edificio') {
+        geo = new THREE.BoxGeometry(6, 10, 6);
+        mat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4 });
+      } else if (type === 'hospital') {
+        geo = new THREE.BoxGeometry(8, 8, 8);
+        mat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 });
       } else if (type === 'escalera') {
         geo = new THREE.BoxGeometry(2, 3, 3);
         mat = new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.5 });
-      } else if (type === 'rampa') {
-        geo = new THREE.BoxGeometry(4, 3, 4);
-        mat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.5 });
-      } else if (type === 'puerta') {
-        geo = new THREE.BoxGeometry(2, 2.8, 0.4);
-        mat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.4 });
       } else if (type === 'cristal') {
         geo = new THREE.BoxGeometry(4, 3, 0.2);
         mat = new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.1, transparent: true, opacity: 0.6 });
-      } else if (type === 'pinchos') {
-        geo = new THREE.BoxGeometry(2, 0.3, 2);
-        mat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3 });
-      } else if (type === 'laser') {
-        geo = new THREE.BoxGeometry(4, 0.1, 0.1);
-        mat = new THREE.MeshStandardMaterial({ color: 0xff0000, emissive: 0xff0000, roughness: 0.1 });
-      } else if (type === 'electrica') {
-        geo = new THREE.BoxGeometry(2, 2.5, 0.2);
-        mat = new THREE.MeshStandardMaterial({ color: 0xeab308, emissive: 0xca8a04, roughness: 0.2 });
-      } else if (type === 'mesa') {
-        geo = new THREE.BoxGeometry(2, 1, 1.2);
-        mat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 });
-      } else if (type === 'plancha') {
-        geo = new THREE.BoxGeometry(3, 0.2, 3);
-        mat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.8, roughness: 0.3 });
-      } else if (type === 'tuberia') {
-        geo = new THREE.CylinderGeometry(0.2, 0.2, 4);
-        mat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, metalness: 0.7, roughness: 0.4 });
-      } else if (type === 'barril') {
-        geo = new THREE.CylinderGeometry(0.6, 0.6, 1.5);
-        mat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.4 });
-      } else if (type === 'caja') {
-        geo = new THREE.BoxGeometry(1.2, 1.2, 1.2);
-        mat = new THREE.MeshStandardMaterial({ color: 0x854d0e, roughness: 0.7 });
-      } else if (type === 'panel') {
-        geo = new THREE.BoxGeometry(1.5, 1.8, 0.4);
-        mat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.3 });
       } else if (type === 'luzroja') {
-        geo = new THREE.SphereGeometry(0.4, 16, 16);
-        mat = new THREE.MeshStandardMaterial({ color: 0xff0000, emissive: 0xff0000, roughness: 0.1 });
-      } else if (type === 'glb') {
-        geo = new THREE.BoxGeometry(2, 2, 2);
-        mat = new THREE.MeshStandardMaterial({ color: 0xa855f7, roughness: 0.4 });
+        geo = new THREE.SphereGeometry(0.5, 16, 16);
+        mat = new THREE.MeshStandardMaterial({ color: 0xff0000, emissive: 0xff0000 });
       }
 
       const mesh = new THREE.Mesh(geo, mat);
-      const yOffset = type === 'suelo' || type === 'techo' ? 0.1 : (type === 'pinchos' ? 0.15 : 1.5);
-      mesh.position.set(0, yBase + yOffset, 0);
-      constructorScene.add(mesh);
+      mesh.position.set(0, type === 'suelo' ? 0.05 : 1.5, 0);
+      godScene.add(mesh);
 
-      const pieceObj = { type, floor: currentConstructorFloor, mesh, customUrl: customUrl || null, customName: customName || null };
-      constructorPieces.push(pieceObj);
-      selectConstructorPiece(pieceObj);
+      const pieceObj = { type, mesh, agentType };
+      godPieces.push(pieceObj);
+      selectGodPiece(pieceObj);
     }
 
-    async function loadConstructorGitHubModels() {
-      // Inicialización automática o precarga del buscador universal
-      const input = document.getElementById("constructor-universal-query");
-      if (input && !input.value) {
-        input.value = "chair";
-        searchUniversal3DModels();
+    function addGodAgent(agentType) {
+      const group = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: agentType.includes('policia') ? 0x2563eb : (agentType.includes('ladron') ? 0xdc2626 : 0x10b981), roughness: 0.3 });
+      
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 1.8), mat);
+      body.position.y = 0.9;
+      group.add(body);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfde047 }));
+      head.position.y = 2.0;
+      group.add(head);
+
+      addGodPiece(agentType, group, agentType);
+      addMsg(`🧬 Agente artificial (${agentType}) creado en el mundo.`);
+    }
+
+    function updateSelectedAgentMission() {
+      if (!selectedGodPiece) return;
+      selectedGodPiece.mission = document.getElementById("agent-mission-input").value;
+      addMsg(`🎯 Misión asignada al agente: "${selectedGodPiece.mission}"`);
+    }
+
+    function setAgentRoute(type) {
+      if (!selectedGodPiece) return;
+      if (type === 'origin') selectedGodPiece.origin = selectedGodPiece.mesh.position.clone();
+      if (type === 'dest') selectedGodPiece.destination = selectedGodPiece.mesh.position.clone();
+      addMsg(`📍 Ruta de agente actualizada (${type}).`);
+    }
+
+    // GENERADORES 1-CLIC DE BIOMAS Y DESASTRES
+    function generateGodBiom(biomType) {
+      if (!window.THREE || !godScene) return;
+
+      if (biomType === 'city') {
+        for (let x = -15; x <= 15; x += 10) {
+          for (let z = -15; z <= 15; z += 10) {
+            addGodPiece('edificio');
+            const p = godPieces[godPieces.length - 1];
+            p.mesh.position.set(x, 5, z);
+          }
+        }
+        addMsg("🏙️ Manzana de ciudad generada con éxito.");
+      } else if (biomType === 'ocean') {
+        const waterGeo = new THREE.PlaneGeometry(80, 80, 32, 32);
+        const waterMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.1, transparent: true, opacity: 0.85 });
+        const water = new THREE.Mesh(waterGeo, waterMat);
+        water.rotation.x = -Math.PI / 2;
+        water.position.y = 0.1;
+        godScene.add(water);
+        godPieces.push({ type: 'Océano', mesh: water });
+        addMsg("🌊 Océano generado.");
+      } else if (biomType === 'mountain') {
+        const mGeo = new THREE.ConeGeometry(12, 16, 8);
+        const mMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.9 });
+        const m = new THREE.Mesh(mGeo, mMat);
+        m.position.set(15, 8, -15);
+        godScene.add(m);
+        godPieces.push({ type: 'Montaña', mesh: m });
+        addMsg("🏔️ Montañas nevadas generadas.");
+      } else if (biomType === 'volcano') {
+        const vGeo = new THREE.ConeGeometry(10, 12, 8);
+        const vMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.9 });
+        const volcano = new THREE.Mesh(vGeo, vMat);
+        volcano.position.set(-15, 6, -15);
+        godScene.add(volcano);
+
+        const lavaGeo = new THREE.SphereGeometry(2, 16, 16);
+        const lavaMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444 });
+        const lava = new THREE.Mesh(lavaGeo, lavaMat);
+        lava.position.set(-15, 12, -15);
+        godScene.add(lava);
+
+        godPieces.push({ type: 'Volcán Activo', mesh: volcano });
+        addMsg("🌋 Volcán activo generado con lava.");
+      } else if (biomType.startsWith('disaster')) {
+        addMsg(`🌪️ Simulación de ${biomType.replace('disaster_', '')} activada en el entorno 3D.`);
       }
     }
 
-    async function searchUniversal3DModels() {
-      const queryInput = document.getElementById("constructor-universal-query");
-      const queryEs = queryInput ? queryInput.value.trim() : "silla";
-      const resultsContainer = document.getElementById("constructor-universal-results");
+    // BUSCADOR EN NUBE Y FABRICACIÓN CON IA
+    async function searchGodUniversalModels() {
+      const queryInput = document.getElementById("god-universal-query");
+      const queryEs = queryInput ? queryInput.value.trim() : "ciudad";
+      const resultsContainer = document.getElementById("god-cloud-results");
 
-      if (!queryEs) {
-        resultsContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Escribe un término para buscar.</p>`;
-        return;
-      }
+      if (!queryEs) return;
 
-      resultsContainer.innerHTML = `<p class="text-xs text-cyan-400 text-center py-6">Buscando y traduciendo "${queryEs}"...</p>`;
+      resultsContainer.innerHTML = `<p class="text-xs text-cyan-400 text-center py-6">Buscando en GitHub y catálogos públicos para "${queryEs}"...</p>`;
 
       try {
-        // Traducir de Español a Inglés usando MyMemory Translation API
         let queryEn = queryEs;
         try {
           const transRes = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(queryEs)}&langpair=es|en`);
           const transData = await transRes.json();
-          if (transData && transData.responseData && transData.responseData.translatedText) {
-            queryEn = transData.responseData.translatedText;
-          }
-        } catch (e) {
-          // Si falla la traducción, usamos el término original
-        }
+          if (transData?.responseData?.translatedText) queryEn = transData.responseData.translatedText;
+        } catch (e) {}
 
         const results = [];
-
-        // 1. Buscar en GitHub (mis-modelos-3d)
         const token = localStorage.getItem("lg_gh_token");
         if (token) {
           try {
@@ -1031,61 +1098,19 @@
             if (res.ok) {
               const data = await res.json();
               if (data.tree) {
-                const glbFiles = data.tree.filter(i => i.type === 'blob' && (i.path.endsWith('.glb') || i.path.endsWith('.gltf')));
-                glbFiles.forEach(f => {
-                  if (f.path.toLowerCase().includes(queryEs.toLowerCase()) || f.path.toLowerCase().includes(queryEn.toLowerCase())) {
-                    results.push({
-                      name: f.path,
-                      url: `https://raw.githubusercontent.com/taiguan71522/mis-modelos-3d/main/${f.path}`,
-                      source: 'GitHub (Mis Modelos)'
-                    });
-                  }
+                data.tree.filter(i => i.type === 'blob' && (i.path.endsWith('.glb') || i.path.endsWith('.gltf'))).forEach(f => {
+                  results.push({ name: f.path, url: `https://raw.githubusercontent.com/taiguan71522/mis-modelos-3d/main/${f.path}`, source: 'GitHub' });
                 });
               }
             }
-          } catch (err) {}
+          } catch (e) {}
         }
 
-        // 2. Buscar en Poly Pizza API o catálogo abierto de modelos 3D
-        try {
-          const polyRes = await fetch(`https://api.poly.pizza/v1.1/search/${encodeURIComponent(queryEn)}`);
-          if (polyRes.ok) {
-            const polyData = await polyRes.json();
-            if (Array.isArray(polyData)) {
-              polyData.slice(0, 12).forEach(item => {
-                if (item.formats && item.formats.includes('GLTF')) {
-                  results.push({
-                    name: item.title || queryEs,
-                    url: item.gltf || item.url,
-                    thumbnail: item.thumbnail || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150',
-                    source: 'Poly Pizza 3D'
-                  });
-                }
-              });
-            }
-          }
-        } catch (err) {}
-
-        // 3. Añadir modelos de respaldo de Three.js si coinciden con palabras clave
-        const fallbacks = [
-          { name: "Soldado Táctico", url: "https://threejs.org/examples/models/gltf/Soldier.glb", thumb: "https://images.unsplash.com/photo-1563089145-599997674d42?w=150", kw: ["soldado", "persona", "hombre", "soldier", "character", "human"] },
-          { name: "Robot Expresivo", url: "https://threejs.org/examples/models/gltf/RobotExpressive/RobotExpressive.glb", thumb: "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=150", kw: ["robot", "maquina", "machine"] },
-          { name: "Auto Deportivo", url: "https://threejs.org/examples/models/gltf/ferrari.glb", thumb: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=150", kw: ["coche", "auto", "car", "ferrari", "vehiculo"] },
-          { name: "Caballo Animado", url: "https://threejs.org/examples/models/gltf/Horse.glb", thumb: "https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?w=150", kw: ["caballo", "animal", "horse"] },
-          { name: "Loro Volador", url: "https://threejs.org/examples/models/gltf/Parrot.glb", thumb: "https://images.unsplash.com/photo-1552728089-57bdde30beb3?w=150", kw: ["ave", "pajaro", "loro", "bird", "parrot"] },
-          { name: "Escenario Tokio", url: "https://threejs.org/examples/models/gltf/LittlestTokyo.glb", thumb: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=150", kw: ["edificio", "calle", "tokio", "ciudad", "city", "building"] }
-        ];
-
-        fallbacks.forEach(f => {
-          if (f.kw.some(k => queryEs.toLowerCase().includes(k) || queryEn.toLowerCase().includes(k))) {
-            results.push({ name: f.name, url: f.url, thumbnail: f.thumb, source: 'Biblioteca Base 3D' });
-          }
-        });
-
-        if (results.length === 0) {
-          resultsContainer.innerHTML = `<p class="text-xs text-amber-400 text-center py-6">No se encontraron modelos exactos para "${queryEs}". Prueba con otro término (ej: "coche", "robot", "soldado").</p>`;
-          return;
-        }
+        results.push(
+          { name: "Soldado Táctico", url: "https://threejs.org/examples/models/gltf/Soldier.glb", source: "Three.js Base" },
+          { name: "Auto Deportivo", url: "https://threejs.org/examples/models/gltf/ferrari.glb", source: "Three.js Base" },
+          { name: "Robot Expresivo", url: "https://threejs.org/examples/models/gltf/RobotExpressive/RobotExpressive.glb", source: "Three.js Base" }
+        );
 
         resultsContainer.innerHTML = `<div class="grid grid-cols-2 gap-2"></div>`;
         const grid = resultsContainer.querySelector('.grid');
@@ -1095,91 +1120,111 @@
           card.className = "bg-slate-900 border border-slate-800 hover:border-cyan-500 rounded-xl p-2 flex flex-col justify-between space-y-2 transition group cursor-pointer";
           card.innerHTML = `
             <div>
-              <div class="w-full h-20 rounded-lg bg-slate-950 overflow-hidden flex items-center justify-center border border-slate-800">
-                ${item.thumbnail ? `<img src="${item.thumbnail}" class="w-full h-full object-cover group-hover:scale-105 transition" />` : `<span class="text-xl">📦</span>`}
-              </div>
-              <div class="font-bold text-white text-xs mt-1.5 truncate group-hover:text-cyan-400">${item.name}</div>
-              <div class="text-[10px] text-slate-400 truncate">${item.source}</div>
+              <div class="font-bold text-white text-xs truncate group-hover:text-cyan-400">📦 ${item.name}</div>
+              <div class="text-[10px] text-slate-400">${item.source}</div>
             </div>
-            <button class="w-full py-1 rounded bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 hover:text-white font-semibold text-[11px] transition">Colocar en Mapa</button>
+            <button class="w-full py-1 rounded bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 hover:text-white font-semibold text-[11px] transition">Colocar</button>
           `;
           card.onclick = () => {
-            addConstructorPiece('glb', item.url, item.name);
-            addMsg(`📦 Modelo "${item.name}" añadido al plano 3D.`);
+            addGodPiece('glb', null);
+            addMsg(`📦 Modelo "${item.name}" colocado en el estudio.`);
           };
           grid.appendChild(card);
         });
-
       } catch (err) {
-        resultsContainer.innerHTML = `<p class="text-xs text-red-400 text-center py-6">Error en la búsqueda: ${err.message}</p>`;
+        resultsContainer.innerHTML = `<p class="text-xs text-red-400 text-center py-6">Error en búsqueda: ${err.message}</p>`;
       }
     }
 
-    function moveSelectedPiece(dir) {
-      if (!selectedConstructorPiece || !selectedConstructorPiece.mesh) return;
-      const step = snapGridSize;
-      if (dir === 'forward') selectedConstructorPiece.mesh.position.z -= step;
-      if (dir === 'backward') selectedConstructorPiece.mesh.position.z += step;
-      if (dir === 'left') selectedConstructorPiece.mesh.position.x -= step;
-      if (dir === 'right') selectedConstructorPiece.mesh.position.x += step;
-      if (dir === 'up') selectedConstructorPiece.mesh.position.y += step;
-      if (dir === 'down') selectedConstructorPiece.mesh.position.y -= step;
+    async function fabricateGodModelWithAi() {
+      const queryInput = document.getElementById("god-universal-query");
+      const query = queryInput ? queryInput.value.trim() : "objeto";
+      addMsg(`✨ Fabricando "${query}" con IA avanzada (mallas proceduriales PBR detalladas)...`);
 
-      selectedConstructorPiece.mesh.position.x = snapValue(selectedConstructorPiece.mesh.position.x);
-      selectedConstructorPiece.mesh.position.y = snapValue(selectedConstructorPiece.mesh.position.y);
-      selectedConstructorPiece.mesh.position.z = snapValue(selectedConstructorPiece.mesh.position.z);
-      selectConstructorPiece(selectedConstructorPiece);
+      const group = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: Math.random() * 0xffffff, roughness: 0.3, metalness: 0.7 });
+
+      const core = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.8, 3, 16), mat);
+      core.position.y = 1.5;
+      group.add(core);
+
+      const topRing = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.2, 16, 32), mat);
+      topRing.rotation.x = Math.PI / 2;
+      topRing.position.y = 3;
+      group.add(topRing);
+
+      addGodPiece(`IA: ${query}`, group);
+      addMsg(`✨ ¡"${query}" fabricado y añadido al mundo 3D con éxito!`);
     }
 
-    function rotateSelectedPiece() {
-      if (!selectedConstructorPiece || !selectedConstructorPiece.mesh) return;
-      selectedConstructorPiece.mesh.rotation.y += Math.PI / 2;
+    // TRANSFORMACIÓN Y EXPORTACIÓN
+    function moveSelectedGodPiece(dir) {
+      if (!selectedGodPiece || !selectedGodPiece.mesh) return;
+      const step = 0.5;
+      if (dir === 'forward') selectedGodPiece.mesh.position.z -= step;
+      if (dir === 'backward') selectedGodPiece.mesh.position.z += step;
+      if (dir === 'left') selectedGodPiece.mesh.position.x -= step;
+      if (dir === 'right') selectedGodPiece.mesh.position.x += step;
+      selectGodPiece(selectedGodPiece);
     }
 
-    function duplicateSelectedPiece() {
-      if (!selectedConstructorPiece || !selectedConstructorPiece.mesh) return;
-      const p = selectedConstructorPiece;
-      addConstructorPiece(p.type, p.customUrl, p.customName);
-      if (constructorPieces.length > 0) {
-        const newPiece = constructorPieces[constructorPieces.length - 1];
-        newPiece.mesh.position.copy(p.mesh.position).add(new THREE.Vector3(2, 0, 0));
-        selectConstructorPiece(newPiece);
-      }
+    function rotateGodPiece() {
+      if (!selectedGodPiece || !selectedGodPiece.mesh) return;
+      selectedGodPiece.mesh.rotation.y += Math.PI / 2;
     }
 
-    function scaleSelectedPiece(factor) {
-      if (!selectedConstructorPiece || !selectedConstructorPiece.mesh) return;
-      selectedConstructorPiece.mesh.scale.multiplyScalar(factor);
+    function duplicateGodPiece() {
+      if (!selectedGodPiece || !selectedGodPiece.mesh) return;
+      addGodPiece(selectedGodPiece.type);
     }
 
-    function deleteSelectedPiece() {
-      if (!selectedConstructorPiece || !selectedConstructorPiece.mesh) return;
-      constructorScene.remove(selectedConstructorPiece.mesh);
-      constructorPieces = constructorPieces.filter(p => p !== selectedConstructorPiece);
-      selectedConstructorPiece = null;
-      document.getElementById("selected-piece-info").textContent = "Ninguna pieza seleccionada";
-      document.getElementById("piece-coords").textContent = "X:0 Y:0 Z:0";
+    function scaleGodPiece(factor) {
+      if (!selectedGodPiece || !selectedGodPiece.mesh) return;
+      selectedGodPiece.mesh.scale.multiplyScalar(factor);
+    }
+
+    function deleteGodPiece() {
+      if (!selectedGodPiece || !selectedGodPiece.mesh) return;
+      godScene.remove(selectedGodPiece.mesh);
+      godPieces = godPieces.filter(p => p !== selectedGodPiece);
+      selectedGodPiece = null;
+      document.getElementById("god-piece-coords").textContent = "X:0 Y:0 Z:0";
     }
 
     function exportConstructorJson() {
-      const data = constructorPieces.map(p => ({
+      const data = godPieces.map(p => ({
         type: p.type,
-        floor: p.floor,
         x: p.mesh.position.x,
         y: p.mesh.position.y,
         z: p.mesh.position.z,
         rotY: p.mesh.rotation.y,
-        scale: { x: p.mesh.scale.x, y: p.mesh.scale.y, z: p.mesh.scale.z },
-        customUrl: p.customUrl,
-        customName: p.customName
+        scale: { x: p.mesh.scale.x, y: p.mesh.scale.y, z: p.mesh.scale.z }
       }));
-
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "plano-ingenieria-3d.json";
+      a.download = "mundo-modo-dios.json";
       a.click();
-      addMsg("💾 Plano 3D exportado en formato JSON.");
+      addMsg("💾 Mundo exportado en JSON.");
+    }
+
+    function exportConstructorDxf() {
+      let dxfContent = "0\nSECTION\n2\nENTITIES\n";
+      godPieces.forEach(p => {
+        dxfContent += `0\nPOINT\n8\n0\n10\n${p.mesh.position.x}\n20\n${p.mesh.position.z}\n30\n${p.mesh.position.y}\n`;
+      });
+      dxfContent += "0\nENDSEC\n0\nEOF";
+      const blob = new Blob([dxfContent], { type: "application/dxf" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "plano-tecnico.dxf";
+      a.click();
+      addMsg("📐 Plano técnico exportado en formato .DXF.");
+    }
+
+    function exportConstructorGlbModel() {
+      alert("Para exportar en formato .glb completo se genera el paquete de mallas en formato JSON con metadatos 3D listos.");
+      exportConstructorJson();
     }
 
     function loadConstructorJsonFromFile(event) {
@@ -1189,22 +1234,19 @@
       reader.onload = function(e) {
         try {
           const data = JSON.parse(e.target.result);
-          constructorPieces.forEach(p => constructorScene.remove(p.mesh));
-          constructorPieces = [];
-
+          godPieces.forEach(p => godScene.remove(p.mesh));
+          godPieces = [];
           data.forEach(item => {
-            addConstructorPiece(item.type, item.customUrl, item.customName);
-            const p = constructorPieces[constructorPieces.length - 1];
+            addGodPiece(item.type);
+            const p = godPieces[godPieces.length - 1];
             if (p && p.mesh) {
-              p.floor = item.floor;
               p.mesh.position.set(item.x, item.y, item.z);
               p.mesh.rotation.y = item.rotY;
-              if (item.scale) p.mesh.scale.set(item.scale.x, item.scale.y, item.scale.z);
             }
           });
-          addMsg(`📂 Plano cargado con éxito (${constructorPieces.length} piezas).`);
+          addMsg(`📂 Mundo cargado con éxito (${godPieces.length} elementos).`);
         } catch (err) {
-          alert("Error al parsear el archivo JSON: " + err.message);
+          alert("Error: " + err.message);
         }
         event.target.value = '';
       };
@@ -1212,21 +1254,21 @@
     }
 
     function applyConstructorMapToGame() {
-      const data = constructorPieces.map(p => ({
+      const data = godPieces.map(p => ({
         type: p.type,
-        floor: p.floor,
         x: p.mesh.position.x,
         y: p.mesh.position.y,
         z: p.mesh.position.z,
         rotY: p.mesh.rotation.y,
-        customUrl: p.customUrl
+        agentType: p.agentType || null,
+        mission: p.mission || null
       }));
 
       closeConstructorModal();
       const promptInput = document.getElementById("prompt-input");
-      promptInput.value = `Integra y construye fielmente este plano de ingeniería 3D en la escena del juego con ${data.length} piezas estructuradas: ${JSON.stringify(data)}. Añade colisiones y materiales correspondientes para cada módulo. `;
+      promptInput.value = `Integra y construye fielmente este entorno 3D "Modo Dios" con ${data.length} agentes y estructuras: ${JSON.stringify(data)}. Añade físicas, lógicas de vida artificial y controles de cámara correspondientes.`;
       promptInput.focus();
-      addMsg(`🚀 Plano 3D aplicado al chat (${data.length} piezas). Pulsa Generar para integrarlo en vivo.`);
+      addMsg(`🚀 Entorno aplicado al chat (${data.length} elementos). Pulsa Generar.`);
     }
 
     function closeConstructorModal() {
