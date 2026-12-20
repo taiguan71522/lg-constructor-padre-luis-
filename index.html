@@ -650,28 +650,40 @@
     function executeGlbLoad(url) {
       if (!window.THREE || !window.THREE.GLTFLoader) return;
       const loader = new THREE.GLTFLoader();
+      
+      // Configurar crossOrigin y resourcePath robustos para texturas externas .gltf/.glb
+      loader.setCrossOrigin('anonymous');
+      const baseResourcePath = url.substring(0, url.lastIndexOf('/') + 1);
+      loader.setResourcePath(baseResourcePath);
+
       loader.load(url, (gltf) => {
         if (ghCurrentLoadedMesh) {
           ghViewerScene.remove(ghCurrentLoadedMesh);
         }
         ghCurrentLoadedMesh = gltf.scene;
         
-        // Centrar y escalar
+        // Centrar y escalar automáticamente con Box3
         const box = new THREE.Box3().setFromObject(ghCurrentLoadedMesh);
         const center = box.getCenter(new THREE.Vector3());
         const size = box.getSize(new THREE.Vector3());
         const maxDim = Math.max(size.x, size.y, size.z);
-        const scale = 2.0 / maxDim;
+        const scale = 2.0 / (maxDim || 1);
         ghCurrentLoadedMesh.scale.set(scale, scale, scale);
         ghCurrentLoadedMesh.position.sub(center.multiplyScalar(scale));
 
         ghViewerScene.add(ghCurrentLoadedMesh);
         document.getElementById("gh-viewer-status").textContent = "🟢 Modelo cargado con éxito";
       }, (xhr) => {
-        const pct = Math.round((xhr.loaded / (xhr.total || 1)) * 100);
-        document.getElementById("gh-viewer-status").textContent = `Cargando... ${pct}%`;
+        if (xhr.total) {
+          const pct = Math.round((xhr.loaded / xhr.total) * 100);
+          document.getElementById("gh-viewer-status").textContent = `Cargando... ${pct}%`;
+        } else {
+          document.getElementById("gh-viewer-status").textContent = `Cargando... (${Math.round(xhr.loaded / 1024)} KB)`;
+        }
       }, (err) => {
-        document.getElementById("gh-viewer-status").textContent = "🔴 Error al cargar modelo";
+        console.error("Error GLTFLoader:", err);
+        const errMsg = err && err.message ? err.message : "Error de red / CORS";
+        document.getElementById("gh-viewer-status").textContent = `🔴 Error: ${errMsg}`;
       });
     }
 
