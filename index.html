@@ -114,9 +114,6 @@
         <button onclick="toggleFullscreenPreview()" id="btn-fullscreen" title="Pantalla Completa" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium flex items-center gap-1 transition">
           ⛶ <span class="hidden sm:inline">Pantalla Completa</span>
         </button>
-        <button onclick="toggleFullscreenPreview()" title="Probar Pantalla Completa" class="px-2.5 py-1.5 rounded-lg bg-cyan-700 hover:bg-cyan-600 text-white text-xs font-medium flex items-center gap-1 transition shadow">
-          🖥️ <span class="hidden sm:inline">Probar Pantalla Completa</span>
-        </button>
         <button onclick="reloadPreview()" id="btn-reload" title="Reiniciar Vista Previa" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium flex items-center gap-1 transition">
           🔄 <span class="hidden sm:inline">Reiniciar</span>
         </button>
@@ -386,18 +383,19 @@
   <div id="modal-constructor-3d" class="hidden fixed inset-0 bg-black/95 flex items-center justify-center p-0 z-[9999]" onclick="if(event.target === this) closeConstructorModal()">
     <div class="bg-slate-900 border border-slate-700 w-screen h-screen shadow-2xl flex flex-col overflow-hidden relative">
       
-      <!-- Cabecera Compacta del Estudio -->
-      <div class="flex items-center justify-between border-b border-slate-800 px-4 py-1.5 bg-slate-900 shrink-0 h-[50px]">
-        <div class="flex items-center gap-2">
-          <span class="text-xl">🏗️</span>
+      <!-- Cabecera Compacta del Estudio con Barra Colapsable y Rediseño de Botones -->
+      <div id="god-top-header" class="border-b border-slate-800 px-3 py-1 bg-slate-900 shrink-0 flex flex-wrap gap-2 items-center justify-between transition-all duration-300">
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="text-lg">🏗️</span>
           <h2 class="text-xs font-bold text-white tracking-wide">Estudio 3D "Modo Dios"</h2>
+          <button onclick="toggleGodTopBar()" id="btn-toggle-god-bar" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-cyan-400 font-semibold" title="Minimizar / Mostrar Barra">▲ Minimizar</button>
         </div>
         
-        <!-- Buscador integrado en cabecera para máxima compactación -->
-        <div class="flex-1 max-w-md mx-4 relative flex items-center gap-1">
-          <input id="god-universal-query" type="text" placeholder="¿Qué quieres crear? (ej: ciudad, avión, volcán...)" oninput="handleGodSmartSearchInput()" onkeydown="if(event.key==='Enter') searchGodUniversalModels()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-white focus:outline-none focus:border-cyan-500 shadow-sm" />
-          <button onclick="searchGodUniversalModels()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold shrink-0">🔍</button>
-          <button onclick="fabricateGodModelWithAi()" class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-bold shrink-0">✨ IA</button>
+        <!-- Buscador integrado en cabecera -->
+        <div id="god-top-tools" class="flex-1 min-w-[220px] max-w-lg relative flex items-center gap-1">
+          <input id="god-universal-query" type="text" placeholder="¿Qué quieres crear? (ej: ciudad, volcán...)" oninput="handleGodSmartSearchInput()" onkeydown="if(event.key==='Enter') searchGodUniversalModels()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-white focus:outline-none focus:border-cyan-500 shadow-sm" />
+          <button onclick="searchGodUniversalModels()" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold shrink-0">🔍</button>
+          <button onclick="fabricateGodModelWithAi()" class="px-2 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-bold shrink-0">✨ IA</button>
           
           <div id="god-smart-suggestions" class="hidden absolute top-9 left-0 z-50 w-80 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl p-2 space-y-1 text-xs text-white">
             <div class="flex justify-between items-center px-1 pb-1 mb-1 border-b border-slate-800 text-[10px] text-slate-400">
@@ -407,23 +405,23 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <select id="god-base-terrain-select" onchange="changeGodBaseTerrain()" class="bg-slate-950 border border-slate-700 text-cyan-300 text-[11px] font-semibold rounded px-1.5 py-1 focus:outline-none">
+        <div id="god-top-actions" class="flex items-center gap-1.5 flex-wrap shrink-0">
+          <select id="god-base-terrain-select" onchange="changeGodBaseTerrain()" class="bg-slate-950 border border-slate-700 text-cyan-300 text-[10px] font-semibold rounded px-1.5 py-1 focus:outline-none">
             <option value="concreto">Concreto</option>
             <option value="verde">Verde</option>
             <option value="asfalto">Asfalto</option>
             <option value="rocoso">Rocoso</option>
             <option value="vacio">Vacío</option>
           </select>
-          <select id="god-lighting-select" onchange="changeGodLighting()" class="bg-slate-950 border border-slate-700 text-cyan-300 text-[11px] font-semibold rounded px-1.5 py-1 focus:outline-none">
+          <select id="god-lighting-select" onchange="changeGodLighting()" class="bg-slate-950 border border-slate-700 text-cyan-300 text-[10px] font-semibold rounded px-1.5 py-1 focus:outline-none">
             <option value="day">☀️ Día</option>
             <option value="sunset">🌅 Atardecer</option>
             <option value="night">🌙 Noche</option>
           </select>
-          <button onclick="importPreviewMapToConstructor()" class="px-2 py-1 rounded text-[11px] font-semibold bg-cyan-700 hover:bg-cyan-600 text-white" title="Traer del Juego">📥</button>
-          <button onclick="exportConstructorJson()" class="px-2 py-1 rounded text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200" title="Guardar Mundo">💾</button>
-          <button onclick="applyConstructorMapToGame()" class="px-2.5 py-1 rounded text-[11px] font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow">🚀 Poner en Juego</button>
-          <button onclick="closeConstructorModal()" class="text-slate-400 hover:text-white text-base font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 ml-1">&times;</button>
+          <button onclick="importPreviewMapToConstructor()" class="px-2 py-1 rounded text-[10px] font-semibold bg-cyan-700 hover:bg-cyan-600 text-white" title="Traer del Juego">📥</button>
+          <button onclick="exportConstructorJson()" class="px-2 py-1 rounded text-[10px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200" title="Guardar Mundo">💾</button>
+          <button onclick="applyConstructorMapToGame()" class="px-2.5 py-1 rounded text-[10px] font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow">🚀 Poner en Juego</button>
+          <button onclick="closeConstructorModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 ml-1">&times;</button>
         </div>
       </div>
 
@@ -572,12 +570,18 @@
 
         </div>
 
-        <!-- Área Central del Canvas 3D con Botón Flotante para Mostrar Panel si está oculto -->
-        <div id="god-canvas-wrap" class="flex-1 bg-slate-950 relative flex items-center justify-center overflow-hidden">
+        <!-- Área Central del Canvas 3D Redimensionable y Arrastrable estilo Ventana Flotante -->
+        <div id="god-canvas-wrap" class="flex-1 bg-slate-950 relative flex items-center justify-center overflow-hidden resize:both; min-width: 300px; min-height: 250px;">
           <button id="btn-show-god-panel" onclick="toggleGodLeftPanel()" class="hidden absolute top-4 left-4 z-30 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-xs font-bold text-cyan-400 shadow-lg backdrop-blur">▶️ Mostrar Panel</button>
 
-          <!-- Indicador de Cotas flotante en Esquina Superior Izquierda -->
-          <div class="absolute top-4 left-20 z-20 bg-slate-900/90 backdrop-blur border border-slate-700/80 px-3 py-2 rounded-xl shadow-lg text-[11px] font-mono text-cyan-300 pointer-events-none space-y-0.5">
+          <!-- Pestaña de arrastre y redimensionado del visor 3D -->
+          <div id="god-canvas-drag-handle" class="absolute top-2 left-1/2 -translate-x-1/2 z-30 bg-slate-900/90 backdrop-blur border border-slate-700/80 px-3 py-1 rounded-xl shadow-lg text-[10px] font-semibold text-slate-300 cursor-move flex items-center gap-2 select-none">
+            <span>✥ Mover Visor (Arrastrar aquí)</span>
+            <button onclick="toggleGodCanvasMaximize()" class="text-cyan-400 hover:text-white px-1">⛶ Maximizar</button>
+          </div>
+
+          <!-- Indicador de Cotas flotante -->
+          <div class="absolute top-12 left-4 z-20 bg-slate-900/90 backdrop-blur border border-slate-700/80 px-3 py-1.5 rounded-xl shadow-lg text-[10px] font-mono text-cyan-300 pointer-events-none space-y-0.5">
             <div>📐 Escala: 1 Unidad = 1 Metro (1:100)</div>
             <div id="god-canvas-status">🟢 Entorno activo (3D Libre)</div>
           </div>
@@ -585,12 +589,12 @@
           <!-- Menú Flotante de Edición Rápida por Selección -->
           <div id="god-floating-toolbar" class="hidden absolute bottom-6 left-1/2 -translate-x-1/2 z-30 bg-slate-900/95 backdrop-blur border border-cyan-500/80 px-3 py-2 rounded-2xl shadow-2xl flex items-center gap-2 text-xs font-semibold text-white">
             <span class="text-cyan-400 font-bold px-1">🛠️ Selección:</span>
-            <button onclick="godMoveSelected()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition" title="Mover (Arrastre)">✋ Mover</button>
-            <button onclick="rotateGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition" title="Rotar 45° (Tecla R)">🔄 Rotar 45°</button>
-            <button onclick="cutGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 transition" title="Cortar (Ctrl+X)">✂️ Cortar</button>
-            <button onclick="copyGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 transition" title="Copiar (Ctrl+C)">📋 Copiar</button>
-            <button onclick="pasteGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 transition" title="Pegar (Ctrl+V)">📌 Pegar</button>
-            <button onclick="deleteGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-red-600/80 hover:bg-red-600 text-white transition" title="Eliminar (Supr)">🗑️ Eliminar</button>
+            <button onclick="godMoveSelected()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition" title="Mover">✋ Mover</button>
+            <button onclick="rotateGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition" title="Rotar 45°">🔄 Rotar</button>
+            <button onclick="cutGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 transition" title="Cortar">✂️ Cortar</button>
+            <button onclick="copyGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 transition" title="Copiar">📋 Copiar</button>
+            <button onclick="pasteGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 transition" title="Pegar">📌 Pegar</button>
+            <button onclick="deleteGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-red-600/80 hover:bg-red-600 text-white transition" title="Eliminar">🗑️ Eliminar</button>
           </div>
         </div>
 
@@ -886,7 +890,10 @@
     function initGodConstructor3D() {
       const wrap = document.getElementById("god-canvas-wrap");
       if (!wrap) return;
-      wrap.innerHTML = "";
+
+      // Preservar handle de arrastre y elementos flotantes si ya existen
+      const existingRenderer = wrap.querySelector("canvas");
+      if (existingRenderer) existingRenderer.remove();
 
       if (!window.THREE) return;
 
@@ -901,6 +908,45 @@
       godRenderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
       godRenderer.setSize(wrap.clientWidth, wrap.clientHeight);
       wrap.appendChild(godRenderer.domElement);
+
+      // Lógica de arrastre y redimensionado del visor 3D
+      const dragHandle = document.getElementById("god-canvas-drag-handle");
+      let isDraggingCanvas = false;
+      let dragStartX = 0, dragStartY = 0;
+
+      if (dragHandle) {
+        dragHandle.onmousedown = (e) => {
+          isDraggingCanvas = true;
+          dragStartX = e.clientX - wrap.offsetLeft;
+          dragStartY = e.clientY - wrap.offsetTop;
+          e.preventDefault();
+        };
+
+        window.onmousemove = (e) => {
+          if (!isDraggingCanvas) return;
+          wrap.style.position = 'absolute';
+          wrap.style.left = (e.clientX - dragStartX) + 'px';
+          wrap.style.top = (e.clientY - dragStartY) + 'px';
+        };
+
+        window.onmouseup = () => {
+          isDraggingCanvas = false;
+        };
+      }
+
+      // Observer para resize automático del renderer de Three.js
+      const resizeObserver = new ResizeObserver(entries => {
+        for (let entry of entries) {
+          if (godRenderer && godCamera) {
+            const w = entry.contentRect.width;
+            const h = entry.contentRect.height;
+            godCamera.aspect = w / h;
+            godCamera.updateProjectionMatrix();
+            godRenderer.setSize(w, h);
+          }
+        }
+      });
+      resizeObserver.observe(wrap);
 
       if (window.THREE.OrbitControls) {
         godControls = new THREE.OrbitControls(godCamera, godRenderer.domElement);
@@ -1662,6 +1708,32 @@
       if (btnShow) btnShow.classList.toggle("hidden", !isHidden);
     }
 
+    function toggleGodTopBar() {
+      const tools = document.getElementById("god-top-tools");
+      const actions = document.getElementById("god-top-actions");
+      const btn = document.getElementById("btn-toggle-god-bar");
+      const isHidden = tools.classList.toggle("hidden");
+      actions.classList.toggle("hidden", isHidden);
+      if (btn) {
+        btn.textContent = isHidden ? "▼ Mostrar Barra" : "▲ Minimizar";
+      }
+    }
+
+    let isGodMaximized = false;
+    function toggleGodCanvasMaximize() {
+      const wrap = document.getElementById("god-canvas-wrap");
+      isGodMaximized = !isGodMaximized;
+      if (isGodMaximized) {
+        wrap.style.position = 'absolute';
+        wrap.style.inset = '0';
+        wrap.style.zIndex = '40';
+      } else {
+        wrap.style.position = 'relative';
+        wrap.style.inset = 'auto';
+        wrap.style.zIndex = '1';
+      }
+    }
+
     function closeConstructorModal() {
       document.getElementById("modal-constructor-3d").classList.add("hidden");
     }
@@ -1808,13 +1880,31 @@
       if (isFullscreenPreviewActive) {
         section.classList.add("fixed", "inset-0", "z-[99999]", "p-0", "bg-slate-950");
         section.classList.remove("flex-1", "p-2", "md:p-4");
-        btn.innerHTML = `✕ <span class="hidden sm:inline">Salir (ESC)</span>`;
+        btn.innerHTML = `✕ <span class="hidden sm:inline">Salir de Pantalla Completa (ESC)</span>`;
+        
+        if (section.requestFullscreen) {
+          section.requestFullscreen().catch(err => console.log(err));
+        } else if (section.webkitRequestFullscreen) {
+          section.webkitRequestFullscreen();
+        }
       } else {
         section.classList.remove("fixed", "inset-0", "z-[99999]", "p-0", "bg-slate-950");
         section.classList.add("flex-1", "p-2", "md:p-4");
         btn.innerHTML = `⛶ <span class="hidden sm:inline">Pantalla Completa</span>`;
+
+        if (document.exitFullscreen && document.fullscreenElement) {
+          document.exitFullscreen().catch(err => console.log(err));
+        } else if (document.webkitExitFullscreen && document.webkitFullscreenElement) {
+          document.webkitExitFullscreen();
+        }
       }
     }
+
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement && isFullscreenPreviewActive) {
+        toggleFullscreenPreview();
+      }
+    });
 
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
