@@ -114,6 +114,9 @@
         <button onclick="toggleFullscreenPreview()" id="btn-fullscreen" title="Pantalla Completa" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium flex items-center gap-1 transition">
           ⛶ <span class="hidden sm:inline">Pantalla Completa</span>
         </button>
+        <button onclick="toggleFullscreenPreview()" title="Probar Pantalla Completa" class="px-2.5 py-1.5 rounded-lg bg-cyan-700 hover:bg-cyan-600 text-white text-xs font-medium flex items-center gap-1 transition shadow">
+          🖥️ <span class="hidden sm:inline">Probar Pantalla Completa</span>
+        </button>
         <button onclick="reloadPreview()" id="btn-reload" title="Reiniciar Vista Previa" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium flex items-center gap-1 transition">
           🔄 <span class="hidden sm:inline">Reiniciar</span>
         </button>
@@ -380,15 +383,15 @@
   </div>
 
   <!-- MODAL DE ESTUDIO 3D MODO DIOS 100% AUTÓNOMO -->
-  <div id="modal-constructor-3d" class="hidden fixed inset-0 bg-black/85 flex items-center justify-center p-4 z-[9999]" onclick="if(event.target === this) closeConstructorModal()">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-7xl h-[94vh] shadow-2xl flex flex-col overflow-hidden relative">
+  <div id="modal-constructor-3d" class="hidden fixed inset-0 bg-black/95 flex items-center justify-center p-0 z-[9999]" onclick="if(event.target === this) closeConstructorModal()">
+    <div class="bg-slate-900 border border-slate-700 w-screen h-screen shadow-2xl flex flex-col overflow-hidden relative">
       
       <!-- Cabecera del Estudio -->
       <div class="flex items-center justify-between border-b border-slate-800 px-6 py-3 bg-slate-900 shrink-0">
         <div class="flex items-center gap-3">
           <span class="text-2xl">🏗️</span>
           <div>
-            <h2 class="text-sm font-bold text-white tracking-wide">Estudio 3D "Modo Dios" — Creador de Mundos Todo-en-Uno</h2>
+            <h2 class="text-sm font-bold text-white tracking-wide">Estudio 3D "Modo Dios" — Creador de Mundos Todo-en-Uno (Pantalla Completa)</h2>
             <p class="text-[11px] text-slate-400">Buscador global en la nube, biblioteca permanente, IA avanzada, biomas y vida artificial</p>
           </div>
         </div>
@@ -412,8 +415,12 @@
           <button onclick="searchGodUniversalModels()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1 shrink-0 transition shadow">🔍 Buscar en Nube</button>
           <button onclick="fabricateGodModelWithAi()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-bold flex items-center gap-1 shrink-0 transition shadow">✨ Fabricar con IA Aquí</button>
           
-          <!-- Menú contextual desplegable inteligente para búsqueda -->
+          <!-- Menú contextual desplegable inteligente para búsqueda con Botón Cierre ✖ -->
           <div id="god-smart-suggestions" class="hidden absolute top-12 left-8 z-50 w-96 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl p-2 space-y-1 text-xs text-white">
+            <div class="flex justify-between items-center px-1 pb-1 mb-1 border-b border-slate-800 text-[10px] text-slate-400">
+              <span>Sugerencias Inteligentes</span>
+              <button onclick="document.getElementById('god-smart-suggestions').classList.add('hidden')" class="hover:text-white font-bold px-1">✕</button>
+            </div>
             <!-- Dinámico -->
           </div>
         </div>
@@ -1821,15 +1828,39 @@
       isFullscreenPreviewActive = !isFullscreenPreviewActive;
 
       if (isFullscreenPreviewActive) {
-        section.classList.add("fixed", "inset-0", "z-50", "p-0", "bg-slate-950");
+        section.classList.add("fixed", "inset-0", "z-[99999]", "p-0", "bg-slate-950");
         section.classList.remove("flex-1", "p-2", "md:p-4");
-        btn.innerHTML = `✕ <span class="hidden sm:inline">Salir</span>`;
+        btn.innerHTML = `✕ <span class="hidden sm:inline">Salir (ESC)</span>`;
       } else {
-        section.classList.remove("fixed", "inset-0", "z-50", "p-0", "bg-slate-950");
+        section.classList.remove("fixed", "inset-0", "z-[99999]", "p-0", "bg-slate-950");
         section.classList.add("flex-1", "p-2", "md:p-4");
         btn.innerHTML = `⛶ <span class="hidden sm:inline">Pantalla Completa</span>`;
       }
     }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (isFullscreenPreviewActive) {
+          toggleFullscreenPreview();
+        }
+        const constructorModal = document.getElementById("modal-constructor-3d");
+        if (constructorModal && !constructorModal.classList.contains("hidden")) {
+          closeConstructorModal();
+        }
+        const smartSuggestions = document.getElementById("god-smart-suggestions");
+        if (smartSuggestions && !smartSuggestions.classList.contains("hidden")) {
+          smartSuggestions.classList.add("hidden");
+        }
+      }
+    });
+
+    window.addEventListener("click", (e) => {
+      const smartSuggestions = document.getElementById("god-smart-suggestions");
+      const queryInput = document.getElementById("god-universal-query");
+      if (smartSuggestions && !smartSuggestions.contains(e.target) && queryInput && !queryInput.contains(e.target)) {
+        smartSuggestions.classList.add("hidden");
+      }
+    });
 
     function reloadPreview() {
       renderApp(currentCode, false);
