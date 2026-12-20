@@ -630,11 +630,12 @@
       useBtn.disabled = false;
       useBtn.className = "w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow transition flex items-center justify-center gap-1.5 shrink-0 cursor-pointer";
 
-      if (!window.THREE) return;
       const wrap = document.getElementById("gh-viewer-canvas-wrap");
-      if (!wrap.querySelector("canvas")) initGhViewer3D();
+      wrap.innerHTML = `<div id="visor3dCanvas" class="w-full h-[260px] bg-[#0b1120] relative overflow-hidden flex items-center justify-center"></div>`;
 
-      // Cargar con GLTFLoader
+      if (!window.THREE) return;
+      initGhViewer3D();
+
       const loaderScriptId = "three-gltf-loader-script";
       if (!document.getElementById(loaderScriptId)) {
         const s = document.createElement("script");
@@ -651,9 +652,8 @@
       if (!window.THREE || !window.THREE.GLTFLoader) return;
       const loader = new THREE.GLTFLoader();
       
-      // Configurar crossOrigin y resourcePath robustos para texturas externas .gltf/.glb
       loader.setCrossOrigin('anonymous');
-      const baseResourcePath = url.substring(0, url.lastIndexOf('/') + 1);
+      const baseResourcePath = 'https://github.io';
       loader.setResourcePath(baseResourcePath);
 
       loader.load(url, (gltf) => {
@@ -662,7 +662,6 @@
         }
         ghCurrentLoadedMesh = gltf.scene;
         
-        // Centrar y escalar automáticamente con Box3
         const box = new THREE.Box3().setFromObject(ghCurrentLoadedMesh);
         const center = box.getCenter(new THREE.Vector3());
         const size = box.getSize(new THREE.Vector3());
@@ -672,7 +671,7 @@
         ghCurrentLoadedMesh.position.sub(center.multiplyScalar(scale));
 
         ghViewerScene.add(ghCurrentLoadedMesh);
-        document.getElementById("gh-viewer-status").textContent = "🟢 Modelo cargado con éxito";
+        document.getElementById("gh-viewer-status").textContent = "✅ Modelo listo";
       }, (xhr) => {
         if (xhr.total) {
           const pct = Math.round((xhr.loaded / xhr.total) * 100);
