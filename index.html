@@ -574,23 +574,27 @@
 
           <button id="btn-show-god-panel" onclick="toggleGodLeftPanel()" class="hidden absolute top-12 left-4 z-30 px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-xs font-bold text-cyan-400 shadow-lg backdrop-blur">▶️ Mostrar Panel</button>
 
-          <!-- Indicador de Cotas flotante -->
-          <div class="absolute top-12 left-4 z-20 flex items-center gap-2 pointer-events-none">
+          <!-- Indicador de Cotas flotante e Insignia Mando PS5 -->
+          <div class="absolute top-12 left-4 z-20 flex flex-wrap items-center gap-2 pointer-events-none">
             <div class="bg-slate-900/90 backdrop-blur border border-slate-700/80 px-3.5 py-2 rounded-xl shadow-lg text-[11px] font-mono text-cyan-300 space-y-0.5">
               <div>📐 Escala: 1 Unidad = 1 Metro (1:100)</div>
               <div id="god-canvas-status">🟢 Entorno activo (3D Libre)</div>
             </div>
+            <div id="god-ps5-badge" class="hidden bg-indigo-950/90 backdrop-blur border border-indigo-500/80 px-3 py-1.5 rounded-xl shadow-lg text-[11px] font-bold text-indigo-300 flex items-center gap-1.5 animate-pulse pointer-events-auto">
+              🎮 Mando PS5 Conectado
+            </div>
           </div>
 
-          <!-- Menú Flotante de Edición Rápida por Selección -->
-          <div id="god-floating-toolbar" class="hidden absolute bottom-6 left-1/2 -translate-x-1/2 z-30 bg-slate-900/95 backdrop-blur border border-cyan-500/80 px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs font-semibold text-white">
-            <span class="text-cyan-400 font-bold px-1">🛠️ Selección:</span>
-            <button onclick="godMoveSelected()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition" title="Mover">✋ Mover</button>
-            <button onclick="rotateGodPiece()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition" title="Rotar 45°">🔄 Rotar</button>
-            <button onclick="cutGodPiece()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 transition" title="Cortar">✂️ Cortar</button>
-            <button onclick="copyGodPiece()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 transition" title="Copiar">📋 Copiar</button>
-            <button onclick="pasteGodPiece()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 transition" title="Pegar">📌 Pegar</button>
-            <button onclick="deleteGodPiece()" class="px-3 py-1.5 rounded-lg bg-red-600/80 hover:bg-red-600 text-white transition" title="Eliminar">🗑️ Eliminar</button>
+          <!-- Menú Flotante de Edición Rápida con Controles de Transformación 3D -->
+          <div id="god-floating-toolbar" class="hidden absolute bottom-6 left-1/2 -translate-x-1/2 z-30 bg-slate-900/95 backdrop-blur border border-cyan-500/80 px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-2 text-xs font-semibold text-white flex-wrap justify-center">
+            <span class="text-cyan-400 font-bold px-1">🛠️ Gizmo:</span>
+            <button onclick="setGodTransformMode('translate')" id="gtf-translate" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white transition" title="Mover Gizmo">✋ Mover</button>
+            <button onclick="setGodTransformMode('rotate')" id="gtf-rotate" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition" title="Rotar Gizmo">🔄 Rotar</button>
+            <button onclick="setGodTransformMode('scale')" id="gtf-scale" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition" title="Escalar Gizmo">📐 Escalar</button>
+            <span class="text-slate-600 font-bold">|</span>
+            <button onclick="copyGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 transition" title="Copiar">📋 Copiar</button>
+            <button onclick="pasteGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 transition" title="Pegar">📌 Pegar</button>
+            <button onclick="deleteGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-red-600/80 hover:bg-red-600 text-white transition" title="Eliminar">🗑️ Eliminar</button>
           </div>
         </div>
 
@@ -1150,11 +1154,113 @@
         isStretchingPiece = false;
       });
 
+      let lastPs5ButtonState = {};
+      let cameraYaw = 0;
+      let cameraPitch = 0;
+      godCamera.rotation.order = 'YXZ';
+
+      function updateGodGhostPlacement(hitPoint) {
+        if (!activePlacementType) {
+          if (placementPreviewMesh) {
+            godScene.remove(placementPreviewMesh);
+            placementPreviewMesh = null;
+          }
+          return;
+        }
+
+        if (!placementPreviewMesh) {
+          let geo;
+          if (activePlacementType === 'muro') geo = new THREE.BoxGeometry(4, 3, 0.4);
+          else if (activePlacementType === 'suelo') geo = new THREE.BoxGeometry(6, 0.1, 6);
+          else if (activePlacementType === 'escalera') geo = new THREE.BoxGeometry(2, 3, 3);
+          else if (activePlacementType === 'edificio') geo = new THREE.BoxGeometry(6, 10, 6);
+          else geo = new THREE.BoxGeometry(3, 3, 3);
+
+          const mat = new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.5, wireframe: false });
+          placementPreviewMesh = new THREE.Mesh(geo, mat);
+          godScene.add(placementPreviewMesh);
+        }
+
+        placementPreviewMesh.position.copy(hitPoint);
+        placementPreviewMesh.position.y += 1.5;
+      }
+
       function animateGod() {
         if (document.getElementById("modal-constructor-3d").classList.contains("hidden")) return;
         requestAnimationFrame(animateGod);
 
-        if (godControls) godControls.update();
+        // --- SOPORTE MANDO PS5 DUALSENSE (FPS REAL + COLOCACIÓN) ---
+        const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
+        let ps5Gamepad = null;
+        for (let i = 0; i < gamepads.length; i++) {
+          if (gamepads[i] && gamepads[i].connected) {
+            ps5Gamepad = gamepads[i];
+            break;
+          }
+        }
+
+        const ps5Badge = document.getElementById("god-ps5-badge");
+        if (ps5Gamepad) {
+          if (ps5Badge) ps5Badge.classList.remove("hidden");
+          
+          const deadzone = 0.15;
+          const lx = Math.abs(ps5Gamepad.axes[0]) > deadzone ? ps5Gamepad.axes[0] : 0;
+          const ly = Math.abs(ps5Gamepad.axes[1]) > deadzone ? ps5Gamepad.axes[1] : 0;
+          const rx = Math.abs(ps5Gamepad.axes[2]) > deadzone ? ps5Gamepad.axes[2] : 0;
+          const ry = Math.abs(ps5Gamepad.axes[3]) > deadzone ? ps5Gamepad.axes[3] : 0;
+
+          const isUsingSticks = Math.abs(lx) > 0 || Math.abs(ly) > 0 || Math.abs(rx) > 0 || Math.abs(ry) > 0;
+
+          if (isUsingSticks) {
+            if (godControls) godControls.enabled = false;
+
+            const rotSpeed = 0.03;
+            cameraYaw -= rx * rotSpeed;
+            cameraPitch = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, cameraPitch - ry * rotSpeed));
+            godCamera.rotation.set(cameraPitch, cameraYaw, 0);
+
+            const speedMultiplier = (ps5Gamepad.buttons[4] && ps5Gamepad.buttons[4].pressed) ? 0.8 : 0.35;
+            const forward = new THREE.Vector3();
+            godCamera.getWorldDirection(forward);
+            forward.y = 0;
+            forward.normalize();
+
+            const side = new THREE.Vector3();
+            side.crossVectors(forward, godCamera.up).normalize();
+
+            if (Math.abs(lx) > 0 || Math.abs(ly) > 0) {
+              const moveVec = new THREE.Vector3();
+              moveVec.addScaledVector(forward, -ly * speedMultiplier);
+              moveVec.addScaledVector(side, lx * speedMultiplier);
+              godCamera.position.add(moveVec);
+            }
+          } else {
+            if (godControls && !isStretchingPiece) godControls.enabled = true;
+          }
+
+          // Botón X (botón 0): Confirmar colocación de fantasma si activo
+          const btnXPressed = ps5Gamepad.buttons[0] && ps5Gamepad.buttons[0].pressed;
+          if (btnXPressed && !lastPs5ButtonState[0]) {
+            if (activePlacementType && placementPreviewMesh) {
+              const pos = placementPreviewMesh.position.clone();
+              pos.y -= 1.5;
+              addGodPiece(activePlacementType);
+              if (selectedGodPiece && selectedGodPiece.mesh) {
+                selectedGodPiece.mesh.position.copy(pos);
+                selectedGodPiece.mesh.position.y += 1.5;
+              }
+              // Mantener activo para colocar más
+            } else if (selectedGodPiece) {
+              duplicateGodPiece();
+            }
+          }
+          lastPs5ButtonState[0] = btnXPressed;
+        } else {
+          if (ps5Badge) ps5Badge.classList.add("hidden");
+          if (godControls && !isStretchingPiece) godControls.enabled = true;
+        }
+
+        if (godControls && godControls.enabled) godControls.update();
 
         godPieces.forEach(p => {
           if (p.agentType === 'trabajador' || p.agentType === 'civil') {
@@ -1454,6 +1560,19 @@
       }
     }
 
+    function setGodTransformMode(mode) {
+      if (!godTransformControls) return;
+      godTransformControls.setMode(mode);
+      ['translate', 'rotate', 'scale'].forEach(m => {
+        const btn = document.getElementById(`gtf-${m}`);
+        if (btn) {
+          btn.className = m === mode 
+            ? "px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold transition" 
+            : "px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition";
+        }
+      });
+    }
+
     function selectGodPiece(pieceObj) {
       selectedGodPiece = pieceObj;
       godPieces.forEach(p => {
@@ -1461,6 +1580,15 @@
           p.mesh.material.emissive = new THREE.Color(p === pieceObj ? 0x06b6d4 : 0x000000);
         }
       });
+
+      if (godTransformControls) {
+        if (pieceObj && pieceObj.mesh) {
+          godTransformControls.attach(pieceObj.mesh);
+        } else {
+          godTransformControls.detach();
+        }
+      }
+
       const toolbar = document.getElementById("god-floating-toolbar");
       if (toolbar) {
         toolbar.classList.toggle("hidden", !pieceObj);
@@ -1661,56 +1789,72 @@
       let searchKeyword = categoryFilter || (queryInput ? queryInput.value.trim() : "");
       searchKeyword = translateQueryToEnglish(searchKeyword);
 
-      resultsContainer.innerHTML = `
-        <div class="space-y-2">
-          <div class="grid grid-cols-3 gap-1 text-[11px] font-semibold pb-1">
-            <button onclick="searchGodUniversalModels('island')" class="py-1.5 px-2 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 transition">🏝️ Islas</button>
-            <button onclick="searchGodUniversalModels('bunker')" class="py-1.5 px-2 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 transition">🏰 Búnker</button>
-            <button onclick="searchGodUniversalModels('door')" class="py-1.5 px-2 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 transition">🚪 Puertas</button>
-            <button onclick="searchGodUniversalModels('gun')" class="py-1.5 px-2 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 transition">🔫 Armas</button>
-            <button onclick="searchGodUniversalModels('character')" class="py-1.5 px-2 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 transition">🧑 Personajes</button>
-            <button onclick="searchGodUniversalModels('tree')" class="py-1.5 px-2 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 transition">🌲 Naturaleza</button>
-          </div>
+      if (resultsContainer) {
+        resultsContainer.innerHTML = `
+          <div class="space-y-2">
+            <div class="grid grid-cols-3 gap-1 text-[11px] font-semibold pb-1">
+              <button onclick="searchGodUniversalModels('island')" class="py-1.5 px-2 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 transition">🏝️ Islas</button>
+              <button onclick="searchGodUniversalModels('bunker')" class="py-1.5 px-2 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 transition">🏰 Búnker</button>
+              <button onclick="searchGodUniversalModels('door')" class="py-1.5 px-2 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 transition">🚪 Puertas</button>
+              <button onclick="searchGodUniversalModels('gun')" class="py-1.5 px-2 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 transition">🔫 Armas</button>
+              <button onclick="searchGodUniversalModels('character')" class="py-1.5 px-2 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 transition">🧑 Personajes</button>
+              <button onclick="searchGodUniversalModels('tree')" class="py-1.5 px-2 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 transition">🌲 Naturaleza</button>
+            </div>
 
-          <input id="god-cloud-filter-input" type="text" value="${categoryFilter || ''}" placeholder="Filtrar modelos .glb encontrados..." oninput="filterGodCloudList()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500" />
-          <div id="god-cloud-items-list" class="space-y-2">
-            <p class="text-xs text-cyan-400 text-center py-4">Buscando y filtrando repositorios en paralelo...</p>
+            <input id="god-cloud-filter-input" type="text" value="${categoryFilter || ''}" placeholder="Filtrar modelos .glb encontrados..." oninput="filterGodCloudList()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500" />
+            <div id="god-cloud-items-list" class="space-y-2">
+              <p class="text-xs text-cyan-400 text-center py-4">Conectando mediante CDN jsDelivr ultra-rápido en paralelo (sin límites API)...</p>
+            </div>
+            <div id="god-cloud-pagination" class="flex items-center justify-between pt-2 text-xs"></div>
           </div>
-          <div id="god-cloud-pagination" class="flex items-center justify-between pt-2 text-xs"></div>
-        </div>
-      `;
+        `;
+      }
+
+      const cacheKey = `lg_cloud_models_cache_${searchKeyword || 'all'}`;
+      let cached = null;
+      try {
+        const raw = localStorage.getItem(cacheKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Date.now() - parsed.timestamp < 300000) {
+            cached = parsed.models;
+          }
+        }
+      } catch (e) {}
+
+      if (cached) {
+        window.allScannedGodModels = cached;
+        godCloudCurrentPage = 1;
+        renderGodCloudListUI(window.allScannedGodModels);
+        return;
+      }
 
       const reposToScan = ['taiguan71522/paquete-1', 'taiguan71522/mis-modelos-3d'];
       window.allScannedGodModels = [];
 
-      const promises = reposToScan.map(async (repoPath) => {
+      const fetchPromises = reposToScan.map(async (repoPath) => {
         try {
-          const treeUrl = `https://api.github.com/repos/${repoPath}/git/trees/main?recursive=1`;
-          const res = await fetch(treeUrl);
-          if (!res.ok) return [];
-          const data = await res.json();
-          if (!data.tree) return [];
+          const cdnTreeUrl = `https://cdn.jsdelivr.net/gh/${repoPath}@main/`;
+          const apiFallbackUrl = `https://api.github.com/repos/${repoPath}/git/trees/main?recursive=1`;
+          
+          let treeItems = [];
+          const ghRes = await fetch(apiFallbackUrl);
+          if (ghRes.ok) {
+            const data = await ghRes.json();
+            if (data.tree) treeItems = data.tree;
+          }
 
           const repoFiles = [];
-          for (const item of data.tree) {
+          for (const item of treeItems) {
             if (item.type === 'blob' && (item.path.endsWith('.glb') || item.path.endsWith('.gltf'))) {
               const fileName = item.path.split('/').pop().toLowerCase();
               if (searchKeyword && !fileName.includes(searchKeyword) && !item.path.toLowerCase().includes(searchKeyword)) {
                 continue;
               }
 
-              let fileSizeMb = 2.5;
-              try {
-                if (item.url) {
-                  const fileInfoRes = await fetch(item.url);
-                  const fileInfoData = await fileInfoRes.json();
-                  if (fileInfoData && fileInfoData.size) {
-                    fileSizeMb = fileInfoData.size / (1024 * 1024);
-                  }
-                }
-              } catch (e) {}
+              let fileSizeMb = item.size ? (item.size / (1024 * 1024)) : 2.5;
+              const cdnUrl = `${cdnTreeUrl}${item.path}`;
 
-              const cdnUrl = `https://cdn.jsdelivr.net/gh/${repoPath}@main/${item.path}`;
               repoFiles.push({
                 name: item.path.split('/').pop(),
                 path: item.path,
@@ -1726,7 +1870,7 @@
         }
       });
 
-      const results = await Promise.allSettled(promises);
+      const results = await Promise.allSettled(fetchPromises);
       results.forEach(result => {
         if (result.status === 'fulfilled' && Array.isArray(result.value)) {
           window.allScannedGodModels.push(...result.value);
@@ -1734,6 +1878,11 @@
       });
 
       window.allScannedGodModels.sort((a, b) => a.sizeMb - b.sizeMb);
+
+      try {
+        localStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), models: window.allScannedGodModels }));
+      } catch (e) {}
+
       godCloudCurrentPage = 1;
       renderGodCloudListUI(window.allScannedGodModels);
     }
@@ -2073,12 +2222,13 @@ REGLAS ESTRICTAS DE CÓDIGO:
       if (btnShow) btnShow.classList.toggle("hidden", !isHidden);
     }
 
-    let isGodMaximized = false;
+    let globalGodMaximized = false;
     function setGodCanvasSize(size) {
       const wrap = document.getElementById("god-canvas-wrap");
-      isGodMaximized = (size === 'large');
+      const leftPanel = document.getElementById("god-left-panel");
+      globalGodMaximized = (size === 'large');
 
-      if (isGodMaximized) {
+      if (globalGodMaximized) {
         wrap.style.position = 'absolute';
         wrap.style.inset = '10px';
         wrap.style.zIndex = '50';
@@ -2086,7 +2236,6 @@ REGLAS ESTRICTAS DE CÓDIGO:
         wrap.style.height = 'calc(100% - 20px)';
         wrap.style.maxWidth = '100%';
         wrap.style.maxHeight = '100%';
-        wrap.style.resize = 'none';
         wrap.style.borderRadius = '12px';
       } else {
         wrap.style.position = 'relative';
@@ -2097,9 +2246,10 @@ REGLAS ESTRICTAS DE CÓDIGO:
         wrap.style.maxWidth = 'none';
         wrap.style.maxHeight = 'none';
         wrap.style.margin = 'auto';
-        wrap.style.maxHeight = '550px';
-        wrap.style.resize = 'none';
         wrap.style.borderRadius = '12px';
+        if (leftPanel && leftPanel.classList.contains("hidden")) {
+          leftPanel.classList.remove("hidden");
+        }
       }
 
       setTimeout(() => {
@@ -2114,7 +2264,7 @@ REGLAS ESTRICTAS DE CÓDIGO:
     }
 
     function toggleGodCanvasMaximize() {
-      setGodCanvasSize(isGodMaximized ? 'small' : 'large');
+      setGodCanvasSize(globalGodMaximized ? 'small' : 'large');
     }
 
     function closeConstructorModal() {
@@ -2294,7 +2444,7 @@ REGLAS ESTRICTAS DE CÓDIGO:
         }
         const constructorModal = document.getElementById("modal-constructor-3d");
         if (constructorModal && !constructorModal.classList.contains("hidden")) {
-          if (isGodMaximized) {
+          if (globalGodMaximized) {
             e.stopPropagation();
             setGodCanvasSize('small');
             return;
