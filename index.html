@@ -432,8 +432,8 @@
       <!-- Contenido Principal del Estudio -->
       <div class="flex-1 flex overflow-hidden bg-slate-950">
         
-        <!-- Panel Izquierdo: Paleta de Elementos Ampliada (310px) -->
-        <div id="god-left-panel" class="w-[310px] bg-slate-900 border-r border-slate-800 p-3.5 overflow-y-auto shrink-0 flex flex-col gap-3.5 text-xs md:text-sm text-slate-200 transition-all duration-300">
+        <!-- Panel Izquierdo: Paleta de Elementos Ampliada (380px) -->
+        <div id="god-left-panel" class="w-[380px] md:w-[400px] bg-slate-900 border-r border-slate-800 p-4 overflow-y-auto shrink-0 flex flex-col gap-3.5 text-xs md:text-sm text-slate-200 transition-all duration-300">
           
           <div class="flex items-center justify-between pb-1.5 border-b border-slate-800">
             <span class="font-bold text-indigo-400 text-sm">🧱 Panel de Control</span>
@@ -558,16 +558,16 @@
 
         </div>
 
-        <!-- Área Central del Canvas 3D Ocupando Todo el Espacio Derecha Sin Márgenes Vacíos -->
-        <div id="god-canvas-wrap" class="flex-1 bg-slate-950 relative flex items-center justify-center overflow-hidden transition-all duration-300 shadow-2xl border-l border-slate-800" style="width: 100%; height: 100%; margin: 0; border-radius: 0; resize: none; position: relative;">
+        <!-- Área Central del Canvas 3D Compacto -->
+        <div id="god-canvas-wrap" class="flex-1 bg-slate-950 relative flex items-center justify-center overflow-hidden transition-all duration-300 shadow-2xl border-l border-slate-800 max-h-[500px] md:max-h-[550px] my-auto mx-3 rounded-xl" style="width: calc(100% - 24px); height: calc(100% - 24px); resize: none; position: relative;">
           
           <!-- Barra Superior Estilo Ventana de Windows para el Visor -->
           <div id="god-canvas-titlebar" class="absolute top-0 left-0 right-0 h-9 bg-slate-900/95 border-b border-slate-800 px-4 flex items-center justify-between z-30 select-none cursor-move">
             <div class="flex items-center gap-2 text-xs font-bold text-slate-300">
-              <span>🪟 Visor 3D Activo (Pantalla Completa Automática)</span>
+              <span>🪟 Visor 3D Activo</span>
             </div>
             <div class="flex items-center gap-1.5">
-              <button onclick="toggleGodCanvasMaximize()" style="width: 22px; height: 22px; border-radius: 4px; background: #000000; color: #ffffff; font-weight: bold; font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none;" title="Maximizar / Restaurar">⛶</button>
+              <button onclick="toggleGodCanvasMaximize()" style="width: 22px; height: 22px; border-radius: 4px; background: #000000; color: #ffffff; font-weight: bold; font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none;" title="Maximizar / Pantalla Completa">⛶</button>
               <button onclick="closeConstructorModal()" style="width: 22px; height: 22px; border-radius: 4px; background: #000000; color: #ffffff; font-weight: bold; font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none;" title="Cerrar (ESC)">✕</button>
             </div>
           </div>
@@ -1621,67 +1621,116 @@
 
     // BUSCADOR EN NUBE Y FABRICACIÓN CON IA
     async function searchGodUniversalModels() {
-      const queryInput = document.getElementById("god-universal-query");
-      const queryEs = queryInput ? queryInput.value.trim() : "ciudad";
       const resultsContainer = document.getElementById("god-cloud-results");
+      resultsContainer.innerHTML = `
+        <div class="space-y-2">
+          <input id="god-cloud-filter-input" type="text" placeholder="Filtrar modelos .glb encontrados..." oninput="filterGodCloudList()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500" />
+          <div id="god-cloud-items-list" class="space-y-2">
+            <p class="text-xs text-cyan-400 text-center py-4">Escaneando repositorios en paralelo con Promise.allSettled...</p>
+          </div>
+        </div>
+      `;
 
-      if (!queryEs) return;
+      const reposToScan = ['taiguan71522/paquete-1', 'taiguan71522/mis-modelos-3d'];
+      window.allScannedGodModels = [];
 
-      resultsContainer.innerHTML = `<p class="text-xs text-cyan-400 text-center py-6">Buscando en GitHub y catálogos públicos para "${queryEs}"...</p>`;
-
-      try {
-        let queryEn = queryEs;
+      const promises = reposToScan.map(async (repoPath) => {
         try {
-          const transRes = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(queryEs)}&langpair=es|en`);
-          const transData = await transRes.json();
-          if (transData?.responseData?.translatedText) queryEn = transData.responseData.translatedText;
-        } catch (e) {}
+          const treeUrl = `https://api.github.com/repos/${repoPath}/git/trees/main?recursive=1`;
+          const res = await fetch(treeUrl);
+          if (!res.ok) return [];
+          const data = await res.json();
+          if (!data.tree) return [];
 
-        const results = [];
-        const token = localStorage.getItem("lg_gh_token");
-        if (token) {
-          try {
-            const headers = { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' };
-            const res = await fetch(`https://api.github.com/repos/taiguan71522/mis-modelos-3d/git/trees/main?recursive=1`, { headers });
-            if (res.ok) {
-              const data = await res.json();
-              if (data.tree) {
-                data.tree.filter(i => i.type === 'blob' && (i.path.endsWith('.glb') || i.path.endsWith('.gltf'))).forEach(f => {
-                  results.push({ name: f.path, url: `https://raw.githubusercontent.com/taiguan71522/mis-modelos-3d/main/${f.path}`, source: 'GitHub' });
-                });
-              }
+          const repoFiles = [];
+          for (const item of data.tree) {
+            if (item.type === 'blob' && (item.path.endsWith('.glb') || item.path.endsWith('.gltf'))) {
+              let fileSizeMb = 2.5;
+              try {
+                if (item.url) {
+                  const fileInfoRes = await fetch(item.url);
+                  const fileInfoData = await fileInfoRes.json();
+                  if (fileInfoData && fileInfoData.size) {
+                    fileSizeMb = fileInfoData.size / (1024 * 1024);
+                  }
+                }
+              } catch (e) {}
+
+              const cdnUrl = `https://cdn.jsdelivr.net/gh/${repoPath}@main/${item.path}`;
+              repoFiles.push({
+                name: item.path.split('/').pop(),
+                path: item.path,
+                repo: repoPath,
+                url: cdnUrl,
+                sizeMb: fileSizeMb
+              });
             }
-          } catch (e) {}
+          }
+          return repoFiles;
+        } catch (e) {
+          return [];
+        }
+      });
+
+      const results = await Promise.allSettled(promises);
+      results.forEach(result => {
+        if (result.status === 'fulfilled' && Array.isArray(result.value)) {
+          window.allScannedGodModels.push(...result.value);
+        }
+      });
+
+      window.allScannedGodModels.sort((a, b) => a.sizeMb - b.sizeMb);
+      renderGodCloudListUI(window.allScannedGodModels);
+    }
+
+    function renderGodCloudListUI(models) {
+      const listDiv = document.getElementById("god-cloud-items-list");
+      if (!listDiv) return;
+
+      if (models.length === 0) {
+        listDiv.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No se encontraron archivos .glb en los repositorios.</p>`;
+        return;
+      }
+
+      listDiv.innerHTML = "";
+      models.forEach(item => {
+        let badgeColor = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+        let badgeText = '🟢 Móvil Óptimo (< 5 MB)';
+        if (item.sizeMb >= 5 && item.sizeMb <= 15) {
+          badgeColor = 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+          badgeText = '🟡 Móvil Moderado (5–15 MB)';
+        } else if (item.sizeMb > 15) {
+          badgeColor = 'bg-red-500/20 text-red-300 border-red-500/40';
+          badgeText = '🔴 Solo PC (> 15 MB)';
         }
 
-        results.push(
-          { name: "Soldado Táctico", url: "https://threejs.org/examples/models/gltf/Soldier.glb", source: "Three.js Base" },
-          { name: "Auto Deportivo", url: "https://threejs.org/examples/models/gltf/ferrari.glb", source: "Three.js Base" },
-          { name: "Robot Expresivo", url: "https://threejs.org/examples/models/gltf/RobotExpressive/RobotExpressive.glb", source: "Three.js Base" }
-        );
-
-        resultsContainer.innerHTML = `<div class="grid grid-cols-2 gap-2"></div>`;
-        const grid = resultsContainer.querySelector('.grid');
-
-        results.forEach(item => {
-          const card = document.createElement("div");
-          card.className = "bg-slate-900 border border-slate-800 hover:border-cyan-500 rounded-xl p-2 flex flex-col justify-between space-y-2 transition group cursor-pointer";
-          card.innerHTML = `
-            <div>
-              <div class="font-bold text-white text-xs truncate group-hover:text-cyan-400">📦 ${item.name}</div>
-              <div class="text-[10px] text-slate-400">${item.source}</div>
+        const card = document.createElement("div");
+        card.className = "bg-slate-900 border border-slate-800 hover:border-cyan-500 rounded-xl p-3 flex flex-col gap-2.5 transition group";
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="truncate pr-2">
+              <div class="font-bold text-white text-xs group-hover:text-cyan-400 truncate">📦 ${item.name}</div>
+              <div class="text-[10px] text-slate-400 truncate">${item.repo} | ${item.sizeMb.toFixed(1)} MB</div>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-semibold border ${badgeColor}">${badgeText}</span>
             </div>
-            <button class="w-full py-1 rounded bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 hover:text-white font-semibold text-[11px] transition">Colocar</button>
-          `;
-          card.onclick = () => {
-            addGodPiece('glb', null);
-            addMsg(`📦 Modelo "${item.name}" colocado en el estudio.`);
-          };
-          grid.appendChild(card);
-        });
-      } catch (err) {
-        resultsContainer.innerHTML = `<p class="text-xs text-red-400 text-center py-6">Error en búsqueda: ${err.message}</p>`;
-      }
+            <button class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition shrink-0">Colocar</button>
+          </div>
+          <div class="w-full h-32 bg-slate-950 rounded-lg overflow-hidden border border-slate-800 relative flex items-center justify-center">
+            <model-viewer src="${item.url}" camera-controls auto-rotate shadow-intensity="1" style="width:100%; height:100%; background:#020617;"></model-viewer>
+          </div>
+        `;
+        card.querySelector("button").onclick = () => {
+          selectGlbModel(item.url, item.name);
+          addMsg(`📦 Modelo "${item.name}" seleccionado desde GitHub (${item.repo}).`);
+        };
+        listDiv.appendChild(card);
+      });
+    }
+
+    function filterGodCloudList() {
+      const query = document.getElementById("god-cloud-filter-input").value.toLowerCase();
+      const filtered = (window.allScannedGodModels || []).filter(m => m.name.toLowerCase().includes(query) || m.repo.toLowerCase().includes(query));
+      renderGodCloudListUI(filtered);
     }
 
     async function fabricateGodModelWithAi() {
@@ -1982,12 +2031,12 @@ REGLAS ESTRICTAS DE CÓDIGO:
         wrap.style.position = 'relative';
         wrap.style.inset = 'auto';
         wrap.style.zIndex = '1';
-        wrap.style.width = 'calc(100% - 24px)';
-        wrap.style.height = 'calc(100% - 24px)';
+        wrap.style.width = '100%';
+        wrap.style.height = '100%';
         wrap.style.maxWidth = 'none';
         wrap.style.maxHeight = 'none';
-        wrap.style.margin = '12px';
-        wrap.style.resize = 'both';
+        wrap.style.margin = 'auto';
+        wrap.style.resize = 'none';
         wrap.style.borderRadius = '12px';
       }
 
