@@ -702,7 +702,7 @@
         allGitHubModels = [];
         const foldersSet = new Set();
 
-        for (const repo of repos.slice(0, 10)) { // Analizar hasta 10 repos para rendimiento
+        for (const repo of repos.slice(0, 10)) {
           try {
             const treeRes = await fetch(`https://api.github.com/repos/${username}/${repo.name}/git/trees/HEAD?recursive=1`, { headers });
             if (!treeRes.ok) continue;
@@ -715,9 +715,7 @@
                 const folder = parts.length > 1 ? parts[0] : 'Raíz';
                 foldersSet.add(folder);
 
-                // Construir URL pública de GitHub Pages o raw
                 const rawUrl = `https://raw.githubusercontent.com/${username}/${repo.name}/main/${item.path}`;
-                const pagesUrl = `https://${username}.github.io/${repo.name}/${item.path}`;
 
                 allGitHubModels.push({
                   name: parts[parts.length - 1],
@@ -828,20 +826,21 @@
       selectGlbModel(selectedGhModelUrl, selectedGhModelName);
     }
 
-    let godScene, godCamera, godRenderer, godControls;
+    let godScene, godCamera, godRenderer, godControls, godTransformControls;
     let godPieces = [];
     let selectedGodPiece = null;
     let clipboardGodPiece = null;
-    let snapGridSize = 0.5;
     let raycaster, mouse;
     let godSunLight, godAmbientLight, godBaseMesh = null;
     let godCycleInterval = null;
     let isStretchingPiece = false;
     let stretchStartPos = { x: 0, y: 0 };
     let stretchOriginalScale = { x: 1, y: 1, z: 1 };
+    let placementPreviewMesh = null;
+    let activePlacementType = null;
+    let wallStartPoint = null;
     
-    // Variables para esculpido, excavación y pincel de terreno
-    let terrainBrushMode = 'none'; // 'none', 'excavar', 'elevar', 'aplanar'
+    let terrainBrushMode = 'none';
     let terrainBrushSize = 5;
     let terrainBrushStrength = 0.5;
     let terrainMesh = null;
@@ -849,7 +848,6 @@
     let brushCursorMesh = null;
     let isSculptingTerrain = false;
 
-    // Generador de texturas procedurales fotorrealistas (Canvas 512x512)
     function generateProceduralTexture(type) {
       const canvas = document.createElement('canvas');
       canvas.width = 512;
@@ -941,7 +939,6 @@
       const wrap = document.getElementById("god-canvas-wrap");
       if (!wrap) return;
 
-      // Preservar handle de arrastre y elementos flotantes si ya existen
       const existingRenderer = wrap.querySelector("canvas");
       if (existingRenderer) existingRenderer.remove();
 
@@ -959,32 +956,6 @@
       godRenderer.setSize(wrap.clientWidth, wrap.clientHeight);
       wrap.appendChild(godRenderer.domElement);
 
-      // Lógica de arrastre y redimensionado del visor 3D
-      const dragHandle = document.getElementById("god-canvas-drag-handle");
-      let isDraggingCanvas = false;
-      let dragStartX = 0, dragStartY = 0;
-
-      if (dragHandle) {
-        dragHandle.onmousedown = (e) => {
-          isDraggingCanvas = true;
-          dragStartX = e.clientX - wrap.offsetLeft;
-          dragStartY = e.clientY - wrap.offsetTop;
-          e.preventDefault();
-        };
-
-        window.onmousemove = (e) => {
-          if (!isDraggingCanvas) return;
-          wrap.style.position = 'absolute';
-          wrap.style.left = (e.clientX - dragStartX) + 'px';
-          wrap.style.top = (e.clientY - dragStartY) + 'px';
-        };
-
-        window.onmouseup = () => {
-          isDraggingCanvas = false;
-        };
-      }
-
-      // Observer para resize automático del renderer de Three.js
       const resizeObserver = new ResizeObserver(entries => {
         for (let entry of entries) {
           if (godRenderer && godCamera) {
@@ -1004,6 +975,20 @@
         godControls.dampingFactor = 0.05;
       }
 
+      if (window.THREE.TransformControls) {
+        godTransformControls = new THREE.TransformControls(godCamera, godRenderer.domElement);
+        godTransformControls.size = 0.75;
+        godScene.add(godTransformControls);
+        godTransformControls.addEventListener('dragging-changed', (event) => {
+          if (godControls) godControls.enabled = !event.value;
+        });
+        godTransformControls.addEventListener('objectChange', () => {
+          if (selectedGodPiece && selectedGodPiece.mesh) {
+            document.getElementById("god-piece-coords").textContent = `X:${selectedGodPiece.mesh.position.x.toFixed(1)} Y:${selectedGodPiece.mesh.position.y.toFixed(1)} Z:${selectedGodPiece.mesh.position.z.toFixed(1)}`;
+          }
+        });
+      }
+
       godAmbientLight = new THREE.HemisphereLight(0xffffff, 0x444444, 1.0);
       godScene.add(godAmbientLight);
       
@@ -1011,7 +996,6 @@
       godSunLight.position.set(40, 80, 40);
       godScene.add(godSunLight);
 
-      // Configurar sombras y renderizador fotorrealista avanzado
       godRenderer.shadowMap.enabled = true;
       godRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
       godRenderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1022,7 +1006,6 @@
       grid.position.y = 0.02;
       godScene.add(grid);
 
-      // Crear cursor circular de pincel para esculpido y excavación
       const brushCursorGeo = new THREE.RingGeometry(1, 1.1, 32);
       const brushCursorMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.8 });
       brushCursorMesh = new THREE.Mesh(brushCursorGeo, brushCursorMat);
@@ -1042,6 +1025,55 @@
         mouse.y = -((e.clientY - rect.top) / wrap.clientHeight) * 2 + 1;
 
         raycaster.setFromCamera(mouse, godCamera);
+
+        if (activePlacementType) {
+          const intersectsTerrain = raycaster.intersectObject(terrainMesh || godBaseMesh || godScene);
+          if (intersectsTerrain.length > 0) {
+            const hitPoint = intersectsTerrain[0].point;
+            if (activePlacementType === 'muro' && !wallStartPoint) {
+              wallStartPoint = hitPoint.clone();
+              addMsg("🧱 Primer punto de muro fijado. Haz clic en el segundo punto para completar.");
+              return;
+            } else if (activePlacementType === 'muro' && wallStartPoint) {
+              const endPoint = hitPoint.clone();
+              const distance = wallStartPoint.distanceTo(endPoint);
+              const center = wallStartPoint.clone().add(endPoint).multiplyScalar(0.5);
+              
+              const geo = new THREE.BoxGeometry(distance, 3, 0.4);
+              const mat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.6 });
+              const mesh = new THREE.Mesh(geo, mat);
+              mesh.position.copy(center);
+              mesh.position.y = 1.5;
+              mesh.lookAt(endPoint);
+              godScene.add(mesh);
+
+              const pieceObj = { type: 'muro', mesh };
+              godPieces.push(pieceObj);
+              selectGodPiece(pieceObj);
+
+              wallStartPoint = null;
+              activePlacementType = null;
+              if (placementPreviewMesh) {
+                godScene.remove(placementPreviewMesh);
+                placementPreviewMesh = null;
+              }
+              addMsg("🧱 Muro colocado con éxito por puntos de inicio y fin.");
+              return;
+            } else {
+              addGodPiece(activePlacementType);
+              if (selectedGodPiece && selectedGodPiece.mesh) {
+                selectedGodPiece.mesh.position.copy(hitPoint);
+                selectedGodPiece.mesh.position.y += 1.5;
+              }
+              activePlacementType = null;
+              if (placementPreviewMesh) {
+                godScene.remove(placementPreviewMesh);
+                placementPreviewMesh = null;
+              }
+              return;
+            }
+          }
+        }
 
         if (terrainBrushMode !== 'none' && terrainMesh) {
           const intersectsTerrain = raycaster.intersectObject(terrainMesh);
@@ -1069,6 +1101,8 @@
               stretchOriginalScale = { x: found.mesh.scale.x, y: found.mesh.scale.y, z: found.mesh.scale.z };
             }
           }
+        } else {
+          selectGodPiece(null);
         }
       });
 
@@ -1110,17 +1144,6 @@
       wrap.addEventListener("mouseup", () => {
         isStretchingPiece = false;
         isSculptingTerrain = false;
-      });
-
-      wrap.addEventListener("mousemove", (e) => {
-        if (isStretchingPiece && selectedGodPiece && selectedGodPiece.mesh) {
-          const dx = e.clientX - stretchStartPos.x;
-          const dy = e.clientY - stretchStartPos.y;
-          const newScaleX = Math.max(0.5, stretchOriginalScale.x + dx * 0.05);
-          const newScaleZ = Math.max(0.5, stretchOriginalScale.z + dy * 0.05);
-          selectedGodPiece.mesh.scale.set(newScaleX, selectedGodPiece.mesh.scale.y, newScaleZ);
-          document.getElementById("god-piece-coords").textContent = `Escala -> X:${newScaleX.toFixed(1)}m Z:${newScaleZ.toFixed(1)}m`;
-        }
       });
 
       window.addEventListener("mouseup", () => {
@@ -1202,7 +1225,6 @@
       addMsg(`🧱 Terreno fotorrealista de alta densidad inicializado (${type.toUpperCase()}). Ya puedes usar las herramientas de excavación y esculpido.`);
     }
 
-    // Funciones de esculpido y excavación de tierra para túneles y búnkeres
     window.setTerrainBrushMode = function(mode) {
       terrainBrushMode = mode;
       const modes = ['excavar', 'elevar', 'aplanar'];
@@ -1224,14 +1246,13 @@
 
       for (let i = 0; i < posAttr.count; i++) {
         vertex.fromBufferAttribute(posAttr, i);
-        // Transformar a coordenadas del mundo
         const worldPos = vertex.clone().applyMatrix4(terrainMesh.matrixWorld);
         const dist = Math.sqrt(Math.pow(worldPos.x - centerPoint.x, 2) + Math.pow(worldPos.z - centerPoint.z, 2));
 
         if (dist < terrainBrushSize) {
           const falloff = Math.cos((dist / terrainBrushSize) * (Math.PI / 2)) * terrainBrushStrength;
           if (terrainBrushMode === 'excavar') {
-            vertex.z -= falloff; // En geometría Plane rotada -90°, Z local corresponde a la altura vertical en el mundo
+            vertex.z -= falloff;
           } else if (terrainBrushMode === 'elevar') {
             vertex.z += falloff;
           } else if (terrainBrushMode === 'aplanar') {
@@ -1293,7 +1314,7 @@
       } else {
         const timeVal = parseInt(document.getElementById("god-cycle-time").value) || 10;
         const unit = document.getElementById("god-cycle-unit").value;
-        const intervalMs = (unit === 'min' ? timeVal * 60 : timeVal * 3600) * 1000 / 360; // Ciclo acelerado
+        const intervalMs = (unit === 'min' ? timeVal * 60 : timeVal * 3600) * 1000 / 360;
 
         godCycleInterval = setInterval(() => {
           if (!godSunLight || !godScene) return;
@@ -1526,7 +1547,6 @@
       addMsg(`📍 Ruta de agente actualizada (${type}).`);
     }
 
-    // GENERADORES 1-CLIC DE BIOMAS Y DESASTRES
     function generateGodBiom(biomType) {
       if (!window.THREE || !godScene) return;
 
@@ -1551,7 +1571,6 @@
       } else if (biomType === 'mountain' || biomType === 'isla') {
         const islandGroup = new THREE.Group();
 
-        // 1. Mar alrededor (nivel del agua 0.5 metros por debajo de la arena)
         const waterGeo = new THREE.PlaneGeometry(90, 90, 32, 32);
         const waterMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.1, transparent: true, opacity: 0.9 });
         const water = new THREE.Mesh(waterGeo, waterMat);
@@ -1559,21 +1578,18 @@
         water.position.y = -0.4;
         islandGroup.add(water);
 
-        // 2. Playa de arena dorada suave (anillo exterior)
         const beachGeo = new THREE.CylinderGeometry(28, 30, 0.4, 32);
         const beachMat = new THREE.MeshStandardMaterial({ color: 0xfde047, roughness: 0.9 });
         const beach = new THREE.Mesh(beachGeo, beachMat);
         beach.position.y = -0.2;
         islandGroup.add(beach);
 
-        // 3. Meseta amplia y completamente plana en el centro (35x35 metros de césped verde nivelado)
         const plateauGeo = new THREE.BoxGeometry(35, 0.6, 35);
         const plateauMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
         const plateau = new THREE.Mesh(plateauGeo, plateauMat);
         plateau.position.y = 0.3;
         islandGroup.add(plateau);
 
-        // 4. 6 árboles frondosos bien plantados en los bordes dejando el centro despejado
         const treePositions = [
           { x: -14, z: -14 },
           { x: 14, z: -14 },
@@ -1619,15 +1635,48 @@
       }
     }
 
-    // BUSCADOR EN NUBE Y FABRICACIÓN CON IA
-    async function searchGodUniversalModels() {
+    let godCloudCurrentPage = 1;
+    const godCloudPageSize = 6;
+
+    const translationDict = {
+      'isla': 'island', 'islas': 'island',
+      'bunker': 'bunker', 'búnker': 'bunker',
+      'puerta': 'door', 'puertas': 'door',
+      'arma': 'gun', 'armas': 'gun', 'weapon': 'gun',
+      'personaje': 'character', 'personajes': 'character', 'soldier': 'soldier',
+      'arbol': 'tree', 'arboles': 'tree', 'árbol': 'tree', 'árboles': 'tree', 'naturaleza': 'nature', 'bosque': 'tree'
+    };
+
+    function translateQueryToEnglish(query) {
+      const lower = query.trim().toLowerCase();
+      for (const [es, en] of Object.entries(translationDict)) {
+        if (lower.includes(es)) return en;
+      }
+      return lower;
+    }
+
+    async function searchGodUniversalModels(categoryFilter = null) {
       const resultsContainer = document.getElementById("god-cloud-results");
+      const queryInput = document.getElementById("god-universal-query");
+      let searchKeyword = categoryFilter || (queryInput ? queryInput.value.trim() : "");
+      searchKeyword = translateQueryToEnglish(searchKeyword);
+
       resultsContainer.innerHTML = `
         <div class="space-y-2">
-          <input id="god-cloud-filter-input" type="text" placeholder="Filtrar modelos .glb encontrados..." oninput="filterGodCloudList()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500" />
-          <div id="god-cloud-items-list" class="space-y-2">
-            <p class="text-xs text-cyan-400 text-center py-4">Escaneando repositorios en paralelo con Promise.allSettled...</p>
+          <div class="grid grid-cols-3 gap-1 text-[11px] font-semibold pb-1">
+            <button onclick="searchGodUniversalModels('island')" class="py-1.5 px-2 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 transition">🏝️ Islas</button>
+            <button onclick="searchGodUniversalModels('bunker')" class="py-1.5 px-2 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 transition">🏰 Búnker</button>
+            <button onclick="searchGodUniversalModels('door')" class="py-1.5 px-2 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 transition">🚪 Puertas</button>
+            <button onclick="searchGodUniversalModels('gun')" class="py-1.5 px-2 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 transition">🔫 Armas</button>
+            <button onclick="searchGodUniversalModels('character')" class="py-1.5 px-2 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 transition">🧑 Personajes</button>
+            <button onclick="searchGodUniversalModels('tree')" class="py-1.5 px-2 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 transition">🌲 Naturaleza</button>
           </div>
+
+          <input id="god-cloud-filter-input" type="text" value="${categoryFilter || ''}" placeholder="Filtrar modelos .glb encontrados..." oninput="filterGodCloudList()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500" />
+          <div id="god-cloud-items-list" class="space-y-2">
+            <p class="text-xs text-cyan-400 text-center py-4">Buscando y filtrando repositorios en paralelo...</p>
+          </div>
+          <div id="god-cloud-pagination" class="flex items-center justify-between pt-2 text-xs"></div>
         </div>
       `;
 
@@ -1645,6 +1694,11 @@
           const repoFiles = [];
           for (const item of data.tree) {
             if (item.type === 'blob' && (item.path.endsWith('.glb') || item.path.endsWith('.gltf'))) {
+              const fileName = item.path.split('/').pop().toLowerCase();
+              if (searchKeyword && !fileName.includes(searchKeyword) && !item.path.toLowerCase().includes(searchKeyword)) {
+                continue;
+              }
+
               let fileSizeMb = 2.5;
               try {
                 if (item.url) {
@@ -1680,20 +1734,28 @@
       });
 
       window.allScannedGodModels.sort((a, b) => a.sizeMb - b.sizeMb);
+      godCloudCurrentPage = 1;
       renderGodCloudListUI(window.allScannedGodModels);
     }
 
     function renderGodCloudListUI(models) {
       const listDiv = document.getElementById("god-cloud-items-list");
+      const paginationDiv = document.getElementById("god-cloud-pagination");
       if (!listDiv) return;
 
       if (models.length === 0) {
-        listDiv.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No se encontraron archivos .glb en los repositorios.</p>`;
+        listDiv.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No se encontraron archivos .glb que coincidan con la búsqueda.</p>`;
+        if (paginationDiv) paginationDiv.innerHTML = "";
         return;
       }
 
+      const totalPages = Math.ceil(models.length / godCloudPageSize);
+      if (godCloudCurrentPage > totalPages) godCloudCurrentPage = totalPages;
+      const startIndex = (godCloudCurrentPage - 1) * godCloudPageSize;
+      const currentModels = models.slice(startIndex, startIndex + godCloudPageSize);
+
       listDiv.innerHTML = "";
-      models.forEach(item => {
+      currentModels.forEach(item => {
         let badgeColor = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
         let badgeText = '🟢 Móvil Óptimo (< 5 MB)';
         if (item.sizeMb >= 5 && item.sizeMb <= 15) {
@@ -1713,23 +1775,37 @@
               <div class="text-[10px] text-slate-400 truncate">${item.repo} | ${item.sizeMb.toFixed(1)} MB</div>
               <span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-semibold border ${badgeColor}">${badgeText}</span>
             </div>
-            <button class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition shrink-0">Colocar</button>
+            <button class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition shrink-0">Insertar en Escena</button>
           </div>
-          <div class="w-full h-32 bg-slate-950 rounded-lg overflow-hidden border border-slate-800 relative flex items-center justify-center">
+          <div class="w-full h-28 bg-slate-950 rounded-lg overflow-hidden border border-slate-800 relative flex items-center justify-center">
             <model-viewer src="${item.url}" camera-controls auto-rotate shadow-intensity="1" style="width:100%; height:100%; background:#020617;"></model-viewer>
           </div>
         `;
         card.querySelector("button").onclick = () => {
           selectGlbModel(item.url, item.name);
-          addMsg(`📦 Modelo "${item.name}" seleccionado desde GitHub (${item.repo}).`);
+          addMsg(`📦 Modelo "${item.name}" seleccionado e insertado en la escena.`);
         };
         listDiv.appendChild(card);
       });
+
+      if (paginationDiv) {
+        paginationDiv.innerHTML = `
+          <button onclick="changeGodCloudPage(-1)" ${godCloudCurrentPage === 1 ? 'disabled class="opacity-40 cursor-not-allowed px-2.5 py-1 rounded bg-slate-800 text-slate-400"' : 'class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white"'}>&larr; Anterior</button>
+          <span class="text-slate-400">Página ${godCloudCurrentPage} de ${totalPages}</span>
+          <button onclick="changeGodCloudPage(1)" ${godCloudCurrentPage === totalPages ? 'disabled class="opacity-40 cursor-not-allowed px-2.5 py-1 rounded bg-slate-800 text-slate-400"' : 'class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white"'}>Siguiente &rarr;</button>
+        `;
+      }
+    }
+
+    function changeGodCloudPage(direction) {
+      godCloudCurrentPage += direction;
+      renderGodCloudListUI(window.allScannedGodModels || []);
     }
 
     function filterGodCloudList() {
       const query = document.getElementById("god-cloud-filter-input").value.toLowerCase();
       const filtered = (window.allScannedGodModels || []).filter(m => m.name.toLowerCase().includes(query) || m.repo.toLowerCase().includes(query));
+      godCloudCurrentPage = 1;
       renderGodCloudListUI(filtered);
     }
 
@@ -1768,11 +1844,9 @@ REGLAS ESTRICTAS DE CÓDIGO:
         const dynamicBuilder = new Function('THREE', 'group', cleanJs);
         dynamicBuilder(window.THREE, group);
 
-        // Posicionar en el centro de la cuadrícula
         group.position.set(0, 0, 0);
         addGodPiece(`IA: ${query}`, group);
 
-        // Actualizar menú flotante y asegurar botón de guardado en biblioteca
         const toolbar = document.getElementById("god-floating-toolbar");
         if (toolbar && !toolbar.querySelector('#btn-save-lib-custom')) {
           const saveLibBtn = document.createElement("button");
@@ -1785,7 +1859,6 @@ REGLAS ESTRICTAS DE CÓDIGO:
 
         addMsg(`✨ ¡"${query}" fabricado, ensamblado e integrado con éxito en la escena 3D!`);
       } catch (err) {
-        // Respaldo procedural avanzado si falla la API
         const group = new THREE.Group();
         const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
         const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.6, 3, 8), trunkMat);
@@ -1803,7 +1876,6 @@ REGLAS ESTRICTAS DE CÓDIGO:
       }
     }
 
-    // TRANSFORMACIÓN Y EXPORTACIÓN
     function moveSelectedGodPiece(dir) {
       if (!selectedGodPiece || !selectedGodPiece.mesh) return;
       const step = 0.5;
@@ -2001,17 +2073,6 @@ REGLAS ESTRICTAS DE CÓDIGO:
       if (btnShow) btnShow.classList.toggle("hidden", !isHidden);
     }
 
-    function toggleGodTopBar() {
-      const tools = document.getElementById("god-top-tools");
-      const actions = document.getElementById("god-top-actions");
-      const btn = document.getElementById("btn-toggle-god-bar");
-      const isHidden = tools.classList.toggle("hidden");
-      actions.classList.toggle("hidden", isHidden);
-      if (btn) {
-        btn.textContent = isHidden ? "▼ Mostrar Barra" : "▲ Minimizar";
-      }
-    }
-
     let isGodMaximized = false;
     function setGodCanvasSize(size) {
       const wrap = document.getElementById("god-canvas-wrap");
@@ -2097,7 +2158,6 @@ REGLAS ESTRICTAS DE CÓDIGO:
       const appName = document.getElementById("brand-app-name").value.trim() || "LG Studio App";
       const zip = new JSZip();
 
-      // Inyectar etiquetas de PWA y nombre en el HTML si es posible
       let finalHtml = currentCode;
       if (finalHtml.includes("</head>")) {
         const metaTags = `\n  <title>${appName}</title>\n  <link rel="manifest" href="./manifest.json">\n  <meta name="theme-color" content="#06b6d4">\n`;
@@ -2148,9 +2208,7 @@ REGLAS ESTRICTAS DE CÓDIGO:
       closeBrandModal();
       addMsg("📄 Archivo index.html descargado con éxito.");
     }
-    // -------------------------------------
 
-    // --- MODO SELECCIÓN DE ELEMENTOS DE INTERFAZ ---
     let isElementPickerActive = false;
 
     function toggleElementPicker() {
@@ -2216,7 +2274,7 @@ REGLAS ESTRICTAS DE CÓDIGO:
 
         if (document.exitFullscreen && document.fullscreenElement) {
           document.exitFullscreen().catch(err => console.log(err));
-        } else if (document.webkitExitFullscreen && document.webkitFullscreenElement) {
+        } else if (document.webkitExitFullscreen && document.webkitExitFullscreenElement) {
           document.webkitExitFullscreen();
         }
       }
@@ -2804,7 +2862,6 @@ root.mainloop()`;
 </head>
 <body class="bg-slate-950 text-white min-h-screen flex flex-col items-center justify-center p-6 font-sans">
   <div class="text-center space-y-4">
-    <!-- Trébol de 5 hojas rojo brillante -->
     <div class="inline-block animate-pulse">
       <svg class="w-20 h-20 mx-auto text-red-500 drop-shadow-[0_0_15px_rgba(239,68,68,0.8)]" viewBox="0 0 24 24" fill="currentColor">
         <path d="M12 2C10.5 2 9.5 3.5 10 5C8.5 4.5 7 5.5 7 7C5.5 7 4.5 8.5 5 10C3.5 10.5 3.5 12.5 5 13C4.5 14.5 5.5 16 7 16C7 17.5 8.5 18.5 10 18C9.5 19.5 10.5 21 12 21C13.5 21 14.5 19.5 14 18C15.5 18.5 17 17.5 17 16C18.5 16 19.5 14.5 19 13C20.5 12.5 20.5 10.5 19 10C19.5 8.5 18.5 7 17 7C17 5.5 15.5 4.5 14 5C14.5 3.5 13.5 2 12 2M12 11A1 1 0 0113 12A1 1 0 0112 13A1 1 0 0111 12A1 1 0 0112 11Z"/>
