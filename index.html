@@ -486,9 +486,12 @@
 
           <!-- Pestaña 3: Resultados de Búsqueda Cloud -->
           <div id="gtab-content-cloud" class="hidden space-y-2 flex-1 flex flex-col">
-            <div class="font-bold text-cyan-400 text-xs border-b border-slate-800 pb-1">☁️ Resultados Nube & GitHub</div>
+            <div class="font-bold text-cyan-400 text-xs border-b border-slate-800 pb-1 flex items-center justify-between">
+              <span>☁️ Resultados Nube & GitHub</span>
+              <button onclick="searchGodUniversalModels()" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-semibold transition">🔄 Cargar Mis Modelos</button>
+            </div>
             <div id="god-cloud-results" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[200px]">
-              <p class="text-xs text-slate-400 text-center py-6">Usa el buscador superior para encontrar modelos .glb al instante.</p>
+              <p class="text-xs text-slate-400 text-center py-6">Haz clic en "🔄 Cargar Mis Modelos" o escribe en el buscador para listar tus archivos .glb / .gltf de GitHub.</p>
             </div>
           </div>
 
@@ -1356,68 +1359,87 @@
     }
 
     // BUSCADOR EN NUBE Y FABRICACIÓN CON IA
+    let cachedCloudModels = [];
+
     async function searchGodUniversalModels() {
       const queryInput = document.getElementById("god-universal-query");
-      const queryEs = queryInput ? queryInput.value.trim() : "ciudad";
+      const queryEs = queryInput ? queryInput.value.trim().toLowerCase() : "";
       const resultsContainer = document.getElementById("god-cloud-results");
 
-      if (!queryEs) return;
+      if (cachedCloudModels.length === 0) {
+        resultsContainer.innerHTML = `<p class="text-xs text-cyan-400 text-center py-6">Escaneando repositorios GitHub (paquete-1 y mis-modelos-3d)...</p>`;
+        const reposToScan = [
+          { owner: "taiguan71522", repo: "paquete-1" },
+          { owner: "taiguan71522", repo: "mis-modelos-3d" }
+        ];
 
-      resultsContainer.innerHTML = `<p class="text-xs text-cyan-400 text-center py-6">Buscando en GitHub y catálogos públicos para "${queryEs}"...</p>`;
-
-      try {
-        let queryEn = queryEs;
-        try {
-          const transRes = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(queryEs)}&langpair=es|en`);
-          const transData = await transRes.json();
-          if (transData?.responseData?.translatedText) queryEn = transData.responseData.translatedText;
-        } catch (e) {}
-
-        const results = [];
         const token = localStorage.getItem("lg_gh_token");
-        if (token) {
+        const headers = token ? { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' } : { 'Accept': 'application/vnd.github+json' };
+
+        for (const r of reposToScan) {
+          let branch = "main";
           try {
-            const headers = { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' };
-            const res = await fetch(`https://api.github.com/repos/taiguan71522/mis-modelos-3d/git/trees/main?recursive=1`, { headers });
+            let res = await fetch(`https://api.github.com/repos/${r.owner}/${r.repo}/git/trees/${branch}?recursive=1`, { headers });
+            if (!res.ok) {
+              branch = "master";
+              res = await fetch(`https://api.github.com/repos/${r.owner}/${r.repo}/git/trees/${branch}?recursive=1`, { headers });
+            }
             if (res.ok) {
               const data = await res.json();
               if (data.tree) {
-                data.tree.filter(i => i.type === 'blob' && (i.path.endsWith('.glb') || i.path.endsWith('.gltf'))).forEach(f => {
-                  results.push({ name: f.path, url: `https://raw.githubusercontent.com/taiguan71522/mis-modelos-3d/main/${f.path}`, source: 'GitHub' });
+                data.tree.filter(i => i.type === 'blob' && (i.path.toLowerCase().endsWith('.glb') || i.path.toLowerCase().endsWith('.gltf'))).forEach(f => {
+                  const encodedPath = f.path.split('/').map(p => encodeURIComponent(p)).join('/');
+                  cachedCloudModels.push({
+                    name: f.path.split('/').pop(),
+                    path: f.path,
+                    repo: r.repo,
+                    url: `https://raw.githubusercontent.com/${r.owner}/${r.repo}/${branch}/${encodedPath}`,
+                    source: `GitHub (${r.repo})`
+                  });
                 });
               }
             }
-          } catch (e) {}
+          } catch (e) {
+            console.error(`Error escaneando ${r.repo}:`, e);
+          }
         }
 
-        results.push(
-          { name: "Soldado Táctico", url: "https://threejs.org/examples/models/gltf/Soldier.glb", source: "Three.js Base" },
-          { name: "Auto Deportivo", url: "https://threejs.org/examples/models/gltf/ferrari.glb", source: "Three.js Base" },
-          { name: "Robot Expresivo", url: "https://threejs.org/examples/models/gltf/RobotExpressive/RobotExpressive.glb", source: "Three.js Base" }
+        // Añadir modelos base de respaldo
+        cachedCloudModels.push(
+          { name: "Soldier.glb", path: "Soldier.glb", repo: "threejs", url: "https://threejs.org/examples/models/gltf/Soldier.glb", source: "Three.js Base" },
+          { name: "ferrari.glb", path: "ferrari.glb", repo: "threejs", url: "https://threejs.org/examples/models/gltf/ferrari.glb", source: "Three.js Base" },
+          { name: "RobotExpressive.glb", path: "RobotExpressive.glb", repo: "threejs", url: "https://threejs.org/examples/models/gltf/RobotExpressive/RobotExpressive.glb", source: "Three.js Base" }
         );
-
-        resultsContainer.innerHTML = `<div class="grid grid-cols-2 gap-2"></div>`;
-        const grid = resultsContainer.querySelector('.grid');
-
-        results.forEach(item => {
-          const card = document.createElement("div");
-          card.className = "bg-slate-900 border border-slate-800 hover:border-cyan-500 rounded-xl p-2 flex flex-col justify-between space-y-2 transition group cursor-pointer";
-          card.innerHTML = `
-            <div>
-              <div class="font-bold text-white text-xs truncate group-hover:text-cyan-400">📦 ${item.name}</div>
-              <div class="text-[10px] text-slate-400">${item.source}</div>
-            </div>
-            <button class="w-full py-1 rounded bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 hover:text-white font-semibold text-[11px] transition">Colocar</button>
-          `;
-          card.onclick = () => {
-            addGodPiece('glb', null);
-            addMsg(`📦 Modelo "${item.name}" colocado en el estudio.`);
-          };
-          grid.appendChild(card);
-        });
-      } catch (err) {
-        resultsContainer.innerHTML = `<p class="text-xs text-red-400 text-center py-6">Error en búsqueda: ${err.message}</p>`;
       }
+
+      const filtered = queryEs 
+        ? cachedCloudModels.filter(m => m.name.toLowerCase().includes(queryEs) || m.repo.toLowerCase().includes(queryEs))
+        : cachedCloudModels;
+
+      if (filtered.length === 0) {
+        resultsContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No se encontraron modelos .glb o .gltf para "${queryEs}". Comprueba que los repositorios públicos contengan archivos 3D válidos.</p>`;
+        return;
+      }
+
+      resultsContainer.innerHTML = `<div class="grid grid-cols-2 gap-2"></div>`;
+      const grid = resultsContainer.querySelector('.grid');
+
+      filtered.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "bg-slate-900 border border-slate-800 hover:border-cyan-500 rounded-xl p-2 flex flex-col justify-between space-y-2 transition group cursor-pointer";
+        card.innerHTML = `
+          <div>
+            <div class="font-bold text-white text-xs truncate group-hover:text-cyan-400" title="${item.name}">📦 ${item.name}</div>
+            <div class="text-[10px] text-slate-400 truncate">${item.source}</div>
+          </div>
+          <button class="w-full py-1 rounded bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 hover:text-white font-semibold text-[11px] transition">➕ Colocar</button>
+        `;
+        card.querySelector("button").onclick = () => {
+          closeConstructorModal();
+          selectGlbModel(item.url, item.name);
+        };
+        grid.appendChild(card);
+      });
     }
 
     async function fabricateGodModelWithAi() {
