@@ -448,57 +448,9 @@
             <button onclick="switchGodTab('library')" id="gtab-btn-library" class="py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">⭐ Bibl.</button>
           </div>
 
-          <!-- Pestaña 1: Módulos Estructurales con Sub-variantes -->
+          <!-- Pestaña 1: Módulos Estructurales Vacía -->
           <div id="gtab-content-build" class="space-y-3">
-            <div class="font-bold text-indigo-400 text-xs border-b border-slate-800 pb-1">Módulos Constructivos con Variantes</div>
-            
-            <!-- Categoría Puertas -->
-            <div class="space-y-1">
-              <div class="font-semibold text-slate-300 flex items-center justify-between">
-                <span>🚪 Puertas & Entradas</span>
-              </div>
-              <div class="grid grid-cols-1 gap-1 pl-1">
-                <button onclick="addGodPieceVariant('puerta', 'bunker')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🛡️ Puerta blindada de búnker</button>
-                <button onclick="addGodPieceVariant('puerta', 'madera')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🚪 Puerta de madera</button>
-                <button onclick="addGodPieceVariant('puerta', 'cristal_doble')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🪟 Puerta doble de cristal</button>
-                <button onclick="addGodPieceVariant('puerta', 'industrial')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🏗️ Portón industrial</button>
-                <button onclick="addGodPieceVariant('puerta', 'reja')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🚧 Reja metálica</button>
-              </div>
-            </div>
-
-            <!-- Categoría Pisos / Losas -->
-            <div class="space-y-1">
-              <div class="font-semibold text-slate-300">🟫 Pisos y Losas</div>
-              <div class="grid grid-cols-1 gap-1 pl-1">
-                <button onclick="addGodPieceVariant('suelo', 'concreto')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">⬛ Losa de concreto industrial</button>
-                <button onclick="addGodPieceVariant('suelo', 'ceramica')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🟫 Losa de cerámica</button>
-                <button onclick="addGodPieceVariant('suelo', 'rejilla')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🔲 Rejilla metálica</button>
-                <button onclick="addGodPieceVariant('suelo', 'madera')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🪵 Madera</button>
-                <button onclick="addGodPieceVariant('suelo', 'asfalto')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🛣️ Asfalto</button>
-              </div>
-            </div>
-
-            <!-- Categoría Muros -->
-            <div class="space-y-1">
-              <div class="font-semibold text-slate-300">🧱 Muros y Tabiques</div>
-              <div class="grid grid-cols-1 gap-1 pl-1">
-                <button onclick="addGodPieceVariant('muro', 'concreto_reforzado')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🧱 Muro de concreto reforzado</button>
-                <button onclick="addGodPieceVariant('muro', 'ladrillo')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🧱 Ladrillo</button>
-                <button onclick="addGodPieceVariant('muro', 'panel_metalico')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🔲 Panel metálico</button>
-                <button onclick="addGodPieceVariant('muro', 'agrietado')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">⚡ Muro agrietado</button>
-                <button onclick="addGodPieceVariant('muro', 'cristalera')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🪟 Cristalera</button>
-              </div>
-            </div>
-
-            <!-- Categoría Escaleras y Techos -->
-            <div class="space-y-1">
-              <div class="font-semibold text-slate-300">🪜 Escaleras y Techos</div>
-              <div class="grid grid-cols-1 gap-1 pl-1">
-                <button onclick="addGodPieceVariant('escalera', 'metalica')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🪜 Escalera metálica</button>
-                <button onclick="addGodPieceVariant('escalera', 'concreto')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🏛️ Escalera de concreto</button>
-                <button onclick="addGodPieceVariant('techo', 'tuberia')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🔧 Techo industrial con tuberías</button>
-              </div>
-            </div>
+            <div class="text-xs text-slate-400 text-center py-6 italic">Panel estructural limpio y optimizado.</div>
           </div>
 
           <!-- Pestaña 2: Vida Artificial (Profesiones, Vehículos, Animales) -->
