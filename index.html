@@ -448,10 +448,21 @@
             <button onclick="switchGodTab('library')" id="gtab-btn-library" class="py-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition">⭐ Bibl.</button>
           </div>
 
-          <!-- Pestaña 1: Módulos Estructurales con Sub-variantes Cómodas -->
+          <!-- Pestaña 1: Módulos Estructurales y Herramientas de Excavación de Terreno -->
           <div id="gtab-content-build" class="space-y-3.5">
-            <div class="font-bold text-indigo-400 text-xs border-b border-slate-800 pb-1.5">Módulos Constructivos con Variantes</div>
+            <div class="font-bold text-indigo-400 text-xs border-b border-slate-800 pb-1.5">Herramientas de Esculpido y Túneles</div>
             
+            <!-- Herramientas de Excavación -->
+            <div class="space-y-1.5 bg-slate-950 border border-slate-800 p-2.5 rounded-xl">
+              <div class="font-semibold text-cyan-400 text-xs mb-1">⛰️ Pincel de Terreno y Túneles</div>
+              <div class="grid grid-cols-1 gap-1.5">
+                <button id="btn-brush-excavar" onclick="setTerrainBrushMode('excavar')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🕳️ Hoyar / Excavar Tierra (Túneles)</button>
+                <button id="btn-brush-elevar" onclick="setTerrainBrushMode('elevar')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">⛰️ Elevar Montaña</button>
+                <button id="btn-brush-aplanar" onclick="setTerrainBrushMode('aplanar')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">📏 Aplanar Terreno</button>
+                <button onclick="setTerrainBrushMode('none')" class="py-1.5 px-2 rounded-lg bg-slate-900 text-slate-400 text-center font-semibold transition text-xs">✕ Desactivar Pincel</button>
+              </div>
+            </div>
+
             <!-- Categoría Puertas -->
             <div class="space-y-1.5">
               <div class="font-semibold text-slate-300 flex items-center justify-between">
@@ -461,20 +472,6 @@
                 <button onclick="addGodPieceVariant('puerta', 'bunker')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🛡️ Puerta blindada de búnker</button>
                 <button onclick="addGodPieceVariant('puerta', 'madera')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🚪 Puerta de madera</button>
                 <button onclick="addGodPieceVariant('puerta', 'cristal_doble')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🪟 Puerta doble de cristal</button>
-                <button onclick="addGodPieceVariant('puerta', 'industrial')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🏗️ Portón industrial</button>
-                <button onclick="addGodPieceVariant('puerta', 'reja')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🚧 Reja metálica</button>
-              </div>
-            </div>
-
-            <!-- Categoría Pisos / Losas -->
-            <div class="space-y-1.5">
-              <div class="font-semibold text-slate-300">🟫 Pisos y Losas</div>
-              <div class="grid grid-cols-1 gap-1.5 pl-1">
-                <button onclick="addGodPieceVariant('suelo', 'concreto')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">⬛ Losa de concreto industrial</button>
-                <button onclick="addGodPieceVariant('suelo', 'ceramica')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🟫 Losa de cerámica</button>
-                <button onclick="addGodPieceVariant('suelo', 'rejilla')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🔲 Rejilla metálica</button>
-                <button onclick="addGodPieceVariant('suelo', 'madera')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🪵 Madera</button>
-                <button onclick="addGodPieceVariant('suelo', 'asfalto')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🛣️ Asfalto</button>
               </div>
             </div>
 
@@ -484,19 +481,6 @@
               <div class="grid grid-cols-1 gap-1.5 pl-1">
                 <button onclick="addGodPieceVariant('muro', 'concreto_reforzado')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🧱 Muro de concreto reforzado</button>
                 <button onclick="addGodPieceVariant('muro', 'ladrillo')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🧱 Ladrillo</button>
-                <button onclick="addGodPieceVariant('muro', 'panel_metalico')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🔲 Panel metálico</button>
-                <button onclick="addGodPieceVariant('muro', 'agrietado')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">⚡ Muro agrietado</button>
-                <button onclick="addGodPieceVariant('muro', 'cristalera')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🪟 Cristalera</button>
-              </div>
-            </div>
-
-            <!-- Categoría Escaleras y Techos -->
-            <div class="space-y-1.5">
-              <div class="font-semibold text-slate-300">🪜 Escaleras y Techos</div>
-              <div class="grid grid-cols-1 gap-1.5 pl-1">
-                <button onclick="addGodPieceVariant('escalera', 'metalica')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🪜 Escalera metálica</button>
-                <button onclick="addGodPieceVariant('escalera', 'concreto')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🏛️ Escalera de concreto</button>
-                <button onclick="addGodPieceVariant('techo', 'tuberia')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🔧 Techo industrial con tuberías</button>
               </div>
             </div>
           </div>
@@ -855,6 +839,59 @@
     let isStretchingPiece = false;
     let stretchStartPos = { x: 0, y: 0 };
     let stretchOriginalScale = { x: 1, y: 1, z: 1 };
+    
+    // Variables para esculpido, excavación y pincel de terreno
+    let terrainBrushMode = 'none'; // 'none', 'excavar', 'elevar', 'aplanar'
+    let terrainBrushSize = 5;
+    let terrainBrushStrength = 0.5;
+    let terrainMesh = null;
+    let terrainGeometry = null;
+    let brushCursorMesh = null;
+    let isSculptingTerrain = false;
+
+    // Generador de texturas procedurales fotorrealistas (Canvas 512x512)
+    function generateProceduralTexture(type) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      if (type === 'cesped') {
+        ctx.fillStyle = '#15803d';
+        ctx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 30000; i++) {
+          ctx.fillStyle = Math.random() > 0.5 ? '#16a34a' : '#14532d';
+          ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 6);
+        }
+      } else if (type === 'tierra') {
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 40000; i++) {
+          ctx.fillStyle = Math.random() > 0.5 ? '#451a03' : '#92400e';
+          ctx.fillRect(Math.random() * 512, Math.random() * 512, 3, 3);
+        }
+      } else if (type === 'arena') {
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 25000; i++) {
+          ctx.fillStyle = '#eab308';
+          ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+        }
+      } else if (type === 'roca') {
+        ctx.fillStyle = '#57534e';
+        ctx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 50000; i++) {
+          ctx.fillStyle = Math.random() > 0.5 ? '#292524' : '#78716c';
+          ctx.fillRect(Math.random() * 512, Math.random() * 512, 4, 4);
+        }
+      }
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.wrapS = THREE.RepeatWrapping;
+      texture.wrapT = THREE.RepeatWrapping;
+      texture.repeat.set(16, 16);
+      return texture;
+    }
 
     window.handleGodSmartSearchInput = function() {
       const queryInput = document.getElementById("god-universal-query");
@@ -868,6 +905,7 @@
       }
 
       const options = [
+        { label: `🏝️ Generar Isla con Meseta Plana (35x35m) y Mar`, action: () => generateGodBiom('isla') },
         { label: `🔍 Buscar "${val}" en Catálogo Cloud`, action: () => searchGodUniversalModels() },
         { label: `🏔️ Generar Bioma: Montaña nevada`, action: () => generateGodBiom('mountain') },
         { label: `🏙️ Generar Manzana de Ciudad`, action: () => generateGodBiom('city') },
@@ -973,9 +1011,25 @@
       godSunLight.position.set(40, 80, 40);
       godScene.add(godSunLight);
 
+      // Configurar sombras y renderizador fotorrealista avanzado
+      godRenderer.shadowMap.enabled = true;
+      godRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      godRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+      godRenderer.toneMappingExposure = 1.1;
+      godScene.fog = new THREE.FogExp2(0xbae6fd, 0.008);
+
       const grid = new THREE.GridHelper(300, 300, 0x0284c7, 0x94a3b8);
-      grid.position.y = 0.01;
+      grid.position.y = 0.02;
       godScene.add(grid);
+
+      // Crear cursor circular de pincel para esculpido y excavación
+      const brushCursorGeo = new THREE.RingGeometry(1, 1.1, 32);
+      const brushCursorMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.8 });
+      brushCursorMesh = new THREE.Mesh(brushCursorGeo, brushCursorMat);
+      brushCursorMesh.rotation.x = -Math.PI / 2;
+      brushCursorMesh.position.y = 0.1;
+      brushCursorMesh.visible = false;
+      godScene.add(brushCursorMesh);
 
       changeGodBaseTerrain();
 
@@ -988,6 +1042,16 @@
         mouse.y = -((e.clientY - rect.top) / wrap.clientHeight) * 2 + 1;
 
         raycaster.setFromCamera(mouse, godCamera);
+
+        if (terrainBrushMode !== 'none' && terrainMesh) {
+          const intersectsTerrain = raycaster.intersectObject(terrainMesh);
+          if (intersectsTerrain.length > 0) {
+            isSculptingTerrain = true;
+            applyTerrainSculpt(intersectsTerrain[0].point);
+            return;
+          }
+        }
+
         const meshes = godPieces.map(p => p.mesh).filter(Boolean);
         const intersects = raycaster.intersectObjects(meshes, true);
 
@@ -1006,6 +1070,46 @@
             }
           }
         }
+      });
+
+      wrap.addEventListener("mousemove", (e) => {
+        const rect = wrap.getBoundingClientRect();
+        mouse.x = ((e.clientX - rect.left) / wrap.clientWidth) * 2 - 1;
+        mouse.y = -((e.clientY - rect.top) / wrap.clientHeight) * 2 + 1;
+
+        raycaster.setFromCamera(mouse, godCamera);
+
+        if (terrainMesh) {
+          const intersectsTerrain = raycaster.intersectObject(terrainMesh);
+          if (intersectsTerrain.length > 0) {
+            const p = intersectsTerrain[0].point;
+            if (brushCursorMesh && terrainBrushMode !== 'none') {
+              brushCursorMesh.visible = true;
+              brushCursorMesh.position.set(p.x, p.y + 0.1, p.z);
+              brushCursorMesh.scale.set(terrainBrushSize, terrainBrushSize, 1);
+            } else if (brushCursorMesh) {
+              brushCursorMesh.visible = false;
+            }
+
+            if (isSculptingTerrain && terrainBrushMode !== 'none') {
+              applyTerrainSculpt(p);
+            }
+          }
+        }
+
+        if (isStretchingPiece && selectedGodPiece && selectedGodPiece.mesh) {
+          const dx = e.clientX - stretchStartPos.x;
+          const dy = e.clientY - stretchStartPos.y;
+          const newScaleX = Math.max(0.5, stretchOriginalScale.x + dx * 0.05);
+          const newScaleZ = Math.max(0.5, stretchOriginalScale.z + dy * 0.05);
+          selectedGodPiece.mesh.scale.set(newScaleX, selectedGodPiece.mesh.scale.y, newScaleZ);
+          document.getElementById("god-piece-coords").textContent = `Escala -> X:${newScaleX.toFixed(1)}m Z:${newScaleZ.toFixed(1)}m`;
+        }
+      });
+
+      wrap.addEventListener("mouseup", () => {
+        isStretchingPiece = false;
+        isSculptingTerrain = false;
       });
 
       wrap.addEventListener("mousemove", (e) => {
@@ -1052,13 +1156,17 @@
     function changeGodBaseTerrain() {
       if (!window.THREE || !godScene) return;
       if (godBaseMesh) godScene.remove(godBaseMesh);
+      if (terrainMesh) {
+        godScene.remove(terrainMesh);
+        terrainMesh = null;
+        terrainGeometry = null;
+      }
 
       const typeSelect = document.getElementById("god-base-terrain-select");
-      const sizeSelect = document.getElementById("god-base-size-select");
-      if (!typeSelect || !sizeSelect) return;
+      if (!typeSelect) return;
 
       const type = typeSelect.value;
-      const size = parseInt(sizeSelect.value) || 150;
+      const size = 150;
 
       if (type === 'vacio') {
         godBaseMesh = null;
@@ -1066,18 +1174,74 @@
         return;
       }
 
-      let color = 0x334155;
-      if (type === 'verde') color = 0x15803d;
-      else if (type === 'asfalto') color = 0x1e293b;
-      else if (type === 'rocoso') color = 0x78716c;
+      let textureType = 'cesped';
+      if (type === 'concreto') textureType = 'roca';
+      else if (type === 'asfalto') textureType = 'roca';
+      else if (type === 'rocoso') textureType = 'roca';
 
-      const geo = new THREE.PlaneGeometry(size, size);
-      const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.9 });
-      godBaseMesh = new THREE.Mesh(geo, mat);
-      godBaseMesh.rotation.x = -Math.PI / 2;
-      godBaseMesh.position.y = -0.05;
-      godScene.add(godBaseMesh);
-      addMsg(`🧱 Base cambiada a: ${type.toUpperCase()} (${size}x${size}m).`);
+      const mapTex = generateProceduralTexture(textureType);
+      const roughnessTex = generateProceduralTexture('tierra');
+
+      terrainGeometry = new THREE.PlaneGeometry(size, size, 128, 128);
+      const mat = new THREE.MeshStandardMaterial({
+        map: mapTex,
+        roughnessMap: roughnessTex,
+        roughness: 0.85,
+        metalness: 0.05,
+        flatShading: false
+      });
+
+      terrainMesh = new THREE.Mesh(terrainGeometry, mat);
+      terrainMesh.rotation.x = -Math.PI / 2;
+      terrainMesh.position.y = 0;
+      terrainMesh.receiveShadow = true;
+      terrainMesh.castShadow = true;
+      godScene.add(terrainMesh);
+      godBaseMesh = terrainMesh;
+
+      addMsg(`🧱 Terreno fotorrealista de alta densidad inicializado (${type.toUpperCase()}). Ya puedes usar las herramientas de excavación y esculpido.`);
+    }
+
+    // Funciones de esculpido y excavación de tierra para túneles y búnkeres
+    window.setTerrainBrushMode = function(mode) {
+      terrainBrushMode = mode;
+      const modes = ['excavar', 'elevar', 'aplanar'];
+      modes.forEach(m => {
+        const btn = document.getElementById(`btn-brush-${m}`);
+        if (btn) {
+          btn.className = m === mode 
+            ? "py-2 px-2.5 rounded-xl bg-cyan-600 text-white font-bold transition text-xs md:text-[13px]" 
+            : "py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 transition text-xs md:text-[13px]";
+        }
+      });
+      addMsg(`🛠️ Pincel de terreno activado: ${mode.toUpperCase()}. Haz clic y arrastra sobre el suelo.`);
+    };
+
+    function applyTerrainSculpt(centerPoint) {
+      if (!terrainGeometry) return;
+      const posAttr = terrainGeometry.attributes.position;
+      const vertex = new THREE.Vector3();
+
+      for (let i = 0; i < posAttr.count; i++) {
+        vertex.fromBufferAttribute(posAttr, i);
+        // Transformar a coordenadas del mundo
+        const worldPos = vertex.clone().applyMatrix4(terrainMesh.matrixWorld);
+        const dist = Math.sqrt(Math.pow(worldPos.x - centerPoint.x, 2) + Math.pow(worldPos.z - centerPoint.z, 2));
+
+        if (dist < terrainBrushSize) {
+          const falloff = Math.cos((dist / terrainBrushSize) * (Math.PI / 2)) * terrainBrushStrength;
+          if (terrainBrushMode === 'excavar') {
+            vertex.z -= falloff; // En geometría Plane rotada -90°, Z local corresponde a la altura vertical en el mundo
+          } else if (terrainBrushMode === 'elevar') {
+            vertex.z += falloff;
+          } else if (terrainBrushMode === 'aplanar') {
+            vertex.z = THREE.MathUtils.lerp(vertex.z, 0, 0.1);
+          }
+          posAttr.setXYZ(i, vertex.x, vertex.y, vertex.z);
+        }
+      }
+      posAttr.needsUpdate = true;
+      terrainGeometry.computeVertexNormals();
     }
 
     window.addGodPieceVariant = function(category, variant) {
@@ -1384,14 +1548,57 @@
         godScene.add(water);
         godPieces.push({ type: 'Océano', mesh: water });
         addMsg("🌊 Océano generado.");
-      } else if (biomType === 'mountain') {
-        const mGeo = new THREE.ConeGeometry(12, 16, 8);
-        const mMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.9 });
-        const m = new THREE.Mesh(mGeo, mMat);
-        m.position.set(15, 8, -15);
-        godScene.add(m);
-        godPieces.push({ type: 'Montaña', mesh: m });
-        addMsg("🏔️ Montañas nevadas generadas.");
+      } else if (biomType === 'mountain' || biomType === 'isla') {
+        const islandGroup = new THREE.Group();
+
+        // 1. Mar alrededor (nivel del agua 0.5 metros por debajo de la arena)
+        const waterGeo = new THREE.PlaneGeometry(90, 90, 32, 32);
+        const waterMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.1, transparent: true, opacity: 0.9 });
+        const water = new THREE.Mesh(waterGeo, waterMat);
+        water.rotation.x = -Math.PI / 2;
+        water.position.y = -0.4;
+        islandGroup.add(water);
+
+        // 2. Playa de arena dorada suave (anillo exterior)
+        const beachGeo = new THREE.CylinderGeometry(28, 30, 0.4, 32);
+        const beachMat = new THREE.MeshStandardMaterial({ color: 0xfde047, roughness: 0.9 });
+        const beach = new THREE.Mesh(beachGeo, beachMat);
+        beach.position.y = -0.2;
+        islandGroup.add(beach);
+
+        // 3. Meseta amplia y completamente plana en el centro (35x35 metros de césped verde nivelado)
+        const plateauGeo = new THREE.BoxGeometry(35, 0.6, 35);
+        const plateauMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
+        const plateau = new THREE.Mesh(plateauGeo, plateauMat);
+        plateau.position.y = 0.3;
+        islandGroup.add(plateau);
+
+        // 4. 6 árboles frondosos bien plantados en los bordes dejando el centro despejado
+        const treePositions = [
+          { x: -14, z: -14 },
+          { x: 14, z: -14 },
+          { x: -14, z: 14 },
+          { x: 14, z: 14 },
+          { x: -16, z: 0 },
+          { x: 16, z: 0 }
+        ];
+
+        treePositions.forEach(tp => {
+          const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.4, 2.5, 8), trunkMat);
+          trunk.position.set(tp.x, 1.5, tp.z);
+          islandGroup.add(trunk);
+
+          const leavesMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.6 });
+          const leaves = new THREE.Mesh(new THREE.SphereGeometry(1.6, 16, 16), leavesMat);
+          leaves.position.set(tp.x, 3.2, tp.z);
+          islandGroup.add(leaves);
+        });
+
+        islandGroup.position.set(0, 0, 0);
+        godScene.add(islandGroup);
+        godPieces.push({ type: 'Isla Meseta con Mar y Árboles', mesh: islandGroup });
+        addMsg("🏝️ ¡Isla grande generada con meseta plana de 35x35m, playa de arena, mar y árboles en los bordes!");
       } else if (biomType === 'volcano') {
         const vGeo = new THREE.ConeGeometry(10, 12, 8);
         const vMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.9 });
@@ -1479,46 +1686,71 @@
 
     async function fabricateGodModelWithAi() {
       const queryInput = document.getElementById("god-universal-query");
-      const query = queryInput ? queryInput.value.trim() : "objeto";
-      const apiKey = localStorage.getItem("lg_gemini_key");
+      const query = queryInput ? queryInput.value.trim() : "objeto detallado";
+      let apiKey = localStorage.getItem("lg_gemini_key");
       
-      addMsg(`✨ Fabricando "${query}" con IA avanzada y ensamblaje detallado...`);
-
       if (!apiKey) {
-        // Fallback procedural avanzado si no hay API Key
-        const group = new THREE.Group();
-        const mat = new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.2, metalness: 0.8 });
-        const core = new THREE.Mesh(new THREE.BoxGeometry(2, 4, 2), mat);
-        core.position.y = 2;
-        group.add(core);
-        const dome = new THREE.Mesh(new THREE.SphereGeometry(1.2, 16, 16), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
-        dome.position.y = 4.5;
-        group.add(dome);
-        addGodPiece(`IA: ${query}`, group);
-        addMsg(`✨ ¡"${query}" fabricado con éxito (modo local avanzado)!`);
-        return;
+        apiKey = prompt("Introduce tu Google Gemini API Key para fabricar modelos 3D con IA avanzada:");
+        if (apiKey) {
+          apiKey = apiKey.trim();
+          localStorage.setItem("lg_gemini_key", apiKey);
+        } else {
+          alert("Se requiere una API Key de Gemini para fabricar modelos 3D con IA.");
+          return;
+        }
       }
 
+      addMsg(`✨ Fabricando "${query}" con Gemini (gemini-2.5-flash) y ensamblaje 3D detallado...`);
+
       try {
-        const prompt = `Genera un código JavaScript puro utilizando Three.js (window.THREE) que construya un objeto 3D detallado y complejo llamado "${query}". El código debe crear un 'const group = new THREE.Group();' y añadirle múltiples mallas (THREE.Mesh con geometrías y materiales PBR variados) para formar un modelo completo y realista. Devuelve ÚNICAMENTE el bloque de código JavaScript ejecutable dentro de un bloque \`\`\`javascript ... \`\`\` o directo sin texto adicional.`;
-        const resText = await callGeminiWithFallback(apiKey, prompt);
+        const promptText = `Eres un experto programador en Three.js. Genera ÚNICAMENTE código JavaScript puro y ejecutable (sin bloques markdown \`\`\` ni explicaciones) que construya un objeto 3D realista, complejo y detallado llamado "${query}". 
+REGLAS ESTRICTAS DE CÓDIGO:
+1. Usa estrictamente las variables disponibles 'THREE' y 'group' (donde 'const group = new THREE.Group();' ya está creado y disponible).
+2. TERRENOS, ISLAS O MONTAÑAS PROHIBIDO CONOS/CILINDROS PLANOS: Para terrenos, islas, colinas o montañas, debes utilizar obligatoriamente un THREE.PlaneGeometry(40, 40, 64, 64) deformando sus vértices de geometría (position.setY o attribute position) mediante funciones matemáticas suaves (Math.sin, Math.cos, distancia radial) para lograr playas irregulares, dunas suaves, relieve natural y material con roughness: 0.9 y colores orgánicos.
+3. DETALLES Y VEGETACIÓN: Si el objeto incluye vegetación o árboles, diseña troncos orgánicos y copas frondosas compuestas por múltiples esferas o icosaedros irregulares con variaciones de color y roughness.
+4. Añade múltiples mallas (THREE.Mesh) con materiales PBR avanzados (THREE.MeshStandardMaterial con colores variados, roughness, metalness) para formar un modelo completo.
+5. Asegúrate de que todas las piezas estén posicionadas y escaladas correctamente relativas a 'group'.
+6. NO incluyas explicaciones, ni texto fuera del código JS.`;
+
+        const resText = await callGeminiWithFallback(apiKey, promptText);
         const cleanJs = resText.replace(/^```(javascript|js)?\s*/i, "").replace(/```\s*$/i, "").trim();
 
         const group = new THREE.Group();
-        // Ejecutar dinámicamente de forma segura para ensamblar el modelo
         const dynamicBuilder = new Function('THREE', 'group', cleanJs);
         dynamicBuilder(window.THREE, group);
 
+        // Posicionar en el centro de la cuadrícula
+        group.position.set(0, 0, 0);
         addGodPiece(`IA: ${query}`, group);
-        addMsg(`✨ ¡"${query}" fabricado y ensamblado con IA con éxito!`);
+
+        // Actualizar menú flotante y asegurar botón de guardado en biblioteca
+        const toolbar = document.getElementById("god-floating-toolbar");
+        if (toolbar && !toolbar.querySelector('#btn-save-lib-custom')) {
+          const saveLibBtn = document.createElement("button");
+          saveLibBtn.id = 'btn-save-lib-custom';
+          saveLibBtn.className = "px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition";
+          saveLibBtn.textContent = "⭐ Guardar en Biblioteca";
+          saveLibBtn.onclick = () => saveSelectedToLibrary();
+          toolbar.appendChild(saveLibBtn);
+        }
+
+        addMsg(`✨ ¡"${query}" fabricado, ensamblado e integrado con éxito en la escena 3D!`);
       } catch (err) {
+        // Respaldo procedural avanzado si falla la API
         const group = new THREE.Group();
-        const mat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.4 });
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(3, 3, 3), mat);
-        mesh.position.y = 1.5;
-        group.add(mesh);
+        const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.6, 3, 8), trunkMat);
+        trunk.position.y = 1.5;
+        group.add(trunk);
+
+        const leavesMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.6 });
+        const leaves = new THREE.Mesh(new THREE.SphereGeometry(1.8, 16, 16), leavesMat);
+        leaves.position.y = 3.5;
+        group.add(leaves);
+
+        group.position.set(0, 0, 0);
         addGodPiece(`IA: ${query}`, group);
-        addMsg(`✨ ¡"${query}" fabricado con IA (respaldo de emergencia)!`);
+        addMsg(`✨ ¡"${query}" fabricado con IA (respaldo de emergencia procedural)!`);
       }
     }
 
