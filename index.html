@@ -419,6 +419,7 @@
             <option value="night">🌙 Noche</option>
           </select>
           <button onclick="importPreviewMapToConstructor()" class="px-2.5 py-1.5 rounded text-xs font-semibold bg-cyan-700 hover:bg-cyan-600 text-white" title="Traer del Juego Actual">📥 Traer Juego</button>
+          <button onclick="toggleGodClickPlacement()" id="btn-god-click-placement" class="px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" title="Alternar colocación con clic en canvas">📍 Colocar con Clic</button>
           <button onclick="exportConstructorJson()" class="px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200" title="Guardar Mundo en JSON">💾 Guardar</button>
           <button onclick="document.getElementById('constructor-file-input').click()" class="px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200" title="Cargar Plano">📂 Cargar</button>
           <button onclick="exportConstructorDxf()" class="px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200" title="Exportar Plano DXF">📐 DXF</button>
@@ -458,8 +459,8 @@
                 <span>🚪 Puertas & Entradas</span>
               </div>
               <div class="grid grid-cols-1 gap-1 pl-1">
-                <button onclick="addGodPieceVariant('puerta', 'bunker')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🛡️ Puerta blindada de búnker</button>
-                <button onclick="addGodPieceVariant('puerta', 'madera')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🚪 Puerta de madera</button>
+                <button onclick="addGodPieceVariantSequential('puerta', 'bunker')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🛡️ Puerta blindada de búnker</button>
+                <button onclick="addGodPieceVariantSequential('puerta', 'madera')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🚪 Puerta de madera</button>
                 <button onclick="addGodPieceVariant('puerta', 'cristal_doble')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🪟 Puerta doble de cristal</button>
                 <button onclick="addGodPieceVariant('puerta', 'industrial')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🏗️ Portón industrial</button>
                 <button onclick="addGodPieceVariant('puerta', 'reja')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🚧 Reja metálica</button>
@@ -470,7 +471,7 @@
             <div class="space-y-1">
               <div class="font-semibold text-slate-300">🟫 Pisos y Losas</div>
               <div class="grid grid-cols-1 gap-1 pl-1">
-                <button onclick="addGodPieceVariant('suelo', 'concreto')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">⬛ Losa de concreto industrial</button>
+                <button onclick="addGodPieceVariantSequential('suelo', 'concreto')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">⬛ Losa de concreto industrial</button>
                 <button onclick="addGodPieceVariant('suelo', 'ceramica')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🟫 Losa de cerámica</button>
                 <button onclick="addGodPieceVariant('suelo', 'rejilla')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🔲 Rejilla metálica</button>
                 <button onclick="addGodPieceVariant('suelo', 'madera')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🪵 Madera</button>
@@ -482,7 +483,7 @@
             <div class="space-y-1">
               <div class="font-semibold text-slate-300">🧱 Muros y Tabiques</div>
               <div class="grid grid-cols-1 gap-1 pl-1">
-                <button onclick="addGodPieceVariant('muro', 'concreto_reforzado')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🧱 Muro de concreto reforzado</button>
+                <button onclick="addGodPieceVariantSequential('muro', 'concreto_reforzado')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🧱 Muro de concreto reforzado</button>
                 <button onclick="addGodPieceVariant('muro', 'ladrillo')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🧱 Ladrillo</button>
                 <button onclick="addGodPieceVariant('muro', 'panel_metalico')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">🔲 Panel metálico</button>
                 <button onclick="addGodPieceVariant('muro', 'agrietado')" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition">⚡ Muro agrietado</button>
@@ -846,6 +847,61 @@
     let isStretchingPiece = false;
     let stretchStartPos = { x: 0, y: 0 };
     let stretchOriginalScale = { x: 1, y: 1, z: 1 };
+    let lastBuildX = 0;
+    let isGodClickPlacementActive = false;
+    let lastSelectedVariantType = null;
+    let lastSelectedVariantCategory = null;
+
+    function toggleGodClickPlacement() {
+      isGodClickPlacementActive = !isGodClickPlacementActive;
+      const btn = document.getElementById("btn-god-click-placement");
+      if (btn) {
+        btn.className = isGodClickPlacementActive 
+          ? "px-2.5 py-1.5 rounded text-xs font-semibold bg-indigo-600 text-white border border-indigo-500 shadow-[0_0_8px_#6366f1] transition" 
+          : "px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition";
+      }
+      addMsg(isGodClickPlacementActive ? "📍 Modo 'Colocar con Clic' activado. Haz clic sobre el plano 3D para colocar piezas." : "📍 Modo 'Colocar con Clic' desactivado.");
+    }
+
+    window.addGodPieceVariantSequential = function(category, variant) {
+      lastSelectedVariantCategory = category;
+      lastSelectedVariantType = variant;
+      if (!window.THREE || !godScene) return;
+
+      let geo, mat, name = `${category}:${variant || 'estandar'}`;
+      let width = 2;
+
+      if (category === 'puerta') {
+        geo = new THREE.BoxGeometry(2, 3, 0.3);
+        width = 2.2;
+        const col = variant === 'bunker' ? 0x334155 : (variant === 'madera' ? 0x78350f : 0x06b6d4);
+        mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.4 });
+      } else if (category === 'suelo') {
+        geo = new THREE.BoxGeometry(6, 0.2, 6);
+        width = 6.2;
+        mat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.7 });
+      } else if (category === 'muro') {
+        geo = new THREE.BoxGeometry(4, 3, 0.4);
+        width = 4.2;
+        const col = variant === 'ladrillo' ? 0x9a3412 : 0x64748b;
+        mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.6 });
+      } else {
+        geo = new THREE.BoxGeometry(3, 3, 3);
+        width = 3.2;
+        mat = new THREE.MeshStandardMaterial({ color: 0x3b82f6 });
+      }
+
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(lastBuildX, category === 'suelo' ? 0.1 : 1.5, 0);
+      godScene.add(mesh);
+
+      lastBuildX += width;
+
+      const pieceObj = { type: name, mesh };
+      godPieces.push(pieceObj);
+      selectGodPiece(pieceObj);
+      addMsg(`🧱 Creado "${name}" en hilera secuencial (X: ${mesh.position.x.toFixed(1)}m).`);
+    };
 
     window.handleGodSmartSearchInput = function() {
       const queryInput = document.getElementById("god-universal-query");
@@ -994,6 +1050,25 @@
               isStretchingPiece = true;
               stretchStartPos = { x: e.clientX, y: e.clientY };
               stretchOriginalScale = { x: found.mesh.scale.x, y: found.mesh.scale.y, z: found.mesh.scale.z };
+            }
+            return;
+          }
+        }
+
+        // Colocación con clic en canvas si está activo
+        if (isGodClickPlacementActive && godBaseMesh) {
+          const planeIntersects = raycaster.intersectObject(godBaseMesh);
+          if (planeIntersects.length > 0) {
+            const pt = planeIntersects[0].point;
+            const snapX = Math.round(pt.x / snapGridSize) * snapGridSize;
+            const snapZ = Math.round(pt.z / snapGridSize) * snapGridSize;
+
+            const cat = lastSelectedVariantCategory || 'muro';
+            const varName = lastSelectedVariantType || 'concreto_reforzado';
+            addGodPieceVariant(cat, varName);
+            if (selectedGodPiece && selectedGodPiece.mesh) {
+              selectedGodPiece.mesh.position.set(snapX, cat === 'suelo' ? 0.1 : 1.5, snapZ);
+              addMsg(`📍 Pieza colocada con clic en X:${snapX} Z:${snapZ} (Snap ${snapGridSize}m).`);
             }
           }
         }
