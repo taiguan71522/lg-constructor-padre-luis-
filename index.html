@@ -92,7 +92,7 @@
         <div class="relative">
           <textarea id="prompt-input" rows="2" placeholder="Ej: Crea una calculadora gamer con historial..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 pr-10 text-sm text-white focus:outline-none focus:border-cyan-500 resize-none"></textarea>
           <button onclick="document.getElementById('local-file-input').click()" title="Adjuntar archivo" class="absolute right-2.5 bottom-3.5 text-slate-400 hover:text-cyan-400 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.415a6 6 0 108.486 8.486L20.5 13"></path></svg>
           </button>
         </div>
         <button onclick="sendPrompt()" id="send-btn" class="w-full py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:opacity-95 font-semibold text-sm text-white shadow">Generar / Modificar</button>
@@ -406,6 +406,9 @@
 
         <!-- Botones Superiores Completos -->
         <div id="god-top-actions" class="flex items-center gap-2 flex-wrap shrink-0">
+          <!-- Botón Imán / Cuadrícula (1 metro snap) -->
+          <button id="btn-god-snap" onclick="toggleGodSnap()" class="px-3.5 py-2 rounded-lg text-[13.5px] font-semibold bg-indigo-600 text-white transition flex items-center gap-1 shadow" title="Imán / Cuadrícula (1 metro)">🧲 Imán: ON</button>
+          
           <select id="god-base-terrain-select" onchange="changeGodBaseTerrain()" class="bg-slate-950 border border-slate-700 text-cyan-300 text-[13.5px] font-semibold rounded-lg px-3 py-2 focus:outline-none">
             <option value="concreto">Base Concreto</option>
             <option value="verde">Base Verde</option>
@@ -459,7 +462,7 @@
                 <button id="btn-brush-excavar" onclick="setTerrainBrushMode('excavar')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🕳️ Hoyar / Excavar Tierra (Túneles)</button>
                 <button id="btn-brush-elevar" onclick="setTerrainBrushMode('elevar')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">⛰️ Elevar Montaña</button>
                 <button id="btn-brush-aplanar" onclick="setTerrainBrushMode('aplanar')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">📏 Aplanar Terreno</button>
-                <button onclick="setTerrainBrushMode('none')" class="py-1.5 px-2 rounded-lg bg-slate-900 text-slate-400 text-center font-semibold transition text-xs">✕ Desactivar Pincel</button>
+                <button onclick="setTerrainBrushMode('none'); stopContinuousPlacement();" class="py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 text-center font-semibold transition text-xs">✕ Desactivar Pincel / Soltar Pieza</button>
               </div>
             </div>
 
@@ -469,9 +472,9 @@
                 <span>🚪 Puertas & Entradas</span>
               </div>
               <div class="grid grid-cols-1 gap-1.5 pl-1">
-                <button onclick="addGodPieceVariant('puerta', 'bunker')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🛡️ Puerta blindada de búnker</button>
-                <button onclick="addGodPieceVariant('puerta', 'madera')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🚪 Puerta de madera</button>
-                <button onclick="addGodPieceVariant('puerta', 'cristal_doble')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🪟 Puerta doble de cristal</button>
+                <button id="btn-piece-puerta-bunker" onclick="startContinuousPlacement('puerta', 'bunker')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🛡️ Puerta blindada de búnker</button>
+                <button id="btn-piece-puerta-madera" onclick="startContinuousPlacement('puerta', 'madera')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🚪 Puerta de madera</button>
+                <button id="btn-piece-puerta-cristal_doble" onclick="startContinuousPlacement('puerta', 'cristal_doble')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🪟 Puerta doble de cristal</button>
               </div>
             </div>
 
@@ -479,8 +482,8 @@
             <div class="space-y-1.5">
               <div class="font-semibold text-slate-300">🧱 Muros y Tabiques</div>
               <div class="grid grid-cols-1 gap-1.5 pl-1">
-                <button onclick="addGodPieceVariant('muro', 'concreto_reforzado')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🧱 Muro de concreto reforzado</button>
-                <button onclick="addGodPieceVariant('muro', 'ladrillo')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🧱 Ladrillo</button>
+                <button id="btn-piece-muro-concreto_reforzado" onclick="startContinuousPlacement('muro', 'concreto_reforzado')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🧱 Muro de concreto reforzado</button>
+                <button id="btn-piece-muro-ladrillo" onclick="startContinuousPlacement('muro', 'ladrillo')" class="py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 text-left font-medium transition text-xs md:text-[13px]">🧱 Ladrillo</button>
               </div>
             </div>
           </div>
@@ -840,9 +843,79 @@
     let isStretchingPiece = false;
     let stretchStartPos = { x: 0, y: 0 };
     let stretchOriginalScale = { x: 1, y: 1, z: 1 };
-    let placementPreviewMesh = null;
+    
+    // --- VARIABLES DE COLOCACIÓN CONTINUA (IMÁN 1M Y ROTACIÓN R) ---
     let activePlacementType = null;
-    let wallStartPoint = null;
+    let activePlacementVariant = null;
+    let placementGhostMesh = null;
+    let placementRotationY = 0;
+    let godSnapEnabled = true;
+
+    window.toggleGodSnap = function() {
+      godSnapEnabled = !godSnapEnabled;
+      const btn = document.getElementById("btn-god-snap");
+      if (btn) {
+        btn.textContent = godSnapEnabled ? "🧲 Imán: ON" : "🧲 Imán: OFF";
+        btn.className = godSnapEnabled 
+          ? "px-3.5 py-2 rounded-lg text-[13.5px] font-semibold bg-indigo-600 text-white transition flex items-center gap-1 shadow" 
+          : "px-3.5 py-2 rounded-lg text-[13.5px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition flex items-center gap-1";
+      }
+      addMsg(`🧲 Cuadrícula / Imán (1 metro): ${godSnapEnabled ? 'ACTIVADO' : 'DESACTIVADO'}`);
+    };
+
+    window.startContinuousPlacement = function(type, variant) {
+      activePlacementType = type;
+      activePlacementVariant = variant;
+      placementRotationY = 0;
+
+      // Resaltar el botón activo en el panel
+      ['bunker', 'madera', 'cristal_doble', 'concreto_reforzado', 'ladrillo'].forEach(v => {
+        const btn = document.getElementById(`btn-piece-puerta-${v}`) || document.getElementById(`btn-piece-muro-${v}`);
+        if (btn) {
+          if (v === variant) {
+            btn.className = "py-2 px-2.5 rounded-xl bg-cyan-600 text-white font-bold transition text-xs md:text-[13px] shadow-[0_0_10px_#06b6d4]";
+          } else {
+            btn.className = "py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 transition text-xs md:text-[13px]";
+          }
+        }
+      });
+
+      // Crear geometría fantasma
+      if (placementGhostMesh && godScene) {
+        godScene.remove(placementGhostMesh);
+        placementGhostMesh = null;
+      }
+
+      if (window.THREE && godScene) {
+        let geo;
+        if (type === 'puerta') geo = new THREE.BoxGeometry(2, 3, 0.3);
+        else if (type === 'muro') geo = new THREE.BoxGeometry(4, 3, 0.4);
+        else geo = new THREE.BoxGeometry(3, 3, 3);
+
+        const ghostMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.5, wireframe: false });
+        placementGhostMesh = new THREE.Mesh(geo, ghostMat);
+        godScene.add(placementGhostMesh);
+      }
+
+      addMsg(`🎯 Modo construcción activo para "${type}:${variant}". Clic DERECHO para colocar piezas en serie. Clic IZQUIERDO para rotar cámara (OrbitControls). Presiona 'R' para rotar 90° o ESC para soltar la pieza.`);
+    };
+
+    window.stopContinuousPlacement = function() {
+      activePlacementType = null;
+      activePlacementVariant = null;
+      if (placementGhostMesh && godScene) {
+        godScene.remove(placementGhostMesh);
+        placementGhostMesh = null;
+      }
+      // Limpiar estilos de botones
+      ['bunker', 'madera', 'cristal_doble', 'concreto_reforzado', 'ladrillo'].forEach(v => {
+        const btn = document.getElementById(`btn-piece-puerta-${v}`) || document.getElementById(`btn-piece-muro-${v}`);
+        if (btn) {
+          btn.className = "py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 transition text-xs md:text-[13px]";
+        }
+      });
+      addMsg("🚪 Modo colocación finalizado (pieza soltada).");
+    };
     
     let terrainBrushMode = 'none';
     let terrainBrushSize = 5;
@@ -1023,60 +1096,43 @@
       raycaster = new THREE.Raycaster();
       mouse = new THREE.Vector2();
 
+      // Desactivar menú contextual para permitir colocación fluida con clic derecho
+      wrap.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+      });
+
       wrap.addEventListener("mousedown", (e) => {
         const rect = wrap.getBoundingClientRect();
         mouse.x = ((e.clientX - rect.left) / wrap.clientWidth) * 2 - 1;
         mouse.y = -((e.clientY - rect.top) / wrap.clientHeight) * 2 + 1;
-
         raycaster.setFromCamera(mouse, godCamera);
 
-        if (activePlacementType) {
-          const intersectsTerrain = raycaster.intersectObject(terrainMesh || godBaseMesh || godScene);
-          if (intersectsTerrain.length > 0) {
-            const hitPoint = intersectsTerrain[0].point;
-            if (activePlacementType === 'muro' && !wallStartPoint) {
-              wallStartPoint = hitPoint.clone();
-              addMsg("🧱 Primer punto de muro fijado. Haz clic en el segundo punto para completar.");
-              return;
-            } else if (activePlacementType === 'muro' && wallStartPoint) {
-              const endPoint = hitPoint.clone();
-              const distance = wallStartPoint.distanceTo(endPoint);
-              const center = wallStartPoint.clone().add(endPoint).multiplyScalar(0.5);
-              
-              const geo = new THREE.BoxGeometry(distance, 3, 0.4);
-              const mat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.6 });
-              const mesh = new THREE.Mesh(geo, mat);
-              mesh.position.copy(center);
-              mesh.position.y = 1.5;
-              mesh.lookAt(endPoint);
-              godScene.add(mesh);
-
-              const pieceObj = { type: 'muro', mesh };
-              godPieces.push(pieceObj);
-              selectGodPiece(pieceObj);
-
-              wallStartPoint = null;
-              activePlacementType = null;
-              if (placementPreviewMesh) {
-                godScene.remove(placementPreviewMesh);
-                placementPreviewMesh = null;
+        // --- 1. COLOCAR CON CLIC DERECHO (event.button === 2) ---
+        if (e.button === 2) {
+          e.preventDefault();
+          if (activePlacementType) {
+            const targets = [terrainMesh, godBaseMesh].filter(Boolean);
+            const intersectsTerrain = targets.length > 0 ? raycaster.intersectObjects(targets, true) : raycaster.intersectObjects(godScene.children, true);
+            if (intersectsTerrain.length > 0) {
+              const hitPoint = intersectsTerrain[0].point;
+              let posX = hitPoint.x;
+              let posZ = hitPoint.z;
+              if (godSnapEnabled) {
+                posX = Math.round(posX);
+                posZ = Math.round(posZ);
               }
-              addMsg("🧱 Muro colocado con éxito por puntos de inicio y fin.");
-              return;
-            } else {
-              addGodPiece(activePlacementType);
-              if (selectedGodPiece && selectedGodPiece.mesh) {
-                selectedGodPiece.mesh.position.copy(hitPoint);
-                selectedGodPiece.mesh.position.y += 1.5;
-              }
-              activePlacementType = null;
-              if (placementPreviewMesh) {
-                godScene.remove(placementPreviewMesh);
-                placementPreviewMesh = null;
-              }
+              addGodPieceVariant(activePlacementType, activePlacementVariant, posX, posZ, placementRotationY);
               return;
             }
           }
+          return;
+        }
+
+        // --- 2. CLIC IZQUIERDO (event.button === 0) ---
+        // Si hay pieza en la mano (modo construcción activo), el clic izquierdo NO coloca bloques;
+        // sirve exclusivamente para mirar y rotar la cámara con OrbitControls sin poner piezas por accidente.
+        if (activePlacementType) {
+          return;
         }
 
         if (terrainBrushMode !== 'none' && terrainMesh) {
@@ -1121,6 +1177,22 @@
           const intersectsTerrain = raycaster.intersectObject(terrainMesh);
           if (intersectsTerrain.length > 0) {
             const p = intersectsTerrain[0].point;
+            
+            // --- ACTUALIZAR POSICIÓN DE FANTASMA GHOST ---
+            if (activePlacementType && placementGhostMesh) {
+              placementGhostMesh.visible = true;
+              let posX = p.x;
+              let posZ = p.z;
+              if (godSnapEnabled) {
+                posX = Math.round(posX);
+                posZ = Math.round(posZ);
+              }
+              placementGhostMesh.position.set(posX, 1.5, posZ);
+              placementGhostMesh.rotation.y = placementRotationY;
+            } else if (placementGhostMesh) {
+              placementGhostMesh.visible = false;
+            }
+
             if (brushCursorMesh && terrainBrushMode !== 'none') {
               brushCursorMesh.visible = true;
               brushCursorMesh.position.set(p.x, p.y + 0.1, p.z);
@@ -1154,36 +1226,28 @@
         isStretchingPiece = false;
       });
 
+      // --- ESCUCHA DE TECLA 'R' PARA ROTAR PIEZA FANTASMA Y ESC PARA SALIR ---
+      window.addEventListener("keydown", (e) => {
+        if (e.key === 'r' || e.key === 'R') {
+          if (activePlacementType) {
+            placementRotationY += Math.PI / 2;
+            if (placementGhostMesh) placementGhostMesh.rotation.y = placementRotationY;
+            addMsg(`🔄 Rotación fantasma: ${(placementRotationY * (180 / Math.PI)) % 360}°`);
+          } else if (selectedGodPiece) {
+            rotateGodPiece();
+          }
+        }
+        if (e.key === 'Escape') {
+          if (activePlacementType) {
+            stopContinuousPlacement();
+          }
+        }
+      });
+
       let lastPs5ButtonState = {};
       let cameraYaw = 0;
       let cameraPitch = 0;
       godCamera.rotation.order = 'YXZ';
-
-      function updateGodGhostPlacement(hitPoint) {
-        if (!activePlacementType) {
-          if (placementPreviewMesh) {
-            godScene.remove(placementPreviewMesh);
-            placementPreviewMesh = null;
-          }
-          return;
-        }
-
-        if (!placementPreviewMesh) {
-          let geo;
-          if (activePlacementType === 'muro') geo = new THREE.BoxGeometry(4, 3, 0.4);
-          else if (activePlacementType === 'suelo') geo = new THREE.BoxGeometry(6, 0.1, 6);
-          else if (activePlacementType === 'escalera') geo = new THREE.BoxGeometry(2, 3, 3);
-          else if (activePlacementType === 'edificio') geo = new THREE.BoxGeometry(6, 10, 6);
-          else geo = new THREE.BoxGeometry(3, 3, 3);
-
-          const mat = new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.5, wireframe: false });
-          placementPreviewMesh = new THREE.Mesh(geo, mat);
-          godScene.add(placementPreviewMesh);
-        }
-
-        placementPreviewMesh.position.copy(hitPoint);
-        placementPreviewMesh.position.y += 1.5;
-      }
 
       function animateGod() {
         if (document.getElementById("modal-constructor-3d").classList.contains("hidden")) return;
@@ -1238,23 +1302,17 @@
             if (godControls && !isStretchingPiece) godControls.enabled = true;
           }
 
-          // Botón X (botón 0): Confirmar colocación de fantasma si activo
-          const btnXPressed = ps5Gamepad.buttons[0] && ps5Gamepad.buttons[0].pressed;
-          if (btnXPressed && !lastPs5ButtonState[0]) {
-            if (activePlacementType && placementPreviewMesh) {
-              const pos = placementPreviewMesh.position.clone();
-              pos.y -= 1.5;
-              addGodPiece(activePlacementType);
-              if (selectedGodPiece && selectedGodPiece.mesh) {
-                selectedGodPiece.mesh.position.copy(pos);
-                selectedGodPiece.mesh.position.y += 1.5;
-              }
-              // Mantener activo para colocar más
+          // Botón R2 / Clic (botón 7 o gatillo): Confirmar colocación de fantasma si activo
+          const btnRightTrigger = (ps5Gamepad.buttons[7] && ps5Gamepad.buttons[7].pressed) || (ps5Gamepad.buttons[0] && ps5Gamepad.buttons[0].pressed);
+          if (btnRightTrigger && !lastPs5ButtonState['trigger']) {
+            if (activePlacementType && placementGhostMesh) {
+              const pos = placementGhostMesh.position.clone();
+              addGodPieceVariant(activePlacementType, activePlacementVariant, pos.x, pos.z, placementRotationY);
             } else if (selectedGodPiece) {
               duplicateGodPiece();
             }
           }
-          lastPs5ButtonState[0] = btnXPressed;
+          lastPs5ButtonState['trigger'] = btnRightTrigger;
         } else {
           if (ps5Badge) ps5Badge.classList.add("hidden");
           if (godControls && !isStretchingPiece) godControls.enabled = true;
@@ -1333,6 +1391,9 @@
 
     window.setTerrainBrushMode = function(mode) {
       terrainBrushMode = mode;
+      if (mode === 'none') {
+        stopContinuousPlacement();
+      }
       const modes = ['excavar', 'elevar', 'aplanar'];
       modes.forEach(m => {
         const btn = document.getElementById(`btn-brush-${m}`);
@@ -1342,7 +1403,7 @@
             : "py-2 px-2.5 rounded-xl bg-slate-950 hover:bg-slate-850 border border-slate-800 text-slate-200 transition text-xs md:text-[13px]";
         }
       });
-      addMsg(`🛠️ Pincel de terreno activado: ${mode.toUpperCase()}. Haz clic y arrastra sobre el suelo.`);
+      addMsg(`🛠️ Pincel de terreno: ${mode.toUpperCase()}.`);
     };
 
     function applyTerrainSculpt(centerPoint) {
@@ -1371,7 +1432,7 @@
       terrainGeometry.computeVertexNormals();
     }
 
-    window.addGodPieceVariant = function(category, variant) {
+    window.addGodPieceVariant = function(category, variant, posX = 0, posZ = 0, rotY = 0) {
       if (!window.THREE || !godScene) return;
       let geo, mat, name = `${category}:${variant || 'estandar'}`;
 
@@ -1398,51 +1459,15 @@
       }
 
       const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(0, category === 'suelo' ? 0.1 : 1.5, 0);
+      mesh.position.set(posX, category === 'suelo' ? 0.1 : 1.5, posZ);
+      mesh.rotation.y = rotY;
       godScene.add(mesh);
 
       const pieceObj = { type: name, mesh };
       godPieces.push(pieceObj);
       selectGodPiece(pieceObj);
-      addMsg(`🧱 Creado "${name}" en el estudio.`);
+      addMsg(`🧱 Creado "${name}" en (${posX}, ${posZ}).`);
     };
-
-    function toggleGodDayNightCycle() {
-      const btn = document.getElementById("btn-god-cycle");
-      if (godCycleInterval) {
-        clearInterval(godCycleInterval);
-        godCycleInterval = null;
-        if (btn) {
-          btn.textContent = "Activar Ciclo";
-          btn.className = "px-3 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-semibold shadow transition";
-        }
-        addMsg("🕒 Ciclo Día/Noche automático pausado.");
-      } else {
-        const timeVal = parseInt(document.getElementById("god-cycle-time").value) || 10;
-        const unit = document.getElementById("god-cycle-unit").value;
-        const intervalMs = (unit === 'min' ? timeVal * 60 : timeVal * 3600) * 1000 / 360;
-
-        godCycleInterval = setInterval(() => {
-          if (!godSunLight || !godScene) return;
-          const rot = Date.now() * 0.0005;
-          godSunLight.position.x = Math.cos(rot) * 40;
-          godSunLight.position.y = Math.sin(rot) * 40;
-          if (godSunLight.position.y < 0) {
-            godScene.background.set(0x020617);
-            godSunLight.intensity = 0.2;
-          } else {
-            godScene.background.set(0xf1f5f9);
-            godSunLight.intensity = 1.1;
-          }
-        }, 100);
-
-        if (btn) {
-          btn.textContent = "Desactivar Ciclo";
-          btn.className = "px-3 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white font-semibold shadow transition";
-        }
-        addMsg(`🕒 Ciclo Día/Noche automático activado (${timeVal} ${unit}).`);
-      }
-    }
 
     function switchGodTab(tab) {
       const isBuild = tab === 'build';
@@ -1514,7 +1539,7 @@
           <button class="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-[11px] transition">Colocar</button>
         `;
         card.querySelector("button").onclick = () => {
-          addGodPiece(item.type);
+          addGodPieceVariant(item.type.split(':')[0] || 'muro', item.type.split(':')[1] || 'concreto_reforzado', 0, 0, 0);
           addMsg(`⭐ Pieza "${item.name}" colocada desde la biblioteca.`);
         };
         listContainer.appendChild(card);
@@ -1613,37 +1638,7 @@
         return;
       }
 
-      let geo, mat;
-      if (type === 'muro') {
-        geo = new THREE.BoxGeometry(4, 3, 0.4);
-        mat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.6 });
-      } else if (type === 'suelo') {
-        geo = new THREE.BoxGeometry(6, 0.1, 6);
-        mat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
-      } else if (type === 'edificio') {
-        geo = new THREE.BoxGeometry(6, 10, 6);
-        mat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4 });
-      } else if (type === 'hospital') {
-        geo = new THREE.BoxGeometry(8, 8, 8);
-        mat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 });
-      } else if (type === 'escalera') {
-        geo = new THREE.BoxGeometry(2, 3, 3);
-        mat = new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.5 });
-      } else if (type === 'cristal') {
-        geo = new THREE.BoxGeometry(4, 3, 0.2);
-        mat = new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.1, transparent: true, opacity: 0.6 });
-      } else if (type === 'luzroja') {
-        geo = new THREE.SphereGeometry(0.5, 16, 16);
-        mat = new THREE.MeshStandardMaterial({ color: 0xff0000, emissive: 0xff0000 });
-      }
-
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(0, type === 'suelo' ? 0.05 : 1.5, 0);
-      godScene.add(mesh);
-
-      const pieceObj = { type, mesh, agentType };
-      godPieces.push(pieceObj);
-      selectGodPiece(pieceObj);
+      addGodPieceVariant(type, 'concreto_reforzado', 0, 0, 0);
     }
 
     function addGodAgent(agentType) {
@@ -1658,7 +1653,12 @@
       head.position.y = 2.0;
       group.add(head);
 
-      addGodPiece(agentType, group, agentType);
+      group.position.set(0, 1, 0);
+      godScene.add(group);
+
+      const pieceObj = { type: agentType, mesh: group, agentType };
+      godPieces.push(pieceObj);
+      selectGodPiece(pieceObj);
       addMsg(`🧬 Agente artificial (${agentType}) creado en el mundo.`);
     }
 
@@ -1681,9 +1681,7 @@
       if (biomType === 'city') {
         for (let x = -15; x <= 15; x += 10) {
           for (let z = -15; z <= 15; z += 10) {
-            addGodPiece('edificio');
-            const p = godPieces[godPieces.length - 1];
-            p.mesh.position.set(x, 5, z);
+            addGodPieceVariant('edificio', 'estandar', x, z, 0);
           }
         }
         addMsg("🏙️ Manzana de ciudad generada con éxito.");
@@ -2042,7 +2040,7 @@ REGLAS ESTRICTAS DE CÓDIGO:
 
     function duplicateGodPiece() {
       if (!selectedGodPiece || !selectedGodPiece.mesh) return;
-      addGodPiece(selectedGodPiece.type);
+      addGodPieceVariant(selectedGodPiece.type.split(':')[0] || 'muro', selectedGodPiece.type.split(':')[1] || 'concreto_reforzado', selectedGodPiece.mesh.position.x + 1, selectedGodPiece.mesh.position.z, selectedGodPiece.mesh.rotation.y);
     }
 
     function scaleGodPiece(factor) {
@@ -2083,7 +2081,7 @@ REGLAS ESTRICTAS DE CÓDIGO:
         alert("El portapapeles 3D está vacío. Copia o corta una pieza primero.");
         return;
       }
-      addGodPiece(clipboardGodPiece.type);
+      addGodPieceVariant(clipboardGodPiece.type.split(':')[0] || 'muro', clipboardGodPiece.type.split(':')[1] || 'concreto_reforzado', 2, 2, 0);
       if (selectedGodPiece && clipboardGodPiece.scale) {
         selectedGodPiece.mesh.scale.copy(clipboardGodPiece.scale);
       }
@@ -2119,12 +2117,7 @@ REGLAS ESTRICTAS DE CÓDIGO:
             else if (geoType.includes('Sphere')) typeName = 'luzroja';
             else if (geoType.includes('Cone')) typeName = 'montaña';
 
-            addGodPiece(typeName);
-            const p = godPieces[godPieces.length - 1];
-            if (p && p.mesh) {
-              p.mesh.position.copy(worldPos);
-              p.mesh.scale.copy(child.scale);
-            }
+            addGodPieceVariant(typeName, 'concreto_reforzado', worldPos.x, worldPos.z, child.rotation.y);
             importedCount++;
           }
         });
@@ -2181,12 +2174,8 @@ REGLAS ESTRICTAS DE CÓDIGO:
           godPieces.forEach(p => godScene.remove(p.mesh));
           godPieces = [];
           data.forEach(item => {
-            addGodPiece(item.type);
-            const p = godPieces[godPieces.length - 1];
-            if (p && p.mesh) {
-              p.mesh.position.set(item.x, item.y, item.z);
-              p.mesh.rotation.y = item.rotY;
-            }
+            const parts = item.type.split(':');
+            addGodPieceVariant(parts[0] || 'muro', parts[1] || 'concreto_reforzado', item.x, item.z, item.rotY);
           });
           addMsg(`📂 Mundo cargado con éxito (${godPieces.length} elementos).`);
         } catch (err) {
@@ -2438,6 +2427,10 @@ REGLAS ESTRICTAS DE CÓDIGO:
 
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        if (activePlacementType) {
+          stopContinuousPlacement();
+          return;
+        }
         if (isFullscreenPreviewActive) {
           toggleFullscreenPreview();
           return;
