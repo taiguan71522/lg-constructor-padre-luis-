@@ -1435,12 +1435,14 @@
               <div class="text-[10px] text-slate-400 truncate">${item.source}</div>
             </div>
           </div>
-          <button class="w-full py-1 rounded bg-indigo-600/80 hover:bg-indigo-600 text-white font-semibold text-[11px] transition relative z-20 cursor-pointer">➕ Colocar</button>
+          <button type="button" class="w-full py-1 rounded bg-indigo-600/80 hover:bg-indigo-600 text-white font-semibold text-[11px] transition relative z-20 cursor-pointer">➕ Colocar</button>
         `;
+        card.querySelector("button").type = "button";
         card.querySelector("button").onclick = (e) => {
+          e.preventDefault();
           e.stopPropagation();
-          if (!window.THREE || !window.GLTFLoader && !window.THREE.GLTFLoader) {
-            // Cargar GLTFLoader dinámicamente si no está presente
+          e.stopImmediatePropagation();
+          if (!window.THREE || (!window.GLTFLoader && !window.THREE.GLTFLoader)) {
             const loaderScript = document.createElement('script');
             loaderScript.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
             loaderScript.onload = () => executeGlbPlacement(item.url, item.name);
