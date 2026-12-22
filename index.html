@@ -1367,7 +1367,7 @@
     // CATÁLOGO NUBE Y GITHUB UNIFICADO (PAQUETE-1 + MIS-MODELOS-3D)
     let cachedCloudModels = [];
 
-    // --- NUEVO: Cola de generación de miniaturas segura para modelos < 5 MB y bajo demanda ---
+    // --- COLA SECUENCIAL DE MINIATURAS ESTRICTA & ROBUSTA ---
     let thumbnailQueue = [];
     let isProcessingThumbnails = false;
 
@@ -1379,28 +1379,37 @@
       const { url, imgElementId } = task;
 
       try {
-        const cachedImg = localStorage.getItem("thumb_cache_" + url);
+        const cacheKey = "thumb_" + url;
+        const cachedImg = localStorage.getItem(cacheKey);
         const imgEl = document.getElementById(imgElementId);
-        if (cachedImg && imgEl) {
-          imgEl.src = cachedImg;
+        
+        if (cachedImg && cachedImg.startsWith("data:image")) {
+          if (imgEl) {
+            imgEl.src = cachedImg;
+            imgEl.style.display = "block";
+            const spinner = imgEl.parentElement.querySelector(".thumb-spinner");
+            if (spinner) spinner.remove();
+          }
           isProcessingThumbnails = false;
-          setTimeout(processThumbnailQueue, 800);
+          setTimeout(processThumbnailQueue, 700);
           return;
+        } else if (cachedImg) {
+          localStorage.removeItem(cacheKey);
         }
 
         const thumbCanvas = document.createElement('canvas');
         thumbCanvas.width = 160;
         thumbCanvas.height = 120;
-        const renderer = new THREE.WebGLRenderer({ canvas: thumbCanvas, antialias: true, alpha: true });
+        const renderer = new THREE.WebGLRenderer({ canvas: thumbCanvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
         renderer.setSize(160, 120);
 
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x0f172a);
-        const camera = new THREE.PerspectiveCamera(45, 160 / 120, 0.1, 1000);
+        scene.background = new THREE.Color(0x0b1120);
+        const camera = new THREE.PerspectiveCamera(40, 160 / 120, 0.1, 2000);
 
-        scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.2));
-        const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
-        dirLight.position.set(10, 20, 10);
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.4));
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
+        dirLight.position.set(15, 30, 15);
         scene.add(dirLight);
 
         await new Promise((resolve) => {
@@ -1418,29 +1427,33 @@
             box.getSize(size);
             const maxDim = Math.max(size.x, size.y, size.z);
             if (maxDim > 0) {
-              model.scale.multiplyScalar(2.0 / maxDim);
+              model.scale.multiplyScalar(2.2 / maxDim);
             }
             const center = new THREE.Vector3();
             box.getCenter(center);
             model.position.sub(center);
 
             scene.add(model);
-            camera.position.set(0, 1.5, 3.5);
+            camera.position.set(0, 1.2, 3.8);
             camera.lookAt(0, 0, 0);
 
             renderer.render(scene, camera);
-            const dataUrl = thumbCanvas.toDataURL('image/webp', 0.7);
+            const foto = thumbCanvas.toDataURL('image/png', 0.9);
 
             try {
-              localStorage.setItem("thumb_cache_" + url, dataUrl);
+              if (foto && foto.startsWith("data:image")) {
+                localStorage.setItem(cacheKey, foto);
+              }
             } catch (e) {}
 
             const targetImg = document.getElementById(imgElementId);
             if (targetImg) {
-              targetImg.src = dataUrl;
+              targetImg.src = foto;
+              targetImg.style.display = "block";
+              const spinner = targetImg.parentElement.querySelector(".thumb-spinner");
+              if (spinner) spinner.remove();
             }
 
-            // Liberar memoria de la escena de miniatura
             scene.traverse(child => {
               if (child.geometry) child.geometry.dispose();
               if (child.material) {
@@ -1451,7 +1464,54 @@
             renderer.dispose();
             resolve();
           }, undefined, () => {
+            if (url.includes('github.io')) {
+              const rawFallback = url.replace(/https:\/\/([^\.]+)\.github\.io\/([^\/]+)\//, 'https://raw.githubusercontent.com/$1/$2/main/');
+              if (rawFallback !== url) {
+                loader.load(rawFallback, (gltf2) => {
+                  const model2 = gltf2.scene;
+                  const box2 = new THREE.Box3().setFromObject(model2);
+                  const size2 = new THREE.Vector3();
+                  box2.getSize(size2);
+                  const maxDim2 = Math.max(size2.x, size2.y, size2.z);
+                  if (maxDim2 > 0) model2.scale.multiplyScalar(2.2 / maxDim2);
+                  const center2 = new THREE.Vector3();
+                  box2.getCenter(center2);
+                  model2.position.sub(center2);
+                  scene.add(model2);
+                  renderer.render(scene, camera);
+                  const foto2 = thumbCanvas.toDataURL('image/png', 0.9);
+                  try {
+                    if (foto2 && foto2.startsWith("data:image")) {
+                      localStorage.setItem(cacheKey, foto2);
+                    }
+                  } catch (e) {}
+                  const targetImg2 = document.getElementById(imgElementId);
+                  if (targetImg2) {
+                    targetImg2.src = foto2;
+                    targetImg2.style.display = "block";
+                    const spinner2 = targetImg2.parentElement.querySelector(".thumb-spinner");
+                    if (spinner2) spinner2.remove();
+                  }
+                  renderer.dispose();
+                  resolve();
+                }, undefined, () => {
+                  renderer.dispose();
+                  const targetImg2 = document.getElementById(imgElementId);
+                  if (targetImg2) {
+                    const spinner2 = targetImg2.parentElement.querySelector(".thumb-spinner");
+                    if (spinner2) spinner2.innerHTML = '<span class="text-[10px] text-slate-500">📦 3D Model</span>';
+                  }
+                  resolve();
+                });
+                return;
+              }
+            }
             renderer.dispose();
+            const targetImg = document.getElementById(imgElementId);
+            if (targetImg) {
+              const spinner = targetImg.parentElement.querySelector(".thumb-spinner");
+              if (spinner) spinner.innerHTML = '<span class="text-[10px] text-slate-500">📦 3D Model</span>';
+            }
             resolve();
           });
         });
@@ -1460,17 +1520,12 @@
       }
 
       isProcessingThumbnails = false;
-      setTimeout(processThumbnailQueue, 800);
+      setTimeout(processThumbnailQueue, 700);
     }
 
     function queueThumbnailGeneration(url, imgElementId) {
       thumbnailQueue.push({ url, imgElementId });
       processThumbnailQueue();
-    }
-
-    function generateThumbnailOnDemand(url, imgElementId, btnElement) {
-      if (btnElement) btnElement.textContent = "⏳ Cargando...";
-      queueThumbnailGeneration(url, imgElementId);
     }
 
     async function searchGodUniversalModels(forceRefresh = false) {
@@ -1569,7 +1624,7 @@
         const matchesFolder = !folderFilter || m.folder === folderFilter;
         const matchesQuery = !query || m.name.toLowerCase().includes(query) || m.repo.toLowerCase().includes(query);
         return matchesFolder && matchesQuery;
-      });
+      }).slice(0, 12);
 
       if (filtered.length === 0) {
         resultsContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No se encontraron modelos 3D en la nube para este filtro.</p>`;
@@ -1580,17 +1635,14 @@
       const grid = resultsContainer.querySelector('.grid');
 
       filtered.forEach((item, idx) => {
-        const thumbId = `cloud-thumb-${idx}-${Math.random().toString(36).substring(2, 6)}`;
         const fileSizeMB = item.size ? (item.size / (1024 * 1024)).toFixed(1) : null;
-        const isHeavy = item.size && item.size >= 5 * 1024 * 1024; // >= 5 MB
 
         const card = document.createElement("div");
         card.className = "bg-slate-950 border border-slate-800 hover:border-cyan-500 rounded-xl p-2.5 flex flex-col justify-between transition group space-y-2";
         card.innerHTML = `
-          <div class="w-full h-20 bg-slate-900 border border-slate-800 rounded-lg overflow-hidden flex items-center justify-center relative">
-            <img id="${thumbId}" src="" alt="${item.name}" class="w-full h-full object-cover" />
+          <div class="w-full h-24 bg-slate-900 border border-slate-800 rounded-lg overflow-hidden flex items-center justify-center relative">
+            <model-viewer src="${item.url}" loading="lazy" reveal="auto" camera-controls interaction-prompt="none" style="width:100%; height:90px; background:#0f172a; border-radius:6px; display:block;"></model-viewer>
             <span class="absolute bottom-1 right-1 text-[9px] bg-slate-950/80 px-1 rounded text-slate-300 font-mono">${item.folder}</span>
-            ${isHeavy ? `<button onclick="generateThumbnailOnDemand('${item.url}', '${thumbId}', this)" class="absolute inset-0 bg-slate-950/80 text-[10px] text-cyan-300 font-bold flex items-center justify-center gap-1 hover:bg-slate-950/90 transition">👁️ Vista previa (${fileSizeMB} MB)</button>` : ''}
           </div>
           <div class="truncate">
             <div class="font-bold text-white text-xs truncate group-hover:text-cyan-400" title="${item.name}">📦 ${item.name}</div>
@@ -1603,18 +1655,6 @@
           executeGlbPlacementWithDraco(item.url, item.name);
         };
         grid.appendChild(card);
-
-        // Generar miniatura automática SOLO si es ligero (< 5 MB o sin tamaño especificado menor)
-        if (!isHeavy) {
-          queueThumbnailGeneration(item.url, thumbId);
-        } else {
-          // Cargar caché si ya existía de antes
-          const cached = localStorage.getItem("thumb_cache_" + item.url);
-          if (cached) {
-            const imgEl = document.getElementById(thumbId);
-            if (imgEl) imgEl.src = cached;
-          }
-        }
       });
     }
 
@@ -1633,7 +1673,6 @@
         loader.load(finalUrl, (gltf) => {
           const model = gltf.scene;
 
-          // Auto-escalar a 2 unidades de tamaño máximo
           const box = new THREE.Box3().setFromObject(model);
           const size = new THREE.Vector3();
           box.getSize(size);
@@ -1644,11 +1683,9 @@
             model.scale.set(scaleFactor, scaleFactor, scaleFactor);
           }
 
-          // Recalcular caja tras escala y apoyar en y = 0
           const newBox = new THREE.Box3().setFromObject(model);
           model.position.y = -newBox.min.y;
 
-          // Colocar donde apunta controls.target (frente a la cámara en vuelo)
           const targetPos = godControls ? godControls.target : new THREE.Vector3(0, 0, 0);
           model.position.x = targetPos.x;
           model.position.z = targetPos.z;
@@ -1660,7 +1697,6 @@
           selectGodPiece(pieceObj);
           addMsg(`✅ ¡Modelo "${name}" colocado con éxito frente a ti en el estudio 3D!`);
         }, undefined, (error) => {
-          // Si falla GitHub Pages, intentar respaldo raw.githubusercontent.com
           if (url.includes('github.io')) {
             const rawFallback = url.replace(/https:\/\/([^\.]+)\.github\.io\/([^\/]+)\//, 'https://raw.githubusercontent.com/$1/$2/main/');
             if (rawFallback !== url) {
