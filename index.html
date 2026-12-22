@@ -7,6 +7,7 @@
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
   <script>
     document.write('<scr' + 'ipt src="https://' + 'cdn.' + 'tailwindcss.' + 'com"></scr' + 'ipt>');
     document.write('<scr' + 'ipt src="https://' + 'cdnjs.' + 'cloudflare.' + 'com/ajax/libs/jszip/3.10.1/jszip.min.js"></scr' + 'ipt>');
@@ -488,10 +489,10 @@
           <div id="gtab-content-cloud" class="hidden space-y-2 flex-1 flex flex-col">
             <div class="font-bold text-cyan-400 text-xs border-b border-slate-800 pb-1 flex items-center justify-between">
               <span>☁️ Resultados Nube & GitHub</span>
-              <button onclick="searchGodUniversalModels()" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-semibold transition">🔄 Cargar Mis Modelos</button>
+              <button onclick="searchGodUniversalModels(true)" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-semibold transition" title="Actualizar catálogo desde GitHub">🔄 Actualizar Nube</button>
             </div>
             <div id="god-cloud-results" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[200px]">
-              <p class="text-xs text-slate-400 text-center py-6">Haz clic en "🔄 Cargar Mis Modelos" o escribe en el buscador para listar tus archivos .glb / .gltf de GitHub.</p>
+              <p class="text-xs text-slate-400 text-center py-6">Cargando catálogo desde caché local...</p>
             </div>
           </div>
 
@@ -1358,15 +1359,26 @@
       }
     }
 
-    // BUSCADOR EN NUBE Y FABRICACIÓN CON IA
+    // BUSCADOR EN NUBE Y FABRICACIÓN CON IA (Caché Local Fija + GitHub Pages)
     let cachedCloudModels = [];
 
-    async function searchGodUniversalModels() {
+    async function searchGodUniversalModels(forceRefresh = false) {
       const queryInput = document.getElementById("god-universal-query");
       const queryEs = queryInput ? queryInput.value.trim().toLowerCase() : "";
       const resultsContainer = document.getElementById("god-cloud-results");
 
-      if (cachedCloudModels.length === 0) {
+      if (!forceRefresh && cachedCloudModels.length === 0) {
+        try {
+          const rawLocal = localStorage.getItem("lg_nube_catalogo_fijo");
+          if (rawLocal) {
+            cachedCloudModels = JSON.parse(rawLocal);
+          }
+        } catch (e) {
+          cachedCloudModels = [];
+        }
+      }
+
+      if (forceRefresh || cachedCloudModels.length === 0) {
         resultsContainer.innerHTML = `<p class="text-xs text-cyan-400 text-center py-6">Escaneando repositorios GitHub (paquete-1 y mis-modelos-3d)...</p>`;
         const reposToScan = [
           { owner: "taiguan71522", repo: "paquete-1" },
@@ -1375,6 +1387,8 @@
 
         const token = localStorage.getItem("lg_gh_token");
         const headers = token ? { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' } : { 'Accept': 'application/vnd.github+json' };
+
+        let fetchedModels = [];
 
         for (const r of reposToScan) {
           let branch = "main";
@@ -1389,12 +1403,14 @@
               if (data.tree) {
                 data.tree.filter(i => i.type === 'blob' && (i.path.toLowerCase().endsWith('.glb') || i.path.toLowerCase().endsWith('.gltf'))).forEach(f => {
                   const encodedPath = f.path.split('/').map(p => encodeURIComponent(p)).join('/');
-                  cachedCloudModels.push({
+                  // Usar URL de GitHub Pages (https://usuario.github.io/repositorio/ruta)
+                  const pagesUrl = `https://${r.owner}.github.io/${r.repo}/${encodedPath}`;
+                  fetchedModels.push({
                     name: f.path.split('/').pop(),
                     path: f.path,
                     repo: r.repo,
-                    url: `https://raw.githubusercontent.com/${r.owner}/${r.repo}/${branch}/${encodedPath}`,
-                    source: `GitHub (${r.repo})`
+                    url: pagesUrl,
+                    source: `GitHub Pages (${r.repo})`
                   });
                 });
               }
@@ -1405,11 +1421,18 @@
         }
 
         // Añadir modelos base de respaldo
-        cachedCloudModels.push(
+        fetchedModels.push(
           { name: "Soldier.glb", path: "Soldier.glb", repo: "threejs", url: "https://threejs.org/examples/models/gltf/Soldier.glb", source: "Three.js Base" },
           { name: "ferrari.glb", path: "ferrari.glb", repo: "threejs", url: "https://threejs.org/examples/models/gltf/ferrari.glb", source: "Three.js Base" },
           { name: "RobotExpressive.glb", path: "RobotExpressive.glb", repo: "threejs", url: "https://threejs.org/examples/models/gltf/RobotExpressive/RobotExpressive.glb", source: "Three.js Base" }
         );
+
+        cachedCloudModels = fetchedModels;
+        try {
+          localStorage.setItem("lg_nube_catalogo_fijo", JSON.stringify(cachedCloudModels));
+        } catch (e) {
+          console.error("No se pudo guardar caché local:", e);
+        }
       }
 
       const filtered = queryEs 
@@ -1762,6 +1785,7 @@
       addMsg(`📦 Descargando y colocando "${name}" en el entorno 3D...`);
       
       const loader = new THREE.GLTFLoader();
+      if (THREE.DRACOLoader) { const draco = new THREE.DRACOLoader(); draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/'); loader.setDRACOLoader(draco); }
       loader.load(url, (gltf) => {
         const model = gltf.scene;
         
