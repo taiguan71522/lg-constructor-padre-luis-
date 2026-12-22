@@ -1428,18 +1428,26 @@
         const card = document.createElement("div");
         card.className = "bg-slate-900 border border-slate-800 hover:border-cyan-500 rounded-xl p-2 flex flex-col justify-between space-y-2 transition group cursor-pointer";
         card.innerHTML = `
-          <div class="space-y-1.5">
-            <model-viewer src="${item.url}" auto-rotate camera-controls interaction-prompt="none" loading="lazy" style="width: 100%; height: 90px; display: block; background: #0f172a; border-radius: 6px; margin-bottom: 6px;"></model-viewer>
+          <div class="space-y-1.5 pointer-events-none">
+            <model-viewer src="${item.url}" auto-rotate camera-controls interaction-prompt="none" loading="lazy" style="width: 100%; height: 90px; display: block; background: #0f172a; border-radius: 6px; margin-bottom: 6px; pointer-events: none;"></model-viewer>
             <div>
               <div class="font-bold text-white text-xs truncate group-hover:text-cyan-400" title="${item.name}">📦 ${item.name}</div>
               <div class="text-[10px] text-slate-400 truncate">${item.source}</div>
             </div>
           </div>
-          <button class="w-full py-1 rounded bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 hover:text-white font-semibold text-[11px] transition">➕ Colocar</button>
+          <button class="w-full py-1 rounded bg-indigo-600/80 hover:bg-indigo-600 text-white font-semibold text-[11px] transition relative z-20 cursor-pointer">➕ Colocar</button>
         `;
-        card.querySelector("button").onclick = () => {
-          closeConstructorModal();
-          selectGlbModel(item.url, item.name);
+        card.querySelector("button").onclick = (e) => {
+          e.stopPropagation();
+          if (!window.THREE || !window.GLTFLoader && !window.THREE.GLTFLoader) {
+            // Cargar GLTFLoader dinámicamente si no está presente
+            const loaderScript = document.createElement('script');
+            loaderScript.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
+            loaderScript.onload = () => executeGlbPlacement(item.url, item.name);
+            document.head.appendChild(loaderScript);
+          } else {
+            executeGlbPlacement(item.url, item.name);
+          }
         };
         grid.appendChild(card);
       });
@@ -1747,12 +1755,49 @@
       document.getElementById("modal-constructor-3d").classList.add("hidden");
     }
 
+    function executeGlbPlacement(url, name) {
+      if (!window.THREE || !godScene) return;
+      addMsg(`📦 Descargando y colocando "${name}" en el entorno 3D...`);
+      
+      const loader = new THREE.GLTFLoader();
+      loader.load(url, (gltf) => {
+        const model = gltf.scene;
+        
+        // Calcular caja delimitadora para ajustar escala automáticamente
+        const box = new THREE.Box3().setFromObject(model);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        const maxDim = Math.max(size.x, size.y, size.z);
+        
+        if (maxDim > 0) {
+          const targetSize = 4; // Tamaño ideal en metros
+          const scaleFactor = targetSize / maxDim;
+          model.scale.set(scaleFactor, scaleFactor, scaleFactor);
+        }
+
+        // Centrar en el suelo (y = 0)
+        const newBox = new THREE.Box3().setFromObject(model);
+        model.position.y = -newBox.min.y;
+        model.position.x = 0;
+        model.position.z = 0;
+
+        godScene.add(model);
+
+        const pieceObj = { type: `GLB: ${name}`, mesh: model };
+        godPieces.push(pieceObj);
+        selectGodPiece(pieceObj);
+        addMsg(`✅ ¡Modelo "${name}" colocado con éxito en el estudio 3D!`);
+      }, (xhr) => {
+        // Progreso opcional
+      }, (error) => {
+        console.error("Error al cargar GLB:", error);
+        addMsg(`🔴 Error al cargar el modelo "${name}": ${error.message || 'Verifica la URL'}`);
+      });
+    }
+
     function selectGlbModel(url, name) {
       closeModelsModal();
-      const promptInput = document.getElementById("prompt-input");
-      promptInput.value = `Carga en la escena 3D actual el modelo 3D "${name}" desde la URL "${url}" utilizando GLTFLoader de Three.js (https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js), ajusta su escala/posición para que sea visible y añade un THREE.AnimationMixer si contiene animaciones en clips. `;
-      promptInput.focus();
-      addMsg(`🧍 Modelo "${name}" seleccionado. Instrucción añadida al chat, pulsa Generar para integrarlo en vivo.`);
+      executeGlbPlacement(url, name);
     }
 
     function useCustomGlb() {
