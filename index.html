@@ -560,18 +560,7 @@
           <!-- Botón X flotante negro pequeño en la esquina superior derecha -->
           <button onclick="setGodCanvasSize('small')" id="btn-god-exit-large" style="position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,0.9); color: #000000; font-weight: bold; font-size: 14px; border: 1px solid #cbd5e1; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 999999;" title="Cerrar Visor Grande (ESC)">✕</button>
 
-          <!-- Menú Flotante de Edición Rápida por Selección -->
-          <div id="god-floating-toolbar" class="hidden absolute bottom-6 left-1/2 -translate-x-1/2 z-30 bg-slate-900/95 backdrop-blur border border-cyan-500/80 px-3 py-2 rounded-2xl shadow-2xl flex items-center gap-2 text-xs font-semibold text-white">
-            <span class="text-cyan-400 font-bold px-1">🛠️ Selección:</span>
-            <button onclick="setGodTransformMode('translate')" id="btn-t-move" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition" title="Mover">✋ Mover</button>
-            <button onclick="setGodTransformMode('rotate')" id="btn-t-rotate" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition" title="Rotar 45°">🔄 Rotar</button>
-            <button onclick="setGodTransformMode('scale')" id="btn-t-scale" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition" title="Escalar">📐 Escalar</button>
-            <button onclick="cutGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 transition" title="Cortar">✂️ Cortar</button>
-            <button onclick="copyGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 transition" title="Copiar">📋 Copiar</button>
-            <button onclick="pasteGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 transition" title="Pegar">📌 Pegar</button>
-            <button onclick="deleteGodPiece()" class="px-2.5 py-1.5 rounded-lg bg-red-600/80 hover:bg-red-600 text-white transition" title="Eliminar">🗑️ Eliminar</button>
           </div>
-        </div>
 
       </div>
     </div>
@@ -799,7 +788,7 @@
       selectGlbModel(selectedGhModelUrl, selectedGhModelName);
     }
 
-    let godScene, godCamera, godRenderer, godControls, godTransformControls;
+    let godScene, godCamera, godRenderer, godControls, godTransformControls, godRotateTransformControls;
     let godPieces = [];
     let selectedGodPiece = null;
     let clipboardGodPiece = null;
@@ -895,23 +884,34 @@
         godControls.dampingFactor = 0.05;
       }
 
-      // Inicializar TransformControls para mover/rotar/escalar libremente objetos en el visor 3D
+      // Inicializar TransformControls duales para mover y rotar simultáneamente sobre el objeto seleccionado
       if (window.THREE.TransformControls && godCamera && godRenderer) {
         godTransformControls = new THREE.TransformControls(godCamera, godRenderer.domElement);
         godTransformControls.size = 0.75;
+        godTransformControls.setMode('translate');
         godScene.add(godTransformControls);
 
-        godTransformControls.addEventListener('dragging-changed', (event) => {
-          if (godControls) {
-            godControls.enabled = !event.value; // Desactivar OrbitControls mientras se arrastra con TransformControls
-          }
-        });
+        godRotateTransformControls = new THREE.TransformControls(godCamera, godRenderer.domElement);
+        godRotateTransformControls.size = 0.75;
+        godRotateTransformControls.setMode('rotate');
+        godScene.add(godRotateTransformControls);
 
-        godTransformControls.addEventListener('change', () => {
+        const handleDragging = (event) => {
+          if (godControls) {
+            godControls.enabled = !event.value;
+          }
+        };
+
+        godTransformControls.addEventListener('dragging-changed', handleDragging);
+        godRotateTransformControls.addEventListener('dragging-changed', handleDragging);
+
+        const updateCoords = () => {
           if (selectedGodPiece && selectedGodPiece.mesh) {
             document.getElementById("god-piece-coords").textContent = `X:${selectedGodPiece.mesh.position.x.toFixed(1)} Y:${selectedGodPiece.mesh.position.y.toFixed(1)} Z:${selectedGodPiece.mesh.position.z.toFixed(1)}`;
           }
-        });
+        };
+        godTransformControls.addEventListener('change', updateCoords);
+        godRotateTransformControls.addEventListener('change', updateCoords);
       }
 
       godAmbientLight = new THREE.HemisphereLight(0xffffff, 0x444444, 1.0);
@@ -930,10 +930,21 @@
       raycaster = new THREE.Raycaster();
       mouse = new THREE.Vector2();
 
-      // Listeners para vuelo WASD + Mouse Look
+      // Listeners para vuelo WASD + Mouse Look y atajos de teclado (S para escalar, Delete/Supr para borrar, Escape para deseleccionar)
       window.addEventListener('keydown', (e) => {
         if (!document.getElementById("modal-constructor-3d").classList.contains("hidden")) {
-          godKeys[e.key.toLowerCase()] = true;
+          const key = e.key.toLowerCase();
+          godKeys[key] = true;
+
+          if (key === 's' && selectedGodPiece && document.activeElement.tagName !== 'INPUT') {
+            scaleGodPiece(1.1);
+          }
+          if ((e.key === 'Delete' || e.key === 'Backspace') && selectedGodPiece && document.activeElement.tagName !== 'INPUT') {
+            deleteGodPiece();
+          }
+          if (e.key === 'Escape') {
+            selectGodPiece(null);
+          }
         }
       });
       window.addEventListener('keyup', (e) => {
@@ -1203,41 +1214,24 @@
           p.mesh.material.emissive = new THREE.Color(p === pieceObj ? 0x06b6d4 : 0x000000);
         }
       });
-      const toolbar = document.getElementById("god-floating-toolbar");
-      if (toolbar) {
-        toolbar.classList.toggle("hidden", !pieceObj);
-      }
+
       if (pieceObj) {
         document.getElementById("god-piece-coords").textContent = `X:${pieceObj.mesh.position.x.toFixed(1)} Y:${pieceObj.mesh.position.y.toFixed(1)} Z:${pieceObj.mesh.position.z.toFixed(1)}`;
-        if (godTransformControls) {
-          godTransformControls.attach(pieceObj.mesh);
-        }
+        if (godTransformControls) godTransformControls.attach(pieceObj.mesh);
+        if (godRotateTransformControls) godRotateTransformControls.attach(pieceObj.mesh);
         if (pieceObj.agentType) {
           document.getElementById("agent-mission-input").value = pieceObj.mission || "";
         }
       } else {
-        if (godTransformControls) {
-          godTransformControls.detach();
-        }
+        if (godTransformControls) godTransformControls.detach();
+        if (godRotateTransformControls) godRotateTransformControls.detach();
       }
     }
 
-    // --- NUEVO: Control de modo de transformación funcional (Mover, Rotar, Escalar) sin duplicados ---
     function setGodTransformMode(mode) {
       if (!godTransformControls) return;
       godTransformControls.setMode(mode);
-
-      // Actualizar estados visuales de los botones de la barra flotante
-      const btnMove = document.getElementById("btn-t-move");
-      const btnRotate = document.getElementById("btn-t-rotate");
-      const btnScale = document.getElementById("btn-t-scale");
-
-      if (btnMove && btnRotate && btnScale) {
-        btnMove.className = mode === 'translate' ? "px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white border border-indigo-500 transition" : "px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition";
-        btnRotate.className = mode === 'rotate' ? "px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white border border-indigo-500 transition" : "px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition";
-        btnScale.className = mode === 'scale' ? "px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white border border-indigo-500 transition" : "px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition";
-      }
-      addMsg(`🛠️ Herramienta activa: ${mode === 'translate' ? 'Mover' : (mode === 'rotate' ? 'Rotar' : 'Escalar')}.`);
+      addMsg(`🛠️ Herramienta activa: ${mode}.`);
     }
 
     function addGodPiece(type, customGroup = null, agentType = null) {
@@ -1774,6 +1768,7 @@
     function deleteGodPiece() {
       if (!selectedGodPiece || !selectedGodPiece.mesh) return;
       if (godTransformControls) godTransformControls.detach();
+      if (godRotateTransformControls) godRotateTransformControls.detach();
 
       // Liberar memoria (dispose) de geometría y materiales para evitar fugas de memoria
       selectedGodPiece.mesh.traverse(child => {
@@ -1920,6 +1915,7 @@
               p.mesh.rotation.y = item.rotY;
             }
           });
+          selectGodPiece(null);
           addMsg(`📂 Mundo cargado con éxito (${godPieces.length} elementos).`);
         } catch (err) {
           alert("Error: " + err.message);
@@ -2000,6 +1996,7 @@
     function closeConstructorModal() {
       document.getElementById("modal-constructor-3d").classList.add("hidden");
       if (godTransformControls) godTransformControls.detach();
+      if (godRotateTransformControls) godRotateTransformControls.detach();
     }
 
     function selectGlbModel(url, name) {
