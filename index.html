@@ -1777,11 +1777,12 @@
           model.scale.set(scaleFactor, scaleFactor, scaleFactor);
         }
 
-        // Centrar en el suelo (y = 0)
+        // Posicionar en el centro de la vista actual (controls.target)
+        const targetPos = godControls ? godControls.target : new THREE.Vector3(0, 0, 0);
         const newBox = new THREE.Box3().setFromObject(model);
         model.position.y = -newBox.min.y;
-        model.position.x = 0;
-        model.position.z = 0;
+        model.position.x = targetPos.x;
+        model.position.z = targetPos.z;
 
         godScene.add(model);
 
