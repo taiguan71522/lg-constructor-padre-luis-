@@ -1367,7 +1367,7 @@
     // CATÁLOGO NUBE Y GITHUB UNIFICADO (PAQUETE-1 + MIS-MODELOS-3D)
     let cachedCloudModels = [];
 
-    // --- NUEVO: Cola de generación de miniaturas visuales reales 1 a 1 con caché local ---
+    // --- NUEVO: Cola de generación de miniaturas segura para modelos < 5 MB y bajo demanda ---
     let thumbnailQueue = [];
     let isProcessingThumbnails = false;
 
@@ -1379,17 +1379,15 @@
       const { url, imgElementId } = task;
 
       try {
-        // Verificar caché local
         const cachedImg = localStorage.getItem("thumb_cache_" + url);
         const imgEl = document.getElementById(imgElementId);
         if (cachedImg && imgEl) {
           imgEl.src = cachedImg;
           isProcessingThumbnails = false;
-          setTimeout(processThumbnailQueue, 50);
+          setTimeout(processThumbnailQueue, 800);
           return;
         }
 
-        // Renderizador oculto 160x120 para capturar miniatura sin saturar la red
         const thumbCanvas = document.createElement('canvas');
         thumbCanvas.width = 160;
         thumbCanvas.height = 120;
@@ -1442,7 +1440,14 @@
               targetImg.src = dataUrl;
             }
 
-            // Liberar memoria
+            // Liberar memoria de la escena de miniatura
+            scene.traverse(child => {
+              if (child.geometry) child.geometry.dispose();
+              if (child.material) {
+                if (Array.isArray(child.material)) child.material.forEach(m => m.dispose());
+                else child.material.dispose();
+              }
+            });
             renderer.dispose();
             resolve();
           }, undefined, () => {
@@ -1455,12 +1460,17 @@
       }
 
       isProcessingThumbnails = false;
-      setTimeout(processThumbnailQueue, 100);
+      setTimeout(processThumbnailQueue, 800);
     }
 
     function queueThumbnailGeneration(url, imgElementId) {
       thumbnailQueue.push({ url, imgElementId });
       processThumbnailQueue();
+    }
+
+    function generateThumbnailOnDemand(url, imgElementId, btnElement) {
+      if (btnElement) btnElement.textContent = "⏳ Cargando...";
+      queueThumbnailGeneration(url, imgElementId);
     }
 
     async function searchGodUniversalModels(forceRefresh = false) {
@@ -1525,11 +1535,11 @@
           }
         }
 
-        // Añadir modelos base de respaldo por si acaso
+        // Añadir modelos base de respaldo con tamaño estimado seguro (< 5 MB)
         fetchedModels.push(
-          { name: "Soldier.glb", path: "Soldier.glb", repo: "threejs", folder: "Base", url: "https://threejs.org/examples/models/gltf/Soldier.glb", source: "Three.js Base" },
-          { name: "ferrari.glb", path: "ferrari.glb", repo: "threejs", folder: "Base", url: "https://threejs.org/examples/models/gltf/ferrari.glb", source: "Three.js Base" },
-          { name: "RobotExpressive.glb", path: "RobotExpressive.glb", repo: "threejs", folder: "Base", url: "https://threejs.org/examples/models/gltf/RobotExpressive/RobotExpressive.glb", source: "Three.js Base" }
+          { name: "Soldier.glb", path: "Soldier.glb", repo: "threejs", folder: "Base", url: "https://threejs.org/examples/models/gltf/Soldier.glb", size: 2500000, source: "Three.js Base" },
+          { name: "ferrari.glb", path: "ferrari.glb", repo: "threejs", folder: "Base", url: "https://threejs.org/examples/models/gltf/ferrari.glb", size: 4200000, source: "Three.js Base" },
+          { name: "RobotExpressive.glb", path: "RobotExpressive.glb", repo: "threejs", folder: "Base", url: "https://threejs.org/examples/models/gltf/RobotExpressive/RobotExpressive.glb", size: 3800000, source: "Three.js Base" }
         );
 
         cachedCloudModels = fetchedModels;
@@ -1540,7 +1550,6 @@
         }
       }
 
-      // Poblar selector de carpetas
       const foldersSet = new Set();
       cachedCloudModels.forEach(m => foldersSet.add(m.folder));
       const currentSelectedFolder = folderSelect ? folderSelect.value : "";
@@ -1572,16 +1581,20 @@
 
       filtered.forEach((item, idx) => {
         const thumbId = `cloud-thumb-${idx}-${Math.random().toString(36).substring(2, 6)}`;
+        const fileSizeMB = item.size ? (item.size / (1024 * 1024)).toFixed(1) : null;
+        const isHeavy = item.size && item.size >= 5 * 1024 * 1024; // >= 5 MB
+
         const card = document.createElement("div");
         card.className = "bg-slate-950 border border-slate-800 hover:border-cyan-500 rounded-xl p-2.5 flex flex-col justify-between transition group space-y-2";
         card.innerHTML = `
           <div class="w-full h-20 bg-slate-900 border border-slate-800 rounded-lg overflow-hidden flex items-center justify-center relative">
             <img id="${thumbId}" src="" alt="${item.name}" class="w-full h-full object-cover" />
             <span class="absolute bottom-1 right-1 text-[9px] bg-slate-950/80 px-1 rounded text-slate-300 font-mono">${item.folder}</span>
+            ${isHeavy ? `<button onclick="generateThumbnailOnDemand('${item.url}', '${thumbId}', this)" class="absolute inset-0 bg-slate-950/80 text-[10px] text-cyan-300 font-bold flex items-center justify-center gap-1 hover:bg-slate-950/90 transition">👁️ Vista previa (${fileSizeMB} MB)</button>` : ''}
           </div>
           <div class="truncate">
             <div class="font-bold text-white text-xs truncate group-hover:text-cyan-400" title="${item.name}">📦 ${item.name}</div>
-            <div class="text-[10px] text-slate-400 truncate">Repo: ${item.repo}</div>
+            <div class="text-[10px] text-slate-400 truncate">Repo: ${item.repo} ${fileSizeMB ? `| ${fileSizeMB} MB` : ''}</div>
           </div>
           <button type="button" class="w-full py-1.5 rounded-lg bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 hover:text-white font-semibold text-[11px] border border-indigo-500/40 transition cursor-pointer">➕ Colocar</button>
         `;
@@ -1591,8 +1604,17 @@
         };
         grid.appendChild(card);
 
-        // Encolar generación de miniatura visual real
-        queueThumbnailGeneration(item.url, thumbId);
+        // Generar miniatura automática SOLO si es ligero (< 5 MB o sin tamaño especificado menor)
+        if (!isHeavy) {
+          queueThumbnailGeneration(item.url, thumbId);
+        } else {
+          // Cargar caché si ya existía de antes
+          const cached = localStorage.getItem("thumb_cache_" + item.url);
+          if (cached) {
+            const imgEl = document.getElementById(thumbId);
+            if (imgEl) imgEl.src = cached;
+          }
+        }
       });
     }
 
@@ -1716,13 +1738,23 @@
     function deleteGodPiece() {
       if (!selectedGodPiece || !selectedGodPiece.mesh) return;
       if (godTransformControls) godTransformControls.detach();
+
+      // Liberar memoria (dispose) de geometría y materiales para evitar fugas de memoria
+      selectedGodPiece.mesh.traverse(child => {
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) {
+          if (Array.isArray(child.material)) child.material.forEach(m => m.dispose());
+          else child.material.dispose();
+        }
+      });
+
       godScene.remove(selectedGodPiece.mesh);
       godPieces = godPieces.filter(p => p !== selectedGodPiece);
       selectedGodPiece = null;
       const toolbar = document.getElementById("god-floating-toolbar");
       if (toolbar) toolbar.classList.add("hidden");
       document.getElementById("god-piece-coords").textContent = "X:0 Y:0 Z:0";
-      addMsg("🗑️ Pieza eliminada del entorno.");
+      addMsg("🗑️ Pieza eliminada y memoria liberada (.dispose()).");
     }
 
     function copyGodPiece() {
