@@ -655,8 +655,6 @@
     let allGitHubModels = [];
     let selectedGhModelUrl = "";
     let selectedGhModelName = "";
-    let ghViewerRenderer, ghViewerScene, ghViewerCamera, ghViewerAnimFrame = null;
-    let ghCurrentLoadedMesh = null;
 
     async function loadGitHub3DModelsLibrary() {
       const listContainer = document.getElementById("gh-models-list");
@@ -804,10 +802,8 @@
     let godPieces = [];
     let selectedGodPiece = null;
     let clipboardGodPiece = null;
-    let snapGridSize = 0.5;
     let raycaster, mouse;
     let godSunLight, godAmbientLight, godBaseMesh = null;
-    let godCycleInterval = null;
     let isStretchingPiece = false;
     let stretchStartPos = { x: 0, y: 0 };
     let stretchOriginalScale = { x: 1, y: 1, z: 1 };
