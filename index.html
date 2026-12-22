@@ -895,7 +895,7 @@
         godControls.dampingFactor = 0.05;
       }
 
-      // Inicializar TransformControls para mover/rotar libremente objetos en el visor 3D
+      // Inicializar TransformControls para mover/rotar/escalar libremente objetos en el visor 3D
       if (window.THREE.TransformControls && godCamera && godRenderer) {
         godTransformControls = new THREE.TransformControls(godCamera, godRenderer.domElement);
         godTransformControls.size = 0.75;
@@ -1020,7 +1020,12 @@
         if (godKeys['e'] || godKeys[' ']) godCamera.position.y += moveSpeed;
         if (godKeys['q'] || godKeys['shift']) godCamera.position.y -= moveSpeed;
 
-        if (godControls) godControls.update();
+        if (godControls) {
+          godControls.update();
+          // Actualizar target si estamos en modo vuelo para que al poner un objeto caiga al frente de la cámara
+          const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(godCamera.quaternion);
+          godControls.target.copy(godCamera.position).add(dir.multiplyScalar(10));
+        }
 
         godPieces.forEach(p => {
           if (p.agentType === 'trabajador' || p.agentType === 'civil') {
