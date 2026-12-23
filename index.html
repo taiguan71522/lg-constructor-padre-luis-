@@ -626,23 +626,43 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function(e) {
-        const fullBase64 = e.target.result; // data:image/png;base64,...
-        const mimeType = file.type || "image/png";
-        attachedImage = {
-          name: file.name,
-          base64: fullBase64,
-          mimeType: mimeType
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+          const maxDim = 1400;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressedBase64 = canvas.toDataURL('image/jpeg', 0.80);
+          
+          attachedImage = {
+            name: file.name,
+            base64: compressedBase64,
+            mimeType: "image/jpeg"
+          };
+
+          const card = document.getElementById("attachment-preview-card");
+          const thumb = document.getElementById("attachment-thumb");
+          const nameEl = document.getElementById("attachment-name");
+
+          thumb.innerHTML = `<img src="${compressedBase64}" class="w-full h-full object-cover" />`;
+          nameEl.textContent = file.name;
+          card.classList.remove("hidden");
+          addMsg(`🖼️ Imagen "${file.name}" comprimida y adjuntada correctamente. Escribe tu instrucción y pulsa Generar.`);
         };
-
-        // Mostrar tarjeta de vista previa
-        const card = document.getElementById("attachment-preview-card");
-        const thumb = document.getElementById("attachment-thumb");
-        const nameEl = document.getElementById("attachment-name");
-
-        thumb.innerHTML = `<img src="${fullBase64}" class="w-full h-full object-cover" />`;
-        nameEl.textContent = file.name;
-        card.classList.remove("hidden");
-        addMsg(`🖼️ Imagen "${file.name}" adjuntada correctamente. Escribe tu instrucción y pulsa Generar.`);
+        img.src = e.target.result;
       };
       reader.readAsDataURL(file);
       event.target.value = "";
@@ -2143,7 +2163,19 @@
       storedVersions.unshift({ time: timeStr, code: codeSnippet });
       if (storedVersions.length > 8) storedVersions = storedVersions.slice(0, 8);
 
-      localStorage.setItem("lg_saved_versions", JSON.stringify(storedVersions));
+      let saved = false;
+      while (!saved && storedVersions.length > 0) {
+        try {
+          localStorage.setItem("lg_saved_versions", JSON.stringify(storedVersions));
+          saved = true;
+        } catch (err) {
+          if (err.name === 'QuotaExceededError' || err.code === 22) {
+            storedVersions.pop();
+          } else {
+            break;
+          }
+        }
+      }
     }
 
     function openVersionsModal() {
@@ -2800,11 +2832,20 @@ root.mainloop()`;
               })
             });
 
+            if (res.status === 503 || !res.ok) {
+              lastErr = `[${cleanModel}] HTTP Status ${res.status}`;
+              if (intento < 3) {
+                await new Promise(r => setTimeout(r, 2500));
+                continue;
+              }
+              break;
+            }
+
             const data = await res.json();
             if (data.error) {
               lastErr = `[${cleanModel}] ${data.error.message}`;
               if ((res.status === 503 || res.status === 429) && intento < 3) {
-                await new Promise(r => setTimeout(r, 3500));
+                await new Promise(r => setTimeout(r, 2500));
                 continue;
               }
               break;
@@ -2816,7 +2857,7 @@ root.mainloop()`;
           } catch (err) {
             lastErr = `[${cleanModel}] ${err.message}`;
             if (intento < 3) {
-              await new Promise(r => setTimeout(r, 3000));
+              await new Promise(r => setTimeout(r, 2500));
               continue;
             }
           }
