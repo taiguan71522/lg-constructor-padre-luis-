@@ -87,11 +87,25 @@
         <button onclick="autoFixError()" class="px-2 py-1 rounded bg-red-600 hover:bg-red-500 text-white font-semibold shrink-0">Reparar IA</button>
       </div>
 
-      <!-- Entrada de Prompt con Botón Clip Visible -->
+      <!-- Entrada de Prompt con Botón Clip Visible y Vista Previa Multimodal -->
       <div class="p-3 border-t border-slate-800 bg-slate-900 space-y-2">
+        <!-- Tarjeta de Vista Previa de Imagen Adjunta -->
+        <div id="attachment-preview-card" class="hidden bg-slate-950 border border-slate-700 rounded-xl p-2 flex items-center justify-between gap-2 shadow-inner">
+          <div class="flex items-center gap-2.5 truncate">
+            <div id="attachment-thumb" class="w-10 h-10 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-lg shrink-0 overflow-hidden">
+              🖼️
+            </div>
+            <div class="truncate">
+              <div id="attachment-name" class="font-bold text-white text-xs truncate">imagen.png</div>
+              <div class="text-[10px] text-cyan-400">Imagen adjunta lista para analizar</div>
+            </div>
+          </div>
+          <button onclick="clearAttachment()" title="Quitar imagen" class="text-slate-400 hover:text-red-400 font-bold p-1 rounded-lg hover:bg-slate-900 transition">✕</button>
+        </div>
+
         <div class="relative">
-          <textarea id="prompt-input" rows="2" placeholder="Ej: Crea una calculadora gamer con historial..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 pr-10 text-sm text-white focus:outline-none focus:border-cyan-500 resize-none"></textarea>
-          <button onclick="document.getElementById('local-file-input').click()" title="Adjuntar archivo" class="absolute right-2.5 bottom-3.5 text-slate-400 hover:text-cyan-400 transition">
+          <textarea id="prompt-input" rows="2" placeholder="Ej: Analiza esta imagen y crea una interfaz idéntica..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 pr-10 text-sm text-white focus:outline-none focus:border-cyan-500 resize-none"></textarea>
+          <button onclick="document.getElementById('multimodal-file-input').click()" title="Adjuntar imagen" class="absolute right-2.5 bottom-3.5 text-slate-400 hover:text-cyan-400 transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
           </button>
         </div>
@@ -141,6 +155,8 @@
 
   <!-- Input oculto para abrir archivo local suelto si se requiere -->
   <input type="file" id="local-file-input" accept=".html,.py,.txt" class="hidden" onchange="handleLocalFile(event)">
+  <!-- Input oculto específico para imágenes multimodales con el botón del clip -->
+  <input type="file" id="multimodal-file-input" accept="image/*" class="hidden" onchange="handleMultimodalFile(event)">
 
   <!-- Modal Configuración -->
   <div id="settings-modal" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
@@ -597,8 +613,43 @@
     // Variables para File System Access API (Carpeta Local PC)
     let currentFileHandle = null;
 
-    // --- VARIABLES DE MARCA E ICONO PWA ---
+    // --- VARIABLES DE MARCA E ICONO PWA Y MULTIMODAL ---
     let brandIconBase64 = null;
+    let attachedImage = null; // { name, base64, mimeType }
+
+    function handleMultimodalFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const fullBase64 = e.target.result; // data:image/png;base64,...
+        const mimeType = file.type || "image/png";
+        attachedImage = {
+          name: file.name,
+          base64: fullBase64,
+          mimeType: mimeType
+        };
+
+        // Mostrar tarjeta de vista previa
+        const card = document.getElementById("attachment-preview-card");
+        const thumb = document.getElementById("attachment-thumb");
+        const nameEl = document.getElementById("attachment-name");
+
+        thumb.innerHTML = `<img src="${fullBase64}" class="w-full h-full object-cover" />`;
+        nameEl.textContent = file.name;
+        card.classList.remove("hidden");
+        addMsg(`🖼️ Imagen "${file.name}" adjuntada correctamente. Escribe tu instrucción y pulsa Generar.`);
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    function clearAttachment() {
+      attachedImage = null;
+      document.getElementById("attachment-preview-card").classList.add("hidden");
+      document.getElementById("attachment-thumb").innerHTML = `🖼️`;
+      document.getElementById("attachment-name").textContent = "imagen.png";
+    }
 
     function openBrandModal() {
       document.getElementById("brand-modal").classList.remove("hidden");
@@ -1869,8 +1920,12 @@
       const appName = document.getElementById("brand-app-name").value.trim() || "LG Studio App";
       const zip = new JSZip();
 
-      // Inyectar etiquetas de PWA y nombre en el HTML si es posible
       let finalHtml = currentCode;
+      if (attachedImage && attachedImage.base64 && finalHtml.includes("{{IMAGEN_ADJUNTA}}")) {
+        finalHtml = finalHtml.replaceAll("{{IMAGEN_ADJUNTA}}", attachedImage.base64);
+      }
+
+      // Inyectar etiquetas de PWA y nombre en el HTML si es posible
       if (finalHtml.includes("</head>")) {
         const metaTags = `\n  <title>${appName}</title>\n  <link rel="manifest" href="./manifest.json">\n  <meta name="theme-color" content="#06b6d4">\n`;
         finalHtml = finalHtml.replace("</head>", metaTags + "</head>");
@@ -2465,6 +2520,17 @@ root.mainloop()`;
 
     function renderApp(code, saveToHistory = true) {
       if (!code || !code.includes('</html>')) return;
+      
+      const imgActiva = attachedImage || ultimaImagenEnviada;
+      if (imgActiva && imgActiva.base64) {
+        if (code.includes("{{IMAGEN_ADJUNTA}}")) {
+          code = code.replaceAll("{{IMAGEN_ADJUNTA}}", imgActiva.base64);
+        }
+        if (code.includes("{{IMG_LOCAL}}")) {
+          code = code.replaceAll("{{IMG_LOCAL}}", imgActiva.base64);
+        }
+      }
+
       if (saveToHistory && currentCode && currentCode !== code) {
         codeHistory.push(currentCode);
         if (codeHistory.length > 30) codeHistory.shift();
@@ -2681,9 +2747,22 @@ root.mainloop()`;
       }
     }
 
-    async function callGeminiWithFallback(apiKey, fullPrompt) {
+    async function callGeminiWithFallback(apiKey, fullPrompt, imagePayload = null) {
       const models = await getActiveGeminiModels(apiKey);
       let lastErr = "";
+
+      // Construir partes multimodales si se adjuntó imagen
+      let parts = [{ text: fullPrompt }];
+      if (imagePayload && imagePayload.base64) {
+        const base64DataClean = imagePayload.base64.split(',')[1] || imagePayload.base64;
+        parts.push({
+          inline_data: {
+            mime_type: imagePayload.mimeType || "image/png",
+            data: base64DataClean
+          }
+        });
+      }
+
       for (const m of models) {
         const cleanModel = m.replace(/^models\//, "");
         const dom = ["generativelanguage", "googleapis", "com"].join(".");
@@ -2696,7 +2775,7 @@ root.mainloop()`;
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                contents: [{ parts: [{ text: fullPrompt }] }],
+                contents: [{ parts: parts }],
                 generationConfig: { maxOutputTokens: 65536, temperature: 0.3 }
               })
             });
@@ -2726,17 +2805,29 @@ root.mainloop()`;
       throw new Error(lastErr || "Todos los modelos de Gemini fallaron o no están disponibles.");
     }
 
+    let ultimaImagenEnviada = null;
+
     async function sendPrompt(customPrompt = null, isAutoFix = false) {
       const apiKey = localStorage.getItem("lg_gemini_key");
       if (!apiKey) { openSettings(); return; }
 
       const input = document.getElementById("prompt-input");
       const prompt = customPrompt || input.value.trim();
-      if (!prompt) return;
+      if (!prompt && !attachedImage) return;
 
       if (!customPrompt && !isAutoFix) {
-        addMsg(prompt, true);
+        let chatBubbleHtml = `<div class="space-y-2">`;
+        if (attachedImage && attachedImage.base64) {
+          chatBubbleHtml += `<div class="w-24 h-24 rounded-lg overflow-hidden border border-indigo-400 shadow"><img src="${attachedImage.base64}" class="w-full h-full object-cover" /></div>`;
+        }
+        chatBubbleHtml += `<div>${prompt}</div></div>`;
+        addMsg(chatBubbleHtml, true, chatBubbleHtml);
         input.value = "";
+      }
+
+      if (attachedImage) {
+        ultimaImagenEnviada = attachedImage;
+        clearAttachment();
       }
 
       const btn = document.getElementById("send-btn");
@@ -2786,12 +2877,26 @@ REGLAS DE ORO OBLIGATORIAS:
 Devuelve ÚNICAMENTE el código HTML completo (con Tailwind CSS desde ${URL_TW} y JavaScript funcional en un solo archivo). No incluyas bloques markdown (\`\`\`html) ni explicaciones fuera del código.`;
       }
 
-      const fullPrompt = `${systemInstruction}\n\nCÓDIGO ACTUAL:\n${currentCode}\n\nINSTRUCCIÓN DEL USUARIO:\n${prompt}`;
+      let multimodalInstruction = "";
+      const imagenParaEnviar = attachedImage || ultimaImagenEnviada;
+      if (imagenParaEnviar) {
+        multimodalInstruction = `\n\n[INSTRUCCIÓN MULTIMODAL ADICIONAL]: El usuario ha adjuntado una imagen de referencia. Analízala visualmente y utilízala para tu diseño o desarrollo. Si debes incrustar la imagen en el HTML generado, NO escribas el Base64 largo en el código; utiliza exactamente la etiqueta src="{{IMG_LOCAL}}" (o {{IMAGEN_ADJUNTA}}) para que el sistema la reemplace de forma automática.`;
+      }
+
+      const fullPrompt = `${systemInstruction}${multimodalInstruction}\n\nCÓDIGO ACTUAL:\n${currentCode}\n\nINSTRUCCIÓN DEL USUARIO:\n${prompt}`;
 
       try {
-        let generated = await callGeminiWithFallback(apiKey, fullPrompt);
+        let generated = await callGeminiWithFallback(apiKey, fullPrompt, imagenParaEnviar);
         generated = generated.replace(/^```(html|python)?\s*/i, "").replace(/```\s*$/i, "").trim();
         
+        if (imagenParaEnviar && imagenParaEnviar.base64) {
+          generated = generated.replaceAll("{{IMG_LOCAL}}", imagenParaEnviar.base64);
+          generated = generated.replaceAll("{{IMAGEN_ADJUNTA}}", imagenParaEnviar.base64);
+        }
+        
+        // Limpiar tarjeta de adjunto tras envío exitoso
+        clearAttachment();
+
         if (mode === "python") {
           codeHistory.push(currentCode);
           if (codeHistory.length > 30) codeHistory.shift();
